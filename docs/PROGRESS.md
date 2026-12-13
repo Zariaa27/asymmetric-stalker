@@ -11,7 +11,8 @@
 - [x] Smoke test: build + format check + lint + Lune tests
 - [x] VS Code extensions: Rojo, Luau LSP, StyLua, Selene
 - [x] Roblox Studio installed; Rojo plugin copied to `%LOCALAPPDATA%\Roblox\Plugins\Rojo.rbxm`
-- [ ] Private GitHub repo created and first commit pushed
+- [x] Private GitHub repo: https://github.com/Zariaa27/asymmetric-stalker
+- [x] First commit pushed (`main` tracks `origin/main`)
 - [ ] Studio opened, Rojo plugin verified
 
 ## Next
