@@ -18,6 +18,12 @@ Open `build/game.rbxlx` in Studio, or use the Rojo plugin with `rojo serve`.
 ## Verify
 
 ```powershell
+node scripts/verify.mjs
+```
+
+Or run the steps individually:
+
+```powershell
 rojo build default.project.json -o build/verify.rbxlx
 stylua --check src tests
 selene src tests

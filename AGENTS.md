@@ -15,6 +15,7 @@ Read `docs/GDD.md` before gameplay work and `docs/ARCHITECTURE.md` before touchi
 
 | Task | Command |
 | --- | --- |
+| Verify everything | `node scripts/verify.mjs` |
 | Install pinned tools | `rokit install` |
 | Restore packages | `wally install` |
 | Build place | `rojo build default.project.json -o build/game.rbxlx` |
@@ -53,12 +54,10 @@ Do not modify `src/ServerStorage/Maps/*.rbxm` unless the task explicitly is map 
 
 ## Definition of done
 
-1. `rojo build default.project.json -o build/verify.rbxlx` succeeds.
-2. `stylua --check src tests` passes.
-3. `selene src tests` passes.
-4. `lune run tests/run` passes (new logic has a spec).
-5. `docs/PROGRESS.md` updated with what changed and what is next.
-6. Conventional commit (`feat:`, `fix:`, `chore:`, `test:`, `docs:`).
+1. `node scripts/verify.mjs` passes (build, StyLua, Selene, Lune).
+2. New logic has a spec.
+3. `docs/PROGRESS.md` updated with what changed and what is next.
+4. Conventional commit (`feat:`, `fix:`, `chore:`, `test:`, `docs:`).
 
 ## Git workflow
 

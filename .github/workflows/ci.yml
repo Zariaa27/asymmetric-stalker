@@ -8,7 +8,7 @@ jobs:
   verify:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Setup Rokit + pinned tools
         uses: paradoxum-games/setup-rokit@v3
@@ -18,14 +18,5 @@ jobs:
       - name: Restore Wally packages
         run: wally install
 
-      - name: Build place
-        run: rojo build default.project.json -o build/game.rbxlx
-
-      - name: Check formatting
-        run: stylua --check src tests
-
-      - name: Lint
-        run: selene src tests
-
-      - name: Unit tests
-        run: lune run tests/run
+      - name: Verify (build, format, lint, tests)
+        run: node scripts/verify.mjs
