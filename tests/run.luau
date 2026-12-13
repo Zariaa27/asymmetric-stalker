@@ -9,6 +9,8 @@ require("./unit/RateLimiter.spec")(h)
 require("./unit/NonceCache.spec")(h)
 require("./unit/Validators.spec")(h)
 require("./unit/Fuzz.spec")(h)
+require("./unit/ProfileSanitizer.spec")(h)
+require("./unit/ProfileMigration.spec")(h)
 
 local failures = h:Run()
 if failures > 0 then

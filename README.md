@@ -8,7 +8,7 @@ Asymmetric 1vN hide-and-seek / stalker rounds for Roblox. Server-authoritative, 
 
 ```powershell
 rokit install        # pinned toolchain from rokit.toml
-wally install        # packages (added in M1)
+wally install        # restore package dependencies
 rojo build default.project.json -o build/game.rbxlx
 rojo serve           # live sync into Studio
 ```

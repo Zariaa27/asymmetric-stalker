@@ -51,3 +51,20 @@ Client plays animation immediately and shows a hit marker on confirmation.
 **Decision:** Prop morphing is the Mimic class ability, not universal.
 **Why:** Universal morphing creates Prop Hunt-style stalemates; class-based keeps Hunter
 counterplay meaningful.
+
+## ADR-010 — Sanitize profiles on load, allowlist every ID
+**Status:** accepted
+**Decision:** Every loaded profile is reconciled, migrated, then rebuilt field by field against
+`ProfileConfig` bounds and `CosmeticCatalog` allowlists before the server uses it.
+**Why:** Corrupt or old saves cannot inject unknown items, NaN currency, or extra keys; removing
+an item from the catalog removes it from saves on the next load.
+**Cost:** Every new persistent field must be added to the schema, sanitizer, and specs in one change.
+
+## ADR-011 — ProfileStore.Mock in Studio
+**Status:** accepted
+**Decision:** `PlayerDataService` swaps to `ProfileStore.Mock` when `RunService:IsStudio()` and
+`ProfileConfig.UseMockInStudio` is true.
+**Why:** Studio often lacks DataStore access; mock sessions still exercise the full load/save path
+and survive leave/rejoin inside one playtest session.
+**Cost:** Studio data is not the live profile; integration checks that need persistence run in a
+published test place.

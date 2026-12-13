@@ -14,6 +14,11 @@ export type RateLimiter = {
 	_config: Config,
 	_clock: () -> number,
 	_buckets: { [string]: Bucket },
+	Allow: (self: RateLimiter, key: string, cost: number?) -> boolean,
+	GetTokens: (self: RateLimiter, key: string) -> number,
+	Reset: (self: RateLimiter, key: string) -> (),
+	Cleanup: (self: RateLimiter, maxIdleSeconds: number) -> number,
+	Count: (self: RateLimiter) -> number,
 }
 
 local RateLimiter = {}
@@ -27,10 +32,10 @@ function RateLimiter.new(config: Config, clock: (() -> number)?): RateLimiter
 		_config = config,
 		_clock = clock or os.clock,
 		_buckets = {},
-	}, RateLimiter)
+	}, RateLimiter) :: RateLimiter
 end
 
-function RateLimiter:Allow(key: string, cost: number?): boolean
+function RateLimiter.Allow(self: RateLimiter, key: string, cost: number?): boolean
 	local charge = cost or 1
 	if charge <= 0 or charge > self._config.Burst then
 		return false
@@ -57,7 +62,7 @@ function RateLimiter:Allow(key: string, cost: number?): boolean
 	return false
 end
 
-function RateLimiter:GetTokens(key: string): number
+function RateLimiter.GetTokens(self: RateLimiter, key: string): number
 	local bucket = self._buckets[key]
 	if bucket == nil then
 		return self._config.Burst
@@ -68,11 +73,11 @@ function RateLimiter:GetTokens(key: string): number
 	return math.min(self._config.Burst, tokens)
 end
 
-function RateLimiter:Reset(key: string)
+function RateLimiter.Reset(self: RateLimiter, key: string)
 	self._buckets[key] = nil
 end
 
-function RateLimiter:Cleanup(maxIdleSeconds: number): number
+function RateLimiter.Cleanup(self: RateLimiter, maxIdleSeconds: number): number
 	local now = self._clock()
 	local removed = 0
 
@@ -86,7 +91,7 @@ function RateLimiter:Cleanup(maxIdleSeconds: number): number
 	return removed
 end
 
-function RateLimiter:Count(): number
+function RateLimiter.Count(self: RateLimiter): number
 	local count = 0
 	for _ in self._buckets do
 		count += 1

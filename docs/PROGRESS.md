@@ -26,7 +26,26 @@
 - [x] 23 Lune tests passing, including a 1,000-payload validator fuzz
 - [x] Verification gate green: build, StyLua, Selene, Lune
 
+## 2026-12-13 — M1-03 Player data, persistence, and sanitizer
+
+- [x] Wally dependencies pinned: Knit 1.7.0, ProfileStore 1.0.3, Trove 1.8.0, Signal 2.0.3, Promise 4.0.0
+- [x] `default.project.json` mounts `Packages` and `ServerPackages`; CI restores both
+- [x] `PlayerData` schema v1: fresh template, ordered migration chain, `DataVersion` gate
+- [x] `ProfileSanitizer`: pure rebuild with catalog allowlists, clamps, enum fallback, idempotent
+- [x] `CosmeticCatalog` + `ProfileConfig` allowlists and bounds (empty until content ships)
+- [x] `PlayerDataService`: session lock, Studio mock, sanitize on load, `Profile/Sync`, release, `BindToClose` flush
+- [x] Knit server/client bootstrap; `NetServer` starts before services; client starts `NetClient`
+- [x] 41 Lune tests; `luau-lsp analyze` clean against Roblox global types
+- [ ] Studio playtest: 20 leave/rejoin cycles with no loss (manual; pending)
+
+### Notes
+
+- ProfileStore runs against `ProfileStore.Mock` in Studio (`ProfileConfig.UseMockInStudio`) so playtests do not need API access. Published servers use the live store.
+- Load order: `StartSessionAsync` → `Reconcile` → migrate → sanitize → replace `profile.Data` → sync. Nothing else mutates profiles directly; economy/inventory services will own writes in M3.
+- `RateLimiter`/`NonceCache` methods now use explicit `self` types so strict analysis can check call sites.
+
 ## Next
 
-M1-03: Knit bootstrap, `PlayerDataService` (ProfileStore v1), sanitizer, `BindToClose`.
-Add Wally dependencies at the start of that slice.
+M1-04: `StateMachine`, `Scheduler`, `RoundService` full cycle on one map.
+Acceptance: 10 rounds complete, zero unhandled errors, state log matches GDD §4.
+The Studio leave/rejoin check for M1-03 stays open until the user runs it.

@@ -19,11 +19,8 @@ local function getRemote(name: string): RemoteEvent
 		return remote
 	end
 
-	local netFolder = folder
-	if netFolder == nil then
-		netFolder = ReplicatedStorage:WaitForChild("Net") :: Folder
-		folder = netFolder
-	end
+	local netFolder = folder or (ReplicatedStorage:WaitForChild("Net") :: Folder)
+	folder = netFolder
 
 	remote = netFolder:WaitForChild(name) :: RemoteEvent
 	remotes[name] = remote

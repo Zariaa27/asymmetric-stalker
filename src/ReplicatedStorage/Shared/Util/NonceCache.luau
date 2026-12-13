@@ -10,6 +10,11 @@ export type NonceCache = {
 	_order: { string },
 	_head: number,
 	_count: number,
+	_EvictExpired: (self: NonceCache, now: number) -> (),
+	_DropOldest: (self: NonceCache) -> (),
+	Accept: (self: NonceCache, key: string | number, nonce: string | number) -> boolean,
+	Count: (self: NonceCache) -> number,
+	Clear: (self: NonceCache) -> (),
 }
 
 local NonceCache = {}
@@ -27,10 +32,10 @@ function NonceCache.new(capacity: number, ttlSeconds: number, clock: (() -> numb
 		_order = {},
 		_head = 1,
 		_count = 0,
-	}, NonceCache)
+	}, NonceCache) :: NonceCache
 end
 
-function NonceCache:_EvictExpired(now: number)
+function NonceCache._EvictExpired(self: NonceCache, now: number)
 	while self._head <= #self._order do
 		local key = self._order[self._head]
 		local expiry = self._entries[key]
@@ -50,7 +55,7 @@ function NonceCache:_EvictExpired(now: number)
 	end
 
 	if self._head > 256 and self._head > #self._order / 2 then
-		local compacted = table.create(#self._order - self._head + 1)
+		local compacted = table.create(#self._order - self._head + 1) :: { string }
 		for index = self._head, #self._order do
 			table.insert(compacted, self._order[index])
 		end
@@ -59,7 +64,7 @@ function NonceCache:_EvictExpired(now: number)
 	end
 end
 
-function NonceCache:_DropOldest()
+function NonceCache._DropOldest(self: NonceCache)
 	while self._head <= #self._order do
 		local key = self._order[self._head]
 		self._head += 1
@@ -72,7 +77,7 @@ function NonceCache:_DropOldest()
 	end
 end
 
-function NonceCache:Accept(key: string | number, nonce: string | number): boolean
+function NonceCache.Accept(self: NonceCache, key: string | number, nonce: string | number): boolean
 	local now = self._clock()
 	self:_EvictExpired(now)
 
@@ -91,11 +96,11 @@ function NonceCache:Accept(key: string | number, nonce: string | number): boolea
 	return true
 end
 
-function NonceCache:Count(): number
+function NonceCache.Count(self: NonceCache): number
 	return self._count
 end
 
-function NonceCache:Clear()
+function NonceCache.Clear(self: NonceCache)
 	self._entries = {}
 	self._order = {}
 	self._head = 1

@@ -6,12 +6,21 @@
       "$className": "ReplicatedStorage",
       "Shared": {
         "$path": "src/ReplicatedStorage/Shared"
+      },
+      "Packages": {
+        "$path": "Packages"
       }
     },
     "ServerScriptService": {
       "$className": "ServerScriptService",
+      "ServerPackages": {
+        "$path": "ServerPackages"
+      },
       "Bootstrap": {
         "$path": "src/ServerScriptService/Bootstrap.server.luau"
+      },
+      "Server": {
+        "$path": "src/ServerScriptService/Server"
       }
     },
     "ServerStorage": {

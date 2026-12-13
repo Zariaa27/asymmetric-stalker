@@ -50,7 +50,8 @@ local function handle(name: string, definition: any, player: Player, payload: an
 		payload = stripNonce(payload)
 	end
 
-	if definition.Validate ~= nil and not definition.Validate(payload) then
+	local validate: ((payload: any) -> boolean)? = definition.Validate
+	if validate ~= nil and not validate(payload) then
 		return
 	end
 
