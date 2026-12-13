@@ -15,7 +15,18 @@
 - [x] First commit pushed (`main` tracks `origin/main`)
 - [ ] Studio opened, Rojo plugin verified
 
+## 2026-12-13 — M1-02 Net boundary + pure utilities
+
+- [x] `GameConfig` moved to `Shared/Config/`; added `NetConfig`
+- [x] `RateLimiter` token bucket with injectable clock, cleanup, per-key isolation
+- [x] `NonceCache` bounded TTL cache with oldest-first eviction
+- [x] `Validators` pure payload validators (strings, ranges, enums, shapes, nonces, vectors)
+- [x] `Definitions` registry: 15 S2C + 12 C2S remotes with rate limits, nonce flags, validators
+- [x] `NetServer` / `NetClient` facade: no RemoteFunctions; validate → rate limit → nonce → handler
+- [x] 23 Lune tests passing, including a 1,000-payload validator fuzz
+- [x] Verification gate green: build, StyLua, Selene, Lune
+
 ## Next
 
-Milestone 1, slice M1-02: `Shared/Config`, `Net` facade, `RateLimiter`, nonce dedupe + tests.
-Dependencies (Knit, ProfileStore, Trove, Signal, Promise) are added at M1-03.
+M1-03: Knit bootstrap, `PlayerDataService` (ProfileStore v1), sanitizer, `BindToClose`.
+Add Wally dependencies at the start of that slice.

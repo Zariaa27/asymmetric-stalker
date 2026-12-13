@@ -1,33 +1,16 @@
 --!strict
 
--- Minimal Lune test runner. Replaced by the full suite as modules land.
-local failures = 0
-local total = 0
+local Harness = require("./harness")
 
-local function test(name: string, fn: () -> ())
-	total += 1
-	local ok, err = pcall(fn)
-	if ok then
-		print(`PASS {name}`)
-	else
-		failures += 1
-		print(`FAIL {name}: {err}`)
-	end
-end
+local h = Harness.new()
 
-test("arithmetic works", function()
-	assert(1 + 1 == 2, "math is broken")
-end)
+require("./unit/Config.spec")(h)
+require("./unit/RateLimiter.spec")(h)
+require("./unit/NonceCache.spec")(h)
+require("./unit/Validators.spec")(h)
+require("./unit/Fuzz.spec")(h)
 
-test("game config loads and is frozen", function()
-	local Config = require("../src/ReplicatedStorage/Shared/GameConfig")
-	assert(Config.MinPlayersToStart == 4, "unexpected MinPlayersToStart")
-	assert(Config.MaxPlayers == 12, "unexpected MaxPlayers")
-	assert(table.isfrozen(Config), "config should be frozen")
-end)
-
+local failures = h:Run()
 if failures > 0 then
-	error(`{failures} of {total} tests failed`)
+	error(`{failures} test(s) failed`)
 end
-
-print(`All {total} tests passed`)
