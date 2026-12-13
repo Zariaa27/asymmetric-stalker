@@ -1,0 +1,22 @@
+# Rojo / Studio output (disposable)
+/build/
+/place/
+*.rbxl
+*.rbxlx
+sourcemap.json
+
+# Wally packages (restored with `wally install`)
+/Packages/
+/ServerPackages/
+/DevPackages/
+
+# Local toolchain binaries
+/.rokit/
+
+# Logs
+*.log
+
+# OS / editors
+Thumbs.db
+.DS_Store
+.vscode/.history/

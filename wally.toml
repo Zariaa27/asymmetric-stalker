@@ -1,0 +1,9 @@
+[package]
+name = "asymmetric-stalker/asymmetric-stalker"
+version = "0.1.0"
+registry = "https://github.com/UpliftGames/wally-index"
+realm = "shared"
+
+# Dependencies are added in Milestone 1, after versions are verified:
+#   Knit, ProfileStore, Trove, Signal, Promise
+[dependencies]

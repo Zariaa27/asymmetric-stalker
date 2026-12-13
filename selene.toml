@@ -1,0 +1,8 @@
+std = "roblox"
+
+exclude = [
+    "build",
+    "Packages",
+    "ServerPackages",
+    "DevPackages",
+]

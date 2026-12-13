@@ -1,0 +1,31 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Rokit + pinned tools
+        uses: paradoxum-games/setup-rokit@v3
+        with:
+          cache: true
+
+      - name: Restore Wally packages
+        run: wally install
+
+      - name: Build place
+        run: rojo build default.project.json -o build/game.rbxlx
+
+      - name: Check formatting
+        run: stylua --check src tests
+
+      - name: Lint
+        run: selene src tests
+
+      - name: Unit tests
+        run: lune run tests/run

@@ -1,0 +1,46 @@
+# AsymmetricStalker
+
+Asymmetric 1vN hide-and-seek / stalker rounds for Roblox. Server-authoritative, mobile-first.
+
+**Status:** environment scaffold complete; Milestone 1 in progress.
+
+## Quick start
+
+```powershell
+rokit install        # pinned toolchain from rokit.toml
+wally install        # packages (added in M1)
+rojo build default.project.json -o build/game.rbxlx
+rojo serve           # live sync into Studio
+```
+
+Open `build/game.rbxlx` in Studio, or use the Rojo plugin with `rojo serve`.
+
+## Verify
+
+```powershell
+rojo build default.project.json -o build/verify.rbxlx
+stylua --check src tests
+selene src tests
+lune run tests/run
+```
+
+## Docs
+
+| File | Contents |
+|---|---|
+| `docs/GDD.md` | Game design + technical plan (timeline, kits, economy, data, remotes) |
+| `docs/ROADMAP.md` | Milestones and per-slice acceptance criteria |
+| `docs/ARCHITECTURE.md` | Authority, remote conventions, data flow, budgets |
+| `docs/DECISIONS.md` | ADRs |
+| `docs/PROGRESS.md` | Living build log |
+| `AGENTS.md` | Rules every agent session follows |
+
+## Layout
+
+```
+src/ReplicatedStorage/Shared/   config, net, util, types
+src/ServerScriptService/        bootstrap + services + systems
+src/StarterPlayer/              bootstrap + controllers + UI
+src/ServerStorage/Maps/         map models and MapDef modules
+tests/                          Lune specs
+```
