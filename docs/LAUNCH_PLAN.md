@@ -107,7 +107,7 @@
 - [ ] Mid-tier Android 55+ FPS
 - [ ] Memory-flat 30-minute session
 - [ ] Backup/rollback runbook
-- [ ] Published experience and max-player settings
+- [ ] Published experience and max-player settings — blocked only by Creator Hub universe/place IDs
 
 ## External credentials needed
 
@@ -115,8 +115,8 @@ No credentials are needed for code and local tests. Publication and live monetiz
 
 - Roblox account group permissions for place publishing
 - Universe ID / place IDs
-- Marketplace pass and product IDs
-- DataStore/MPS access in the published experience
+- Marketplace pass and product IDs — required for live monetization
+- DataStore/MPS access in the published experience — required for live profiles and receipts
 - Roblox group configuration for private supporter access
 - Optional analytics project credentials
 
