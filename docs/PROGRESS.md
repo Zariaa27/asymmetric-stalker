@@ -114,3 +114,10 @@ All M1 slices through M1-08 are complete. The milestone is ready for tag `m1-don
 - [x] Hider/stalker runtime hooks for burst, morph, decoy, sweep, bloodscent, lunge, hound, and echo
 - [x] Unit coverage for vote, pity, abilities, hider/stalker classes, gadgets, morph, and private lobbies
 - [x] 110 unit tests passing; strict analysis, lint, build, verification, and Studio smoke pass
+
+## 2026-12-13 — M2-05 Noise and proximity
+
+- [x] Shared-scheduler NoiseService with 4 Hz proximity updates
+- [x] Tier 0–3 distance rules and spatially culled noise events
+- [x] Footstep emitter and tier-only client tension controller
+- [x] 114 unit tests passing; Studio smoke and verification pass

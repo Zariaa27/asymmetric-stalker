@@ -26,6 +26,7 @@ require("./unit/M2Rules.spec")(h)
 require("./unit/VoteRules.spec")(h)
 require("./unit/PityMeter.spec")(h)
 require("./unit/AbilityRules.spec")(h)
+require("./unit/NoiseService.spec")(h)
 
 local failures = h:Run()
 if failures > 0 then
