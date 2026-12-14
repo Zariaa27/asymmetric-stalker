@@ -12,6 +12,7 @@ local remotes: { [string]: RemoteEvent } = {}
 local handlers: { [string]: { Handler } } = {}
 local connections: { RBXScriptConnection } = {}
 local folder: Folder? = nil
+local nextNonce = 0
 
 local function getRemote(name: string): RemoteEvent
 	local remote = remotes[name]
@@ -75,7 +76,14 @@ function NetClient.Fire(name: string, payload: any?)
 	assert(definition.Direction == "ClientToServer", `Cannot fire server remote: {name}`)
 
 	local remote = getRemote(name)
-	if payload == nil then
+	if definition.RequiresNonce then
+		local request = if type(payload) == "table" then table.clone(payload) else {}
+		if request.nonce == nil then
+			nextNonce += 1
+			request.nonce = nextNonce
+		end
+		remote:FireServer(request)
+	elseif payload == nil then
 		remote:FireServer()
 	else
 		remote:FireServer(payload)

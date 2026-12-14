@@ -34,6 +34,10 @@ function RoundService:KnitInit()
 			NextState = RoundConfig.NextState :: { [string]: string },
 			Transitions = RoundConfig.Transitions :: { [string]: { [string]: boolean } },
 			HuntDuration = RoundConfig.HuntDuration,
+			CanStart = function(playerCount: number): boolean
+				return playerCount >= GameConfig.MinPlayersToStart
+					or (GameConfig.SoloModeEnabled and playerCount == 1)
+			end,
 		},
 		StateMachine = StateMachine,
 		Clock = serverNow,
@@ -97,6 +101,9 @@ function RoundService:_LoadMap()
 end
 
 function RoundService:_CleanupMap()
+	pcall(function()
+		Knit.GetService("SoloModeService"):Stop()
+	end)
 	local ok, mapService = pcall(function()
 		return Knit.GetService("MapService")
 	end)
@@ -106,6 +113,13 @@ function RoundService:_CleanupMap()
 end
 
 function RoundService:_AssignRoles()
+	local players = Players:GetPlayers()
+	if GameConfig.SoloModeEnabled and #players == 1 then
+		Knit.GetService("RoleService"):AssignSolo(players[1])
+		Knit.GetService("SoloModeService"):Start(players[1])
+		return
+	end
+
 	local provider: any = nil
 	local ok, result = pcall(function()
 		return Knit.GetService("RoleService")
@@ -162,6 +176,10 @@ function RoundService:KnitStop()
 		cancel()
 	end
 	self._trove:Clean()
+end
+
+function RoundService:EndHunt(reason: string): boolean
+	return self._director:EndHunt(reason, serverNow())
 end
 
 function RoundService:GetState(): string

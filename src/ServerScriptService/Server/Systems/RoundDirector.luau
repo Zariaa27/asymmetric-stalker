@@ -9,6 +9,7 @@ export type Config = {
 	NextState: { [string]: string },
 	Transitions: { [string]: { [string]: boolean } },
 	HuntDuration: (playerCount: number) -> number,
+	CanStart: ((playerCount: number) -> boolean)?,
 }
 
 export type Snapshot = {
@@ -46,6 +47,7 @@ export type RoundDirector = {
 	_log: { Transition },
 	_onStateChanged: ((snapshot: Snapshot) -> ())?,
 	_DurationFor: (self: RoundDirector, state: string) -> number?,
+	_CanStart: (self: RoundDirector) -> boolean,
 	_Enter: (self: RoundDirector, to: string, reason: string, now: number) -> boolean,
 	GetState: (self: RoundDirector) -> string,
 	GetRoundId: (self: RoundDirector) -> number,
@@ -93,6 +95,14 @@ function RoundDirector._DurationFor(self: RoundDirector, state: string): number?
 		return self._config.HuntDuration(self._playerCount)
 	end
 	return self._config.Durations[state]
+end
+
+function RoundDirector._CanStart(self: RoundDirector): boolean
+	local predicate = self._config.CanStart
+	if predicate ~= nil then
+		return predicate(self._playerCount)
+	end
+	return self._playerCount >= self._config.MinPlayers
 end
 
 function RoundDirector._Enter(self: RoundDirector, to: string, reason: string, now: number): boolean
@@ -145,7 +155,7 @@ function RoundDirector.Update(self: RoundDirector, now: number): boolean
 	local state: string = self._machine:GetState()
 
 	if state == "WaitingForPlayers" then
-		if self._playerCount >= self._config.MinPlayers then
+		if self:_CanStart() then
 			return self:_Enter("Intermission", "minimum players reached", now)
 		end
 		return false
@@ -165,14 +175,14 @@ function RoundDirector.Update(self: RoundDirector, now: number): boolean
 	end
 
 	if state == "Intermission" then
-		if self._playerCount >= self._config.MinPlayers then
+		if self:_CanStart() then
 			return self:_Enter("LoadingMap", "intermission complete", now)
 		end
 		return self:_Enter("WaitingForPlayers", "not enough players", now)
 	end
 
 	if state == "RoundOver" then
-		if self._playerCount >= self._config.MinPlayers then
+		if self:_CanStart() then
 			return self:_Enter("Intermission", "results complete", now)
 		end
 		return self:_Enter("WaitingForPlayers", "not enough players", now)

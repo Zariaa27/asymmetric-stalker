@@ -80,6 +80,15 @@ function MapService:GetActiveDefinition(): any
 	return self._activeDef
 end
 
+function MapService:GetHunterSpawn(): Vector3
+	local definition = self._activeDef
+	if definition == nil then
+		return Vector3.new(0, 3, -24)
+	end
+	local point = definition.HunterSpawn
+	return Vector3.new(point.X, point.Y, point.Z)
+end
+
 function MapService:GetSafeSpawn(player: Player?): Vector3
 	if self._activeDef == nil then
 		return Vector3.new(0, 3, 0)

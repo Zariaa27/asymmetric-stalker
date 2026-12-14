@@ -90,3 +90,12 @@ Maps can ship in milestone slices, but the launch roster must not fall below 12 
 `RoleService` owns volunteer state and assignment events; `PlayerDataService` owns pity/profile writes.
 **Why:** 60-round fairness tests can run without Roblox services, while live assignment remains
 server-authoritative and profile mutations stay inside the data boundary.
+
+## ADR-015 — Solo mode is an explicit AI-backed round
+**Status:** accepted
+**Decision:** A one-human server starts a separate solo loop with that human assigned Hider and one
+server-owned AI Stalker. Detection is probabilistic, calculated server-side from distance, LOS, and
+movement noise; the AI pathfinds only to a position it has detected. Solo rounds do not count as
+multiplayer roster members and do not alter hunter pity.
+**Why:** A single player can play a complete round without weakening public matchmaking fairness or
+replicating hidden hunter coordinates. AI movement and detection are independent of client authority.

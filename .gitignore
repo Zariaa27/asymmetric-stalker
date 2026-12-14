@@ -13,6 +13,16 @@ sourcemap.json
 # Local toolchain binaries
 /.rokit/
 
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Secrets
+.env
+.env.*
+!.env.example
+
 # Logs
 *.log
 

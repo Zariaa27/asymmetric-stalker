@@ -100,6 +100,14 @@ with additional authored maps landing after M2-07 rather than reducing the launc
 - [x] 10-round Studio soak assertion reaches round 10
 - [x] Strict Luau, lint, 88 unit tests, and Studio smoke pass
 
+## Solo playability extension
+
+- [x] One-human servers can enter the normal round state machine without changing roster counts
+- [x] Human is Hider; server builds a Stalker NPC and uses pathfinding to detected/last-seen positions
+- [x] Detection chance scales with distance and sprinting, and is reduced by crouching
+- [x] Solo proximity sends tiers only; hunter coordinates remain server-side
+- [x] Studio smoke builds and validates the NPC rig; 155 unit tests pass
+
 ## M1 complete
 
 All M1 slices through M1-08 are complete. The milestone is ready for tag `m1-done`; M2 begins with hider/stalker class depth.

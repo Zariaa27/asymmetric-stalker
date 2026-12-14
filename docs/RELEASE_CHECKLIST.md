@@ -1,5 +1,11 @@
 # Production Release Checklist
 
+## Staging Experience
+
+- Universe ID: `10787337555`
+- Staging place ID: `98377939933229`
+- This place is staging only; production place will be created separately.
+
 ## External Roblox Creator Hub Inputs Required
 
 - Universe ID and published place ID
@@ -18,7 +24,7 @@
 1. Publish `build/game.rbxlx` to a staging place.
 2. Enable Studio API access and the required DataStores.
 3. Create all passes and developer products.
-4. Update `MonetizationConfig.luac` ProductId fields.
+4. Update `src/ReplicatedStorage/Shared/Config/MonetizationConfig.luau` ProductId fields.
 5. Set up paid-random odds disclosure before purchase confirmation.
 6. Configure private supporter access and lobby permissions.
 7. Run a 12-player 30-minute staged soak.

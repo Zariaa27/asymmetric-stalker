@@ -3,7 +3,8 @@
 ## Baseline
 
 - Server size: 12 players
-- Minimum start: 4 players
+- Minimum public start: 4 players
+- Solo mode: one human Hider versus one server-side AI Stalker
 - Second hunter: 10+ players
 - Elimination: 2 claw hits
 - Morph: Mimic-only

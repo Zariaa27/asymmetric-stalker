@@ -108,6 +108,16 @@ function RoleService:Assign(candidates: { any }, roundIndex: number?): { HunterI
 	return { HunterIds = result.HunterIds }
 end
 
+function RoleService:AssignSolo(player: Player)
+	local playerData = Knit.GetService("PlayerDataService")
+	local data = playerData:GetData(player)
+	local classId = if type(data) == "table" and type(data.Equipped) == "table"
+		then data.Equipped.HiderClass
+		else "Mimic"
+	self._assignments = { [player.UserId] = "Hider" }
+	NetServer.Fire(player, "Role/Assigned", { role = "Hider", classId = classId })
+end
+
 function RoleService:GetRole(userId: number): string?
 	return self._assignments[userId]
 end

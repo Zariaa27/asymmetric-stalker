@@ -170,6 +170,29 @@ function CombatService:_ApplyDamage(target: Player, damage: number, now: number)
 	end
 end
 
+function CombatService:ApplyNpcDamage(target: Player, damage: number): boolean
+	local now = os.clock()
+	if not self:IsAlive(target) or self:IsIFrame(target, now) then
+		return false
+	end
+	self:_ApplyDamage(target, math.max(0, damage), now)
+	NetServer.Fire(target, "Combat/Hit", {
+		targetUserId = target.UserId,
+		damage = damage,
+		fromUserId = 0,
+	})
+	if not self:IsAlive(target) then
+		local roundService = nil
+		pcall(function()
+			roundService = Knit.GetService("RoundService")
+		end)
+		if roundService ~= nil then
+			roundService:EndHunt("solo hider eliminated")
+		end
+	end
+	return true
+end
+
 function CombatService:Eliminate(target: Player): boolean
 	if not self:IsAlive(target) then
 		return false

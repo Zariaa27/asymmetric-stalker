@@ -6,6 +6,7 @@ local GameConfig = {
 	-- Lobby / server roster. Round phase timings live in RoundConfig.
 	MinPlayersToStart = 4,
 	MaxPlayers = 12,
+	SoloModeEnabled = true,
 }
 
 return table.freeze(GameConfig)

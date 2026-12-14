@@ -42,6 +42,13 @@ end
 
 function NoiseService:_BroadcastProximity()
 	local hunters: { Player } = {}
+	local soloHunterPosition: Vector3? = nil
+	local soloOk, soloService = pcall(function()
+		return Knit.GetService("SoloModeService")
+	end)
+	if soloOk and soloService ~= nil then
+		soloHunterPosition = soloService:GetHunterPosition()
+	end
 	for _, player in Players:GetPlayers() do
 		local roleService = nil
 		pcall(function()
@@ -66,6 +73,9 @@ function NoiseService:_BroadcastProximity()
 		end
 
 		local nearest = math.huge
+		if #hunters == 0 and soloHunterPosition ~= nil then
+			nearest = (hiderRoot.Position - soloHunterPosition).Magnitude
+		end
 		for _, hunter in hunters do
 			local hunterRoot = hunter.Character
 				and hunter.Character:FindFirstChild("HumanoidRootPart")

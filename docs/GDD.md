@@ -25,8 +25,12 @@ Server-authoritative, mobile-first, 60 FPS target. Rojo + Knit + ProfileStore.
 | 5 | `HuntPhase` | 180s | 200s | `180 + 5 × max(0, N − 8)`, escalation at 60/45/30/15s |
 | 6 | `RoundOver` | 9s | 9s | Results, payout breakdown, MVP |
 
-Total: 4:13 (6p) → 4:33 (12p). Min start: 4 players. Tuned band 6–12.
+Total: 4:13 (6p) → 4:33 (12p). Public multiplayer min start: 4 players. Tuned band 6–12.
 Second hunter at N ≥ 10, top two weighted picks independently.
+
+**Solo mode:** when exactly one human is present and `SoloModeEnabled` is enabled, start a normal map round with the human as Hider and one server-owned AI Stalker. Detection is probabilistic and server-side, based on line of sight, distance, and sprint/crouch movement. The AI pathfinds to its last detected location; the client receives proximity tiers only. Solo rounds preserve the actual player count and do not affect multiplayer pity or role statistics.
+
+**Solo mode:** when exactly one human is present and `SoloModeEnabled` is enabled, start a normal map round with the human as Hider and one server-owned AI Stalker. The solo AI only acquires the player after a server-side visibility/detection roll; chance increases with proximity and sprinting and falls while crouching. The AI uses server pathfinding to the last seen position, never streams target coordinates to a client. Solo rounds do not inflate player counts, hunter pity, or role statistics.
 
 ### 1.2 Hider kit
 
