@@ -189,6 +189,12 @@ function ModeService:Choose(player: Player, requested: any): boolean
 
 	self._choices[player] = mode
 	self:Broadcast()
+	pcall(function()
+		local roundService: any = Knit.GetService("RoundService")
+		if roundService ~= nil then
+			roundService:RequestModeStart()
+		end
+	end)
 	NetServer.Fire(player, "Notify", {
 		kind = "success",
 		text = if mode == ModeConfig.Solo then "Solo mode selected" else "Multiplayer selected",
