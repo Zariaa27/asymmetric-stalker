@@ -168,3 +168,12 @@ All M1 slices through M1-08 are complete. The milestone is ready for tag `m1-don
 - [x] Server EconomyService, InventoryService, QuestService, MasteryService, and receipt-safe MonetizationService
 - [x] Product IDs remain zero until supplied from Roblox Creator Hub
 - [x] 139 unit tests passing; strict analysis, verification, and Studio smoke pass
+
+## 2026-12-13 — M4 Live ops foundations
+
+- [x] Live-ops targets and feature flags
+- [x] Localization scaffold for 5 locales
+- [x] Moderation report validation and permissioned admin audit rules
+- [x] Weekly leaderboard sort rules
+- [x] Paid-random/live-performance/release gates in launch rules
+- [x] 143 unit tests passing; strict analysis, verification, and Studio smoke pass
