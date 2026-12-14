@@ -121,3 +121,10 @@ All M1 slices through M1-08 are complete. The milestone is ready for tag `m1-don
 - [x] Tier 0–3 distance rules and spatially culled noise events
 - [x] Footstep emitter and tier-only client tension controller
 - [x] 114 unit tests passing; Studio smoke and verification pass
+
+## 2026-12-13 — M2-06 Zones and escalation
+
+- [x] Pure three-stage zone threshold rules
+- [x] Stage1/2/3 radii and hunt escalation flags
+- [x] Server ZoneService registered on the shared scheduler
+- [x] 117 unit tests passing; Studio smoke and verification pass
