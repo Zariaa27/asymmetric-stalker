@@ -28,6 +28,7 @@ require("./unit/PityMeter.spec")(h)
 require("./unit/AbilityRules.spec")(h)
 require("./unit/NoiseService.spec")(h)
 require("./unit/ZoneRules.spec")(h)
+require("./unit/HunterReassignment.spec")(h)
 
 local failures = h:Run()
 if failures > 0 then

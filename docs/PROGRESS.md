@@ -135,3 +135,12 @@ All M1 slices through M1-08 are complete. The milestone is ready for tag `m1-don
 - [x] Least-played tie fallback and random tied fallback
 - [x] 12-map allowlist and player-ready Studio audit
 - [x] 118 unit tests passing; verification gate pass
+
+## 2026-12-13 — M2-08 Two hunters and spectators
+
+- [x] Two-hunter activation at 10+ players
+- [x] Highest-pity living-hider replacement rules
+- [x] Prep 10-second and hunt 20-second reassignment grace constants
+- [x] Deterministic spectator follow target and cycle rules
+- [x] Mid-round join enters spectator state with no reward eligibility
+- [x] 122 unit tests passing; Studio smoke and verification pass
