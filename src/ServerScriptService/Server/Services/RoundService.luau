@@ -252,6 +252,8 @@ function RoundService:RequestModeStart(): boolean
 	if self._director:GetState() ~= "WaitingForPlayers" then
 		return false
 	end
+	self._playerCount = #Players:GetPlayers()
+	self._director:SetPlayerCount(self._playerCount)
 	return self._director:Update(serverNow())
 end
 

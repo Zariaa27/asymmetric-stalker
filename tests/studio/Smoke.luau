@@ -82,6 +82,34 @@ local function run()
 	end
 	check(catalogCount == 12, "Studio catalog should contain exactly 12 maps")
 	check(SoloConfig.Enabled, "solo mode should be enabled")
+	local soloChoice: { ModeRules.Choice } = { { Id = 1, Choice = "Solo" } }
+	check(
+		ModeRules.Resolve(soloChoice, 1, ModeConfig.MinMultiplayerPlayers, true) == "Solo",
+		"solo choice should resolve to an active mode"
+	)
+	check(
+		ModeRules.CanStart(soloChoice, 1, ModeConfig.MinMultiplayerPlayers, true),
+		"solo choice should satisfy the immediate round-start gate"
+	)
+	local soloDirector = RoundDirector.new({
+		Config = {
+			MinPlayers = GameConfig.MinPlayersToStart,
+			Durations = RoundConfig.Durations :: { [string]: number },
+			NextState = RoundConfig.NextState :: { [string]: string },
+			Transitions = RoundConfig.Transitions :: { [string]: { [string]: boolean } },
+			HuntDuration = RoundConfig.HuntDuration,
+			CanStart = function(playerCount: number): boolean
+				return playerCount == 1
+			end,
+		},
+		StateMachine = StateMachine,
+		Clock = function(): number
+			return os.clock()
+		end,
+	})
+	soloDirector:SetPlayerCount(1)
+	check(soloDirector:Update(os.clock()), "solo request should start an intermission immediately")
+	check(soloDirector:GetState() == "Intermission", "solo request should leave WaitingForPlayers")
 	check(
 		ModeConfig.MinMultiplayerPlayers == GameConfig.MinPlayersToStart,
 		"mode roster must match round minimum"

@@ -43,6 +43,29 @@ return function(h: any)
 		assert(director:GetSnapshot(0).RoundId == 0, "intermission is not a round yet")
 	end)
 
+	h:Test("solo player count starts intermission immediately", function()
+		local clock = { now = 0 }
+		local director = RoundDirector.new({
+			Config = {
+				MinPlayers = 4,
+				Durations = RoundConfig.Durations :: { [string]: number },
+				NextState = RoundConfig.NextState :: { [string]: string },
+				Transitions = RoundConfig.Transitions :: { [string]: { [string]: boolean } },
+				HuntDuration = RoundConfig.HuntDuration,
+				CanStart = function(playerCount: number): boolean
+					return playerCount == 1
+				end,
+			},
+			StateMachine = StateMachine,
+			Clock = function(): number
+				return clock.now
+			end,
+		})
+		director:SetPlayerCount(1)
+		assert(director:Update(0), "a valid solo choice should enter intermission immediately")
+		assert(director:GetState() == "Intermission", "solo request should leave the waiting state")
+	end)
+
 	h:Test("a full round follows the GDD phase order and timings", function()
 		local clock = { now = 0 }
 		local changes = {}
