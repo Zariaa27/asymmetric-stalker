@@ -160,3 +160,11 @@ All M1 slices through M1-08 are complete. The milestone is ready for tag `m1-don
 - [x] VIP and server 2× payout modifiers
 - [x] Server-ledger Coin/Shards add, spend, clamp, duplicate conversion, and 1,000-transaction conservation tests
 - [x] 131 unit tests passing; Studio smoke and verification pass
+
+## 2026-12-13 — M3 Inventory, quests, mastery, crates, and receipts
+
+- [x] Inventory/equip rules, quest UTC/claim rules, mastery and battle-pass progression rules
+- [x] Crate odds and duplicate-shard conversion
+- [x] Server EconomyService, InventoryService, QuestService, MasteryService, and receipt-safe MonetizationService
+- [x] Product IDs remain zero until supplied from Roblox Creator Hub
+- [x] 139 unit tests passing; strict analysis, verification, and Studio smoke pass
