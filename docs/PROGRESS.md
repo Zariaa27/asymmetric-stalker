@@ -219,6 +219,8 @@ All M1 slices through M1-08 are complete. The milestone is ready for tag `m1-don
 - [x] Quest, role, map, combat, economy, and profile signals now `Signal.new()`; quest handlers register
 - [x] `NetServer.On` returns an owned cleanup function; `RoleService` no longer passes `nil` to its Trove
 - [x] Runtime smoke loads and unloads a real map and verifies hunter/safe spawns
+- [x] Added a lobby floor and `SpawnLocation`; the intermission no longer drops players into the void
+- [x] Studio smoke asserts the lobby model, floor, and spawn exist in the built place
 - [x] Negative control confirmed the boot gate fails on spawned errors, then was removed
 - [x] 157 unit tests, strict Luau analysis, verification, and the expanded Studio smoke pass
 

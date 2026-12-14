@@ -45,6 +45,31 @@
       "$className": "Workspace",
       "$properties": {
         "StreamingEnabled": true
+      },
+      "Lobby": {
+        "$className": "Model",
+        "Floor": {
+          "$className": "Part",
+          "$properties": {
+            "Size": [256, 1, 256],
+            "Position": [0, -0.5, 0],
+            "Anchored": true,
+            "Material": "Slate",
+            "Color": [0.16, 0.16, 0.18]
+          }
+        },
+        "Spawn": {
+          "$className": "SpawnLocation",
+          "$properties": {
+            "Size": [10, 1, 10],
+            "Position": [0, 0, 0],
+            "Anchored": true,
+            "Neutral": true,
+            "Enabled": true,
+            "Material": "Slate",
+            "Color": [0.2, 0.2, 0.24]
+          }
+        }
       }
     },
     "Lighting": {

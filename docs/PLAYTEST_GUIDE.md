@@ -11,7 +11,7 @@
 
 1. Open this repository in Roblox Studio, or open `build/staging.rbxlx` with **File → Open from File**.
 2. Select **Test → Play** (or press **F5**). Use **Play**, not **Run**, so a local player and client controllers are created.
-3. One human player is enough. Solo mode starts a normal round with you as the Hider and a server-owned AI Stalker.
+3. One human player is enough. You spawn on the lobby floor and, after the 25s intermission, the selected map loads and you are placed on a safe spawn. Solo mode starts a normal round with you as the Hider and a server-owned AI Stalker.
 4. Follow the round-state HUD. The AI checks visibility probabilistically, searches the last detected position, pathfinds, and damages you at close range. Move and use the map to test whether detection, pursuit, and damage feel fair.
 5. Stop the play session to end the test. Studio uses `ProfileStore.Mock`; test currency, inventory, and settings are temporary and do not persist between sessions.
 

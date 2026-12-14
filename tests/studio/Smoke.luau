@@ -44,6 +44,17 @@ end
 
 local function run()
 	print("STUDIO_SMOKE_START")
+	local lobby = workspace:FindFirstChild("Lobby")
+	check(lobby ~= nil and lobby:IsA("Model"), "lobby model should exist for pre-round play")
+	local lobbyModel = lobby :: Model
+	local lobbySpawn = lobbyModel:FindFirstChild("Spawn")
+	check(
+		lobbySpawn ~= nil and lobbySpawn:IsA("SpawnLocation"),
+		"lobby spawn should be a SpawnLocation"
+	)
+	local lobbyFloor = lobbyModel:FindFirstChild("Floor")
+	check(lobbyFloor ~= nil and lobbyFloor:IsA("BasePart"), "lobby floor should exist")
+
 	check(GameConfig.MinPlayersToStart == 4, "MinPlayersToStart should be 4")
 	check(GameConfig.MaxPlayers == 12, "MaxPlayers should be 12")
 	check(PlaceholderMap.MaxPlayers == 12, "placeholder map should support 12 players")
