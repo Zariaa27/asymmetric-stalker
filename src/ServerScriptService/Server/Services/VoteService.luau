@@ -5,6 +5,7 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local Trove = require(ReplicatedStorage.Packages.Trove)
+local Signal = require(ReplicatedStorage.Packages.Signal)
 
 local MapCatalog = require(ServerStorage.Maps.MapCatalog)
 local NetServer = require(ReplicatedStorage.Shared.Net.NetServer)
@@ -14,7 +15,7 @@ local VoteService = Knit.CreateService({
 	Name = "VoteService",
 })
 
-VoteService.VoteUpdated = Knit.CreateSignal()
+VoteService.VoteUpdated = Signal.new()
 
 function VoteService:KnitInit()
 	self._trove = Trove.new()

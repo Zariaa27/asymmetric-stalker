@@ -196,6 +196,89 @@ local function run()
 		check(transition.To ~= "Cleanup", "normal studio rounds entered cleanup")
 	end
 
+	-- Runtime assembly: mirror Bootstrap.server so a missing dependency or a failing
+	-- KnitInit/KnitStart surfaces here instead of only when a player joins.
+	-- KnitStart runs in task.spawn, so capture LogService errors instead of relying on
+	-- Knit.Start()'s promise to surface them.
+	local LogService = game:GetService("LogService")
+	local bootErrors: { string } = {}
+	local bootConnection = LogService.MessageOut:Connect(function(message, messageType)
+		if messageType == Enum.MessageType.MessageError then
+			table.insert(bootErrors, message)
+		end
+	end)
+	local Knit = require(ReplicatedStorage.Packages.Knit)
+	local NetServer = require(ReplicatedStorage.Shared.Net.NetServer)
+	NetServer.Start()
+	Knit.AddServices(ServerScriptService.Server.Services)
+	local startOk, startErr = pcall(function()
+		Knit.Start():await()
+	end)
+	task.wait(0.5)
+	bootConnection:Disconnect()
+	check(startOk, `Knit.Start failed: {tostring(startErr)}`)
+	check(#bootErrors == 0, `runtime boot errors: {table.concat(bootErrors, " | ")}`)
+
+	local requiredServices = {
+		"PlayerDataService",
+		"RoundService",
+		"MapService",
+		"RoleService",
+		"VoteService",
+		"SoloModeService",
+		"CombatService",
+		"EconomyService",
+		"MonetizationService",
+		"QuestService",
+		"ShopService",
+		"InventoryService",
+		"MasteryService",
+		"GadgetService",
+		"MorphService",
+		"AbilityService",
+		"NoiseService",
+		"ZoneService",
+		"AntiCheatService",
+		"LifecycleService",
+		"LeaderboardService",
+		"ModerationService",
+		"OnboardingService",
+		"PrivateLobbyService",
+		"SettingsService",
+		"FeatureFlagService",
+	}
+	for _, name in requiredServices do
+		local getOk, service = pcall(function()
+			return Knit.GetService(name)
+		end)
+		check(getOk and service ~= nil, `service {name} did not start`)
+	end
+
+	local netFolder = ReplicatedStorage:FindFirstChild("Net")
+	check(netFolder ~= nil and netFolder:IsA("Folder"), "Net remotes folder was not created")
+	local netFolderInstance = netFolder :: Folder
+	check(
+		netFolderInstance:FindFirstChild("Combat/Attack") ~= nil,
+		"Combat/Attack remote should exist after NetServer.Start"
+	)
+
+	local roundService = Knit.GetService("RoundService")
+	check(
+		roundService:GetState() == "WaitingForPlayers",
+		"server should start in WaitingForPlayers without players"
+	)
+
+	-- Exercise the same map path solo rounds use: load, read spawns, then unload.
+	local mapService = Knit.GetService("MapService")
+	local mapModel = mapService:LoadMap("BlackwoodManor")
+	check(mapModel:IsDescendantOf(workspace), "loaded map should be parented to workspace")
+	local hunterSpawn = mapService:GetHunterSpawn()
+	local safeSpawn = mapService:GetSafeSpawn(nil)
+	check((hunterSpawn - safeSpawn).Magnitude > 0, "hunter and safe spawns should be distinct")
+	mapService:UnloadMap()
+	check(mapModel.Parent == nil, "unloaded map should be removed from workspace")
+	check(mapService:GetActiveMap() == nil, "unloaded map should clear active map state")
+
 	print("STUDIO_SMOKE_OK")
 end
 

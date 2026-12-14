@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local Trove = require(ReplicatedStorage.Packages.Trove)
+local Signal = require(ReplicatedStorage.Packages.Signal)
 
 local RoleConfig = require(ReplicatedStorage.Shared.Config.RoleConfig)
 local NetServer = require(ReplicatedStorage.Shared.Net.NetServer)
@@ -14,7 +15,7 @@ local RoleService = Knit.CreateService({
 	Name = "RoleService",
 })
 
-RoleService.Assigned = Knit.CreateSignal()
+RoleService.Assigned = Signal.new()
 
 function RoleService:KnitInit()
 	self._trove = Trove.new()

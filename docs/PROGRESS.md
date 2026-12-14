@@ -211,6 +211,17 @@ All M1 slices through M1-08 are complete. The milestone is ready for tag `m1-don
 - [x] Duplicate receipts are acknowledged before server-wide cooldown checks; 2× receipt application is serialized
 - [x] 157 unit tests, strict Luau analysis, verification, and Studio smoke pass
 
+## 2026-12-14 — Runtime boot verification and playability fix
+
+- [x] Studio smoke now boots `NetServer` plus all 26 Knit services and fails on any `LogService` error
+- [x] Fixed 11 server signals created with `Knit.CreateSignal()`, which returns a `Client`-table marker rather than a usable signal
+- [x] `RoundService` now reaches its scheduler registration, so `Round/State` broadcasts and rounds advance
+- [x] Quest, role, map, combat, economy, and profile signals now `Signal.new()`; quest handlers register
+- [x] `NetServer.On` returns an owned cleanup function; `RoleService` no longer passes `nil` to its Trove
+- [x] Runtime smoke loads and unloads a real map and verifies hunter/safe spawns
+- [x] Negative control confirmed the boot gate fails on spawned errors, then was removed
+- [x] 157 unit tests, strict Luau analysis, verification, and the expanded Studio smoke pass
+
 ## Staging publication
 
 - [x] Staging place in universe `10787337555` was successfully updated before the latest receipt-retry fix

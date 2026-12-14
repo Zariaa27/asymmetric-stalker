@@ -6,6 +6,7 @@ local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
+local Signal = require(ReplicatedStorage.Packages.Signal)
 local ProfileStore = require(ServerScriptService.ServerPackages.ProfileStore)
 
 local CosmeticCatalog = require(ReplicatedStorage.Shared.Config.CosmeticCatalog)
@@ -23,7 +24,7 @@ local PlayerDataService = Knit.CreateService({
 	Name = "PlayerDataService",
 })
 
-PlayerDataService.ProfileLoaded = Knit.CreateSignal()
+PlayerDataService.ProfileLoaded = Signal.new()
 
 local profiles: { [Player]: Profile } = {}
 local loading: { [Player]: true } = {}

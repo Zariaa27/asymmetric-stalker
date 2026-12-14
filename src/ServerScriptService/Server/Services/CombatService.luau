@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local Trove = require(ReplicatedStorage.Packages.Trove)
+local Signal = require(ReplicatedStorage.Packages.Signal)
 
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local NetServer = require(ReplicatedStorage.Shared.Net.NetServer)
@@ -15,7 +16,7 @@ local CombatService = Knit.CreateService({
 	Name = "CombatService",
 })
 
-CombatService.HitConfirmed = Knit.CreateSignal()
+CombatService.HitConfirmed = Signal.new()
 
 function CombatService:KnitInit()
 	self._trove = Trove.new()

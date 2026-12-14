@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local Trove = require(ReplicatedStorage.Packages.Trove)
+local Signal = require(ReplicatedStorage.Packages.Signal)
 local HunterReassignment = require(script.Parent.Parent.Systems.HunterReassignment)
 local SpectatorManager = require(script.Parent.Parent.Systems.SpectatorManager)
 
@@ -12,7 +13,7 @@ local LifecycleService = Knit.CreateService({
 	Name = "LifecycleService",
 })
 
-LifecycleService.PlayerLifecycleChanged = Knit.CreateSignal()
+LifecycleService.PlayerLifecycleChanged = Signal.new()
 
 function LifecycleService:KnitInit()
 	self._trove = Trove.new()

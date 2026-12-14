@@ -3,6 +3,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
+local Signal = require(ReplicatedStorage.Packages.Signal)
+
 local NetServer = require(ReplicatedStorage.Shared.Net.NetServer)
 local AbilityRules = require(script.Parent.Parent.Systems.AbilityRules)
 
@@ -10,7 +12,7 @@ local AbilityService = Knit.CreateService({
 	Name = "AbilityService",
 })
 
-AbilityService.AbilityUsed = Knit.CreateSignal()
+AbilityService.AbilityUsed = Signal.new()
 
 function AbilityService:KnitInit()
 	self._cooldowns = {} :: { [Player]: { [string]: number } }

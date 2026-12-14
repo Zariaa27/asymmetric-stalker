@@ -5,6 +5,7 @@ local Workspace = game:GetService("Workspace")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local Trove = require(ReplicatedStorage.Packages.Trove)
+local Signal = require(ReplicatedStorage.Packages.Signal)
 
 local GadgetConfig = require(ReplicatedStorage.Shared.Config.GadgetConfig)
 local NetServer = require(ReplicatedStorage.Shared.Net.NetServer)
@@ -14,7 +15,7 @@ local GadgetService = Knit.CreateService({
 	Name = "GadgetService",
 })
 
-GadgetService.Placed = Knit.CreateSignal()
+GadgetService.Placed = Signal.new()
 
 function GadgetService:KnitInit()
 	self._trove = Trove.new()

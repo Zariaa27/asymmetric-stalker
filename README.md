@@ -2,7 +2,7 @@
 
 Asymmetric 1vN hide-and-seek / stalker rounds for Roblox. Server-authoritative, mobile-first.
 
-**Status:** environment scaffold complete; Milestone 1 in progress.
+**Status:** playable local/staging candidate for hands-on testing; monetization setup and release gates are not complete.
 
 ## Quick start
 
@@ -13,7 +13,7 @@ rojo build default.project.json -o build/game.rbxlx
 rojo serve           # live sync into Studio
 ```
 
-Open `build/game.rbxlx` in Studio, or use the Rojo plugin with `rojo serve`.
+Open `build/game.rbxlx` in Studio, or use the Rojo plugin with `rojo serve`. For a guided solo or multiplayer playtest, see [`docs/PLAYTEST_GUIDE.md`](docs/PLAYTEST_GUIDE.md).
 
 ## Verify
 
@@ -43,6 +43,7 @@ lune run tests/run
 | `docs/ARCHITECTURE.md` | Authority, remote conventions, data flow, budgets |
 | `docs/DECISIONS.md` | ADRs |
 | `docs/PROGRESS.md` | Living build log |
+| `docs/PLAYTEST_GUIDE.md` | Local Studio and staging playtest steps, known limitations, feedback template |
 | `AGENTS.md` | Rules every agent session follows |
 
 ## Layout

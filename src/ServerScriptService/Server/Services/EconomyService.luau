@@ -3,6 +3,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
+local Signal = require(ReplicatedStorage.Packages.Signal)
+
 local NetServer = require(ReplicatedStorage.Shared.Net.NetServer)
 local EconomyConfig = require(ReplicatedStorage.Shared.Config.EconomyConfig)
 local PayoutCalculator = require(script.Parent.Parent.Systems.PayoutCalculator)
@@ -12,7 +14,7 @@ local EconomyService = Knit.CreateService({
 	Name = "EconomyService",
 })
 
-EconomyService.Payout = Knit.CreateSignal()
+EconomyService.Payout = Signal.new()
 
 function EconomyService:KnitInit()
 	self._serverTwoXUntil = 0

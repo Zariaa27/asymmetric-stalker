@@ -7,6 +7,7 @@ local Workspace = game:GetService("Workspace")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local Trove = require(ReplicatedStorage.Packages.Trove)
+local Signal = require(ReplicatedStorage.Packages.Signal)
 
 local MapCatalog = require(ServerStorage.Maps.MapCatalog)
 local MapConfig = require(ReplicatedStorage.Shared.Config.MapConfig)
@@ -20,7 +21,7 @@ local MapService = Knit.CreateService({
 	Name = "MapService",
 })
 
-MapService.MapChanged = Knit.CreateSignal()
+MapService.MapChanged = Signal.new()
 
 function MapService:KnitInit()
 	local trove = Trove.new()

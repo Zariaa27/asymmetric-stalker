@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local Trove = require(ReplicatedStorage.Packages.Trove)
+local Signal = require(ReplicatedStorage.Packages.Signal)
 
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local RoundConfig = require(ReplicatedStorage.Shared.Config.RoundConfig)
@@ -17,7 +18,7 @@ local RoundService = Knit.CreateService({
 	Name = "RoundService",
 })
 
-RoundService.StateChanged = Knit.CreateSignal()
+RoundService.StateChanged = Signal.new()
 
 local function serverNow(): number
 	return workspace:GetServerTimeNow()

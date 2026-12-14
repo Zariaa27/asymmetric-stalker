@@ -93,13 +93,19 @@ function NetServer.Start()
 	end
 end
 
-function NetServer.On(name: string, handler: Handler)
+function NetServer.On(name: string, handler: Handler): () -> ()
 	local definition = Definitions[name]
 	assert(definition ~= nil, `Unknown remote: {name}`)
 	assert(definition.Direction == "ClientToServer", `Cannot listen to server remote: {name}`)
 	assert(handlers[name] == nil, `Handler already registered: {name}`)
 
 	handlers[name] = handler
+
+	return function()
+		if handlers[name] == handler then
+			handlers[name] = nil
+		end
+	end
 end
 
 function NetServer.Fire(player: Player, name: string, payload: any?)

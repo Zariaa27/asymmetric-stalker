@@ -4,6 +4,7 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
+local Signal = require(ReplicatedStorage.Packages.Signal)
 
 local NetServer = require(ReplicatedStorage.Shared.Net.NetServer)
 local MorphRules = require(script.Parent.Parent.Systems.MorphRules)
@@ -12,7 +13,7 @@ local MorphService = Knit.CreateService({
 	Name = "MorphService",
 })
 
-MorphService.Morphed = Knit.CreateSignal()
+MorphService.Morphed = Signal.new()
 
 function MorphService:KnitInit()
 	self._morphs = {} :: { [Player]: Model }
