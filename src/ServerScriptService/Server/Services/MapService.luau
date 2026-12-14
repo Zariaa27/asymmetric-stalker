@@ -127,6 +127,7 @@ function MapService:LoadMap(mapId: string): Model
 	model.Parent = Workspace
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	mapTrove:Add(model)
+	LobbyBuilder.SetGameplayVisible(false)
 
 	MapEnvironment.Apply(definition)
 	mapTrove:Add(function()
@@ -156,6 +157,7 @@ function MapService:UnloadMap()
 	end
 	self._activeMap = nil
 	self._activeDef = nil
+	LobbyBuilder.SetGameplayVisible(true)
 	LobbyEnvironment.Apply()
 end
 

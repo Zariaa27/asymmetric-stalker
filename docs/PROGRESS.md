@@ -232,6 +232,7 @@ All M1 slices through M1-08 are complete. The milestone is ready for tag `m1-don
 - [x] New `MapDecor` gives each of the 12 maps a themed prop set (fireplaces, pews, cryo pods, carnival tents, mine carts, etc.) plus lanterns, bulbs, signs, trees, and one theme light per map
 - [x] `MapGeometry` now builds ceilings with a central skylight, corner alcoves, and calls `MapDecor.Build`; every map still passes the ≤700-part audit
 - [x] New `LobbyBuilder` rebuilds the lobby as a cozy lodge: timber floor, fireplace with particle flames, couches, rug, bookshelves, plants, string lights, sconces, and a sign
+- [x] Lobby-only instances (lounge, spawn pad) are parked in `ServerStorage` during a round so they cannot overlap the arena floor or z-fight with it
 - [x] New `LobbyEnvironment` restores warm dusk lighting on server start and after every map unload
 - [x] Global `Lighting` defaults and lobby floor materials updated in `default.project.json` (Future lighting, warm practical baseline)
 - [x] New `UiKit` shared style: rounded cards, UI strokes, gradients, pills, icon badges, and a colour palette
@@ -241,13 +242,14 @@ All M1 slices through M1-08 are complete. The milestone is ready for tag `m1-don
 - [x] New `TensionController` start-up with red edge vignette driven by `Hunt/Proximity`
 - [x] New local `FlashlightController`: camera-following spotlight, **F** / LIGHT button, hunt-phase only, no new remotes or authority
 - [x] Unit tests cover lighting profile ranges, roster variety, and decor-builder coverage for all 12 maps (160 tests)
-- [x] Studio smoke covers lobby build/lighting, map decor/ceiling/lights, lighting restore on unload, and every new UI panel plus the flashlight rig
+- [x] Studio smoke covers lobby build/lighting, map decor/ceiling/lights, lobby parking during a round, lighting restore on unload, and every new UI panel plus the flashlight rig
 - [x] Strict Luau analysis, verification, and Studio smoke pass
+- [x] Rebuilt `build/staging.rbxlx` and published the presentation pass: revision `4`, `isPublished: true`
 
 ## Staging publication
 
 - [x] Previous universe `10787337555` / place `98377939933229` was retired after repeated `PlaceOngoingTeamCreateSession` upload failures
 - [x] Staging recreated as universe `10787420710` "AsymetricStalker" / place `95468650652970`
-- [x] Place `95468650652970` published via Open Cloud: revision `3`, `isPublished: true` (build from commit `f0bef39`)
-- [x] `scripts/publish-staging.mjs` retargeted to `95468650652970`
+- [x] Place `95468650652970` published via Open Cloud: revision `4`, `isPublished: true` (presentation pass from commit `f843913`)
+- [x] `scripts/publish-staging.mjs` retargeted to `95468650652970`; rebuild `build/staging.rbxlx` before each publish (the publisher uploads the existing file)
 - [ ] Production build, real-device multiplayer soak, compliance approval, and 72-hour metrics remain external/manual gates

@@ -318,6 +318,15 @@ local function run()
 	local mapService = Knit.GetService("MapService")
 	local mapModel = mapService:LoadMap("BlackwoodManor")
 	check(mapModel:IsDescendantOf(workspace), "loaded map should be parented to workspace")
+	check(
+		lobbyModel:FindFirstChild("Lounge") == nil,
+		"lobby lounge should be parked while a map is loaded"
+	)
+	local lobbyPark = ServerStorage:FindFirstChild("AsymmetricStalkerLobbyPark")
+	check(
+		lobbyPark ~= nil and lobbyPark:FindFirstChild("Lounge") ~= nil,
+		"parked lounge should live in ServerStorage"
+	)
 	local decor = mapModel:FindFirstChild("Decor")
 	check(decor ~= nil and decor:IsA("Folder"), "loaded map should contain themed decor")
 	local decorFolder = decor :: Folder
@@ -341,6 +350,14 @@ local function run()
 	mapService:UnloadMap()
 	check(mapModel.Parent == nil, "unloaded map should be removed from workspace")
 	check(mapService:GetActiveMap() == nil, "unloaded map should clear active map state")
+	check(
+		lobbyModel:FindFirstChild("Lounge") ~= nil,
+		"lobby lounge should return after the map unloads"
+	)
+	check(
+		lobbyModel:FindFirstChild("Spawn") ~= nil,
+		"lobby spawn should return after the map unloads"
+	)
 	check(
 		Lighting:FindFirstChild("AsymmetricStalkerMapAtmosphere") == nil,
 		"map lighting should clear on unload"

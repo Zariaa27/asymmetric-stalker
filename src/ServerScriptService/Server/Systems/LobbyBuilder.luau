@@ -4,8 +4,53 @@
 -- deliberate space instead of a bare spawn plate.
 
 local Workspace = game:GetService("Workspace")
+local ServerStorage = game:GetService("ServerStorage")
 
 local LobbyBuilder = {}
+
+-- The lobby and the arena both sit at the world origin, so lobby-only instances are
+-- parked in ServerStorage while a map is loaded to avoid overlapping geometry and
+-- coplanar z-fighting with the map floor.
+local GAMEPLAY_HIDDEN = { "Lounge", "Spawn" }
+
+local function parkingLot(): Instance
+	local existing = ServerStorage:FindFirstChild("AsymmetricStalkerLobbyPark")
+	if existing ~= nil then
+		return existing
+	end
+	local folder = Instance.new("Folder")
+	folder.Name = "AsymmetricStalkerLobbyPark"
+	folder.Parent = ServerStorage
+	return folder
+end
+
+local function park(instance: Instance, visible: boolean)
+	local lobby = Workspace:FindFirstChild("Lobby")
+	if lobby == nil then
+		return
+	end
+	if visible then
+		if instance.Parent ~= lobby then
+			instance.Parent = lobby
+		end
+	elseif instance.Parent ~= parkingLot() then
+		instance.Parent = parkingLot()
+	end
+end
+
+function LobbyBuilder.SetGameplayVisible(visible: boolean)
+	local lobby = Workspace:FindFirstChild("Lobby")
+	if lobby == nil then
+		return
+	end
+	local lot = parkingLot()
+	for _, name in GAMEPLAY_HIDDEN do
+		local instance = lobby:FindFirstChild(name) or lot:FindFirstChild(name)
+		if instance ~= nil then
+			park(instance, visible)
+		end
+	end
+end
 
 local WOOD = Color3.fromRGB(84, 56, 40)
 local WOOD_LIGHT = Color3.fromRGB(112, 76, 52)
@@ -271,6 +316,8 @@ function LobbyBuilder.Build(): Folder?
 	if lobby == nil or not lobby:IsA("Model") then
 		return nil
 	end
+
+	LobbyBuilder.SetGameplayVisible(true)
 
 	local existing = lobby:FindFirstChild("Lounge")
 	if existing ~= nil then

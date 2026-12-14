@@ -23,7 +23,7 @@
 
 ## Creator Hub Steps
 
-1. Close Studio/Team Create editing sessions on the target staging place, then run `node scripts/publish-staging.mjs` (builds `build/staging.rbxlx`, publishes staging place `95468650652970`, and waits for the Open Cloud operation result).
+1. Close Studio/Team Create editing sessions on the target staging place, rebuild `build/staging.rbxlx` (`rojo build default.project.json -o build/staging.rbxlx`), then run `node scripts/publish-staging.mjs` (publishes staging place `95468650652970` and waits for the Open Cloud operation result).
 2. Enable Studio API access and the required DataStores.
 3. Create all passes and developer products.
 4. Update `src/ReplicatedStorage/Shared/Config/MonetizationConfig.luau` ProductId fields.
