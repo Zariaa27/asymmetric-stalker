@@ -1,7 +1,7 @@
 --!strict
 
 export type NoiseEvent = {
-	Position: Vector3,
+	Position: any,
 	Radius: number,
 	Kind: string,
 	OwnerUserId: number,

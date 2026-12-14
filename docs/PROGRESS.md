@@ -152,3 +152,11 @@ All M1 slices through M1-08 are complete. The milestone is ready for tag `m1-don
 - [x] Server-owned settings mutation for accessibility and controls
 - [x] Mobile settings UI for reduced gore and colorblind modes
 - [x] 126 unit tests passing; Studio smoke and verification pass
+
+## 2026-12-13 — M3 Economy ledger foundation
+
+- [x] GDD payout sources implemented: participation, survival, escape, stun, decoy bait, eliminations, sweep, first win, and MVP
+- [x] Lobby-size and escape-streak multipliers
+- [x] VIP and server 2× payout modifiers
+- [x] Server-ledger Coin/Shards add, spend, clamp, duplicate conversion, and 1,000-transaction conservation tests
+- [x] 131 unit tests passing; Studio smoke and verification pass
