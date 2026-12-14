@@ -299,4 +299,20 @@ All M1 slices through M1-08 are complete. The milestone is ready for tag `m1-don
 | Snowbound Laboratory | 119 | Pass |
 | The Hollow Mines | 126 | Pass |
 
-- [ ] Batch 2: Blackwood Manor, Abandoned Asylum, Flooded Catacombs, and Fogwood Camp receive their theme-specific environmental pass next
+- [x] Batch 2 complete: Blackwood Manor, Abandoned Asylum, Flooded Catacombs, and Fogwood Camp theme pass (exact counts and fixes below)
+
+### Batch 2 generated part counts and fixes
+
+| Map | BaseParts | Theme-specific changes | Audit |
+|---|---:|---|---|
+| Blackwood Manor | 201 | Wainscot/cornice frames, family portrait plaques, dining table/ledger/candle, warm candlelit atmospheric grade | Pass |
+| Abandoned Asylum | 175 | Steel wall trim, four collidable medication lockers with doors/handles, cool desaturated medical grade | Pass |
+| Flooded Catacombs | 166 | Stone wall framing, four connected support lintels, rubble piles, submerged blue atmospheric grade | Pass |
+| Fogwood Camp | 190 | Timber wall trim, tent posts/ridge beams, three collidable supply crates, deeper woodland haze grade | Pass |
+
+- [x] Each of the four maps retained 12 tagged spawns, 8 tagged hide/cover props, 3 tagged zone stages, central landmark and bounds; all four kept 0 unapproved noncollidable parts, 0 exact duplicate geometry, and ≤1 shadowed hero light
+- [x] Verification passed after Batch 2: Rojo build, StyLua, Selene, 169 Lune tests, Luau LSP, and Studio map audit
+
+### Next
+
+- [ ] Batch 3: Silent Observatory, Drowned Carnival, Ashen Chapel, and The Underground Station receive their theme-specific environmental pass

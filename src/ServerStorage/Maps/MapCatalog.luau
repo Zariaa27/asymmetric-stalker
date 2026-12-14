@@ -21,6 +21,18 @@ export type DepthOfFieldProfile = {
 	NearIntensity: number,
 	FarIntensity: number,
 }
+export type LightingMood = {
+	Offset: number?,
+	Haze: number?,
+	Glare: number?,
+	AtmosphereColor: Rgb?,
+	Decay: Rgb?,
+	GradeContrast: number?,
+	GradeSaturation: number?,
+	GradeTint: Rgb?,
+	BloomSize: number?,
+	BloomThreshold: number?,
+}
 export type LightingProfile = {
 	ClockTime: number,
 	Brightness: number,
@@ -88,8 +100,10 @@ local function lighting(
 	fog: Rgb,
 	fogEnd: number,
 	density: number,
-	bloom: number
+	bloom: number,
+	mood: LightingMood?
 ): LightingProfile
+	local gradeTint = if mood ~= nil and mood.GradeTint ~= nil then mood.GradeTint else ambient
 	return table.freeze({
 		ClockTime = clockTime,
 		Brightness = brightness,
@@ -97,19 +111,31 @@ local function lighting(
 		Fog = fog,
 		FogEnd = fogEnd,
 		Density = density,
-		Offset = 0.25,
-		Haze = math.clamp(density * 3.2, 0.4, 1.8),
-		Glare = math.clamp(bloom * 0.04, 0, 0.08),
-		AtmosphereColor = fog,
-		Decay = ambient,
+		Offset = if mood ~= nil and mood.Offset ~= nil then mood.Offset else 0.25,
+		Haze = if mood ~= nil and mood.Haze ~= nil
+			then mood.Haze
+			else math.clamp(density * 3.2, 0.4, 1.8),
+		Glare = if mood ~= nil and mood.Glare ~= nil
+			then mood.Glare
+			else math.clamp(bloom * 0.04, 0, 0.08),
+		AtmosphereColor = if mood ~= nil and mood.AtmosphereColor ~= nil
+			then mood.AtmosphereColor
+			else fog,
+		Decay = if mood ~= nil and mood.Decay ~= nil then mood.Decay else ambient,
 		Bloom = bloom,
-		BloomSize = 24,
-		BloomThreshold = 1.05,
+		BloomSize = if mood ~= nil and mood.BloomSize ~= nil then mood.BloomSize else 24,
+		BloomThreshold = if mood ~= nil and mood.BloomThreshold ~= nil
+			then mood.BloomThreshold
+			else 1.05,
 		ColorGrade = table.freeze({
 			Brightness = 0.01,
-			Contrast = 0.12,
-			Saturation = 0.04,
-			Tint = ambient,
+			Contrast = if mood ~= nil and mood.GradeContrast ~= nil
+				then mood.GradeContrast
+				else 0.12,
+			Saturation = if mood ~= nil and mood.GradeSaturation ~= nil
+				then mood.GradeSaturation
+				else 0.04,
+			Tint = gradeTint,
 		}) :: ColorGradeProfile,
 		DepthOfField = table.freeze({
 			FocusDistance = 48,
@@ -146,26 +172,91 @@ local function definition(
 end
 
 local catalog: { [string]: MapDef } = {
-	BlackwoodManor = definition("BlackwoodManor", "Blackwood Manor", "Victorian manor", {
-		Floor = color(43, 38, 36),
-		Wall = color(78, 68, 62),
-		Accent = color(196, 92, 58),
-	}, lighting(0.35, 1.5, color(44, 33, 35), color(18, 13, 15), 140, 0.34, 0.55)),
-	AbandonedAsylum = definition("AbandonedAsylum", "Abandoned Asylum", "Medical horror", {
-		Floor = color(72, 76, 70),
-		Wall = color(142, 145, 136),
-		Accent = color(120, 178, 150),
-	}, lighting(1.0, 1.9, color(54, 60, 56), color(24, 30, 28), 130, 0.3, 0.45)),
-	FloodedCatacombs = definition("FloodedCatacombs", "Flooded Catacombs", "Underground tomb", {
-		Floor = color(38, 48, 46),
-		Wall = color(70, 82, 78),
-		Accent = color(64, 150, 158),
-	}, lighting(0.2, 1.2, color(32, 44, 42), color(12, 20, 20), 100, 0.44, 0.4)),
-	FogwoodCamp = definition("FogwoodCamp", "Fogwood Camp", "Cursed woodland", {
-		Floor = color(42, 55, 37),
-		Wall = color(61, 72, 52),
-		Accent = color(224, 152, 72),
-	}, lighting(0.25, 1.3, color(38, 46, 30), color(18, 24, 16), 120, 0.38, 0.4)),
+	BlackwoodManor = definition(
+		"BlackwoodManor",
+		"Blackwood Manor",
+		"Victorian manor",
+		{
+			Floor = color(43, 38, 36),
+			Wall = color(78, 68, 62),
+			Accent = color(196, 92, 58),
+		},
+		lighting(0.35, 1.5, color(44, 33, 35), color(18, 13, 15), 140, 0.34, 0.55, {
+			Offset = 0.28,
+			Haze = 1.1,
+			Glare = 0.02,
+			AtmosphereColor = color(50, 38, 34),
+			Decay = color(24, 16, 16),
+			GradeContrast = 0.17,
+			GradeSaturation = 0.07,
+			GradeTint = color(234, 216, 190),
+			BloomSize = 26,
+		})
+	),
+	AbandonedAsylum = definition(
+		"AbandonedAsylum",
+		"Abandoned Asylum",
+		"Medical horror",
+		{
+			Floor = color(72, 76, 70),
+			Wall = color(142, 145, 136),
+			Accent = color(120, 178, 150),
+		},
+		lighting(1.0, 1.9, color(54, 60, 56), color(24, 30, 28), 130, 0.3, 0.45, {
+			Offset = 0.32,
+			Haze = 1.35,
+			Glare = 0.01,
+			AtmosphereColor = color(58, 72, 65),
+			Decay = color(19, 26, 22),
+			GradeContrast = 0.17,
+			GradeSaturation = -0.08,
+			GradeTint = color(212, 228, 218),
+			BloomThreshold = 1.2,
+		})
+	),
+	FloodedCatacombs = definition(
+		"FloodedCatacombs",
+		"Flooded Catacombs",
+		"Underground tomb",
+		{
+			Floor = color(38, 48, 46),
+			Wall = color(70, 82, 78),
+			Accent = color(64, 150, 158),
+		},
+		lighting(0.2, 1.2, color(32, 44, 42), color(12, 20, 20), 100, 0.44, 0.4, {
+			Offset = 0.42,
+			Haze = 2.2,
+			Glare = 0,
+			AtmosphereColor = color(18, 44, 46),
+			Decay = color(7, 13, 16),
+			GradeContrast = 0.2,
+			GradeSaturation = -0.1,
+			GradeTint = color(172, 216, 212),
+			BloomSize = 20,
+			BloomThreshold = 1.2,
+		})
+	),
+	FogwoodCamp = definition(
+		"FogwoodCamp",
+		"Fogwood Camp",
+		"Cursed woodland",
+		{
+			Floor = color(42, 55, 37),
+			Wall = color(61, 72, 52),
+			Accent = color(224, 152, 72),
+		},
+		lighting(0.25, 1.3, color(38, 46, 30), color(18, 24, 16), 120, 0.38, 0.4, {
+			Offset = 0.5,
+			Haze = 2.4,
+			Glare = 0.02,
+			AtmosphereColor = color(28, 42, 24),
+			Decay = color(10, 18, 10),
+			GradeContrast = 0.16,
+			GradeSaturation = -0.05,
+			GradeTint = color(212, 224, 184),
+			BloomSize = 20,
+		})
+	),
 	SilentObservatory = definition("SilentObservatory", "Silent Observatory", "Cosmic isolation", {
 		Floor = color(36, 41, 52),
 		Wall = color(69, 76, 92),

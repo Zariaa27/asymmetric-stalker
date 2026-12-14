@@ -141,6 +141,19 @@ local function run()
 			decorFolder:GetAttribute("Theme") == definition.Id,
 			`map {definition.Id} decor theme mismatch`
 		)
+		local signatureProps = {
+			BlackwoodManor = "ManorDiningTable",
+			AbandonedAsylum = "AsylumLocker1_1",
+			FloodedCatacombs = "CatacombRubble1",
+			FogwoodCamp = "CampSupplyCrate1",
+		}
+		local signatureProp = signatureProps[definition.Id]
+		if signatureProp ~= nil then
+			check(
+				decorFolder:FindFirstChild(signatureProp, true) ~= nil,
+				`map {definition.Id} is missing its batch-specific environmental landmark prop`
+			)
+		end
 		check(countLights(model) >= 4, `map {definition.Id} needs practical lights`)
 		check(model:FindFirstChild("Ceiling_N", true) ~= nil, `map {definition.Id} needs a ceiling`)
 		local firstSpot = model:FindFirstChild("HideSpot_1", true)

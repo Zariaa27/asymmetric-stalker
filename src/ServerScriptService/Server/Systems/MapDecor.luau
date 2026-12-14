@@ -553,9 +553,112 @@ local function hideSpot(
 	return model
 end
 
+local function wallPanelFrame(
+	parent: Instance,
+	name: string,
+	center: CFrame,
+	width: number,
+	height: number,
+	thickness: number,
+	color: Color3,
+	material: Enum.Material
+)
+	local rail = 0.32
+	for _, sign in { -1, 1 } do
+		part(
+			parent,
+			`{name}_Stile`,
+			Vector3.new(rail, height, thickness),
+			center * CFrame.new(sign * (width * 0.5 - rail * 0.5), 0, 0),
+			color,
+			material
+		)
+		part(
+			parent,
+			`{name}_Rail`,
+			Vector3.new(width, rail, thickness),
+			center * CFrame.new(0, sign * (height * 0.5 - rail * 0.5), 0),
+			color,
+			material
+		)
+	end
+end
+
+local function roomTrim(folder: Folder, palette: Palette, material: Enum.Material)
+	local trim = palette.Accent:Lerp(palette.Wall, 0.38)
+	local base = palette.Floor:Lerp(Color3.fromRGB(18, 18, 20), 0.35)
+	for _, side in { -1, 1 } do
+		local z = side * 47.38
+		part(
+			folder,
+			`Baseboard_N{side}`,
+			Vector3.new(92, 0.65, 0.3),
+			CFrame.new(0, 0.85, z),
+			base,
+			material
+		)
+		part(
+			folder,
+			`ChairRail_N{side}`,
+			Vector3.new(92, 0.32, 0.3),
+			CFrame.new(0, 3.8, z),
+			trim,
+			material
+		)
+		part(
+			folder,
+			`Cornice_N{side}`,
+			Vector3.new(92, 0.45, 0.45),
+			CFrame.new(0, 16.7, z),
+			base,
+			material
+		)
+		local x = side * 47.38
+		part(
+			folder,
+			`Baseboard_E{side}`,
+			Vector3.new(0.3, 0.65, 92),
+			CFrame.new(x, 0.85, 0),
+			base,
+			material
+		)
+		part(
+			folder,
+			`ChairRail_E{side}`,
+			Vector3.new(0.3, 0.32, 92),
+			CFrame.new(x, 3.8, 0),
+			trim,
+			material
+		)
+		part(
+			folder,
+			`Cornice_E{side}`,
+			Vector3.new(0.45, 0.45, 92),
+			CFrame.new(x, 16.7, 0),
+			base,
+			material
+		)
+	end
+	for _, x in { -26, 0, 26 } do
+		for _, side in { -1, 1 } do
+			wallPanelFrame(
+				folder,
+				`WallPanel_{x}_{side}`,
+				CFrame.new(x, 7.8, side * 47.38),
+				14,
+				7.2,
+				0.3,
+				trim,
+				material
+			)
+		end
+	end
+end
+
 builders.BlackwoodManor = function(folder: Folder, palette: Palette)
 	local wood = Color3.fromRGB(86, 58, 44)
 	local stone = palette.Wall
+	roomTrim(folder, palette, Enum.Material.WoodPlanks)
 	part(
 		folder,
 		"ManorHearth",
@@ -631,11 +734,63 @@ builders.BlackwoodManor = function(folder: Folder, palette: Palette)
 		Color3.fromRGB(30, 22, 22),
 		Color3.fromRGB(238, 206, 156)
 	)
+	for side = -1, 1, 2 do
+		local portrait = sign(
+			folder,
+			"MANOR FAMILY",
+			CFrame.new(side * 47.36, 9.5, -12)
+				* CFrame.Angles(0, math.rad(if side < 0 then 90 else -90), 0),
+			Vector3.new(0.35, 5.2, 8),
+			Enum.NormalId.Back,
+			Color3.fromRGB(34, 24, 22),
+			Color3.fromRGB(220, 192, 150)
+		)
+		portrait.Name = `ManorPortraitFrame{side}`
+	end
+
+	part(
+		folder,
+		"ManorDiningTable",
+		Vector3.new(12, 0.8, 5.5),
+		CFrame.new(30, 1.2, -4),
+		wood,
+		Enum.Material.WoodPlanks
+	)
+	for _, x in { 26, 34 } do
+		for _, z in { -5.8, -2.2 } do
+			part(
+				folder,
+				"ManorDiningLeg",
+				Vector3.new(0.65, 1.2, 0.65),
+				CFrame.new(x, 0.95, z),
+				wood,
+				Enum.Material.Wood
+			)
+		end
+	end
+	part(
+		folder,
+		"ManorLedger",
+		Vector3.new(2.4, 0.25, 1.5),
+		CFrame.new(29, 1.75, -4),
+		Color3.fromRGB(72, 44, 32),
+		Enum.Material.Fabric
+	)
+	local lantern = part(
+		folder,
+		"ManorDiningCandle",
+		Vector3.new(0.45, 1.2, 0.45),
+		CFrame.new(32, 2.2, -4),
+		Color3.fromRGB(255, 202, 132),
+		Enum.Material.Neon
+	)
+	light(lantern, Color3.fromRGB(255, 176, 100), 0.9, 14, false)
 end
 
-builders.AbandonedAsylum = function(folder: Folder, _palette: Palette)
+builders.AbandonedAsylum = function(folder: Folder, palette: Palette)
 	local metal = Color3.fromRGB(128, 138, 134)
 	local cloth = Color3.fromRGB(198, 204, 196)
+	roomTrim(folder, palette, Enum.Material.Metal)
 	for index = 1, 3 do
 		local x = (index - 2) * 18
 		local z = if index == 2 then 30 else -26
@@ -689,6 +844,38 @@ builders.AbandonedAsylum = function(folder: Folder, _palette: Palette)
 		false
 	)
 
+	-- Heavy medication lockers and their steel doors line the side walls; each
+	-- stays collidable, while the central aisle remains clear for the chase.
+	for side = -1, 1, 2 do
+		for index = 1, 2 do
+			local z = -4 + index * 16
+			part(
+				folder,
+				`AsylumLocker{side}_{index}`,
+				Vector3.new(4.6, 7, 3.2),
+				CFrame.new(side * 43.1, 3.9, z),
+				Color3.fromRGB(88, 104, 100),
+				Enum.Material.Metal
+			)
+			part(
+				folder,
+				`AsylumLockerDoor{side}_{index}`,
+				Vector3.new(0.24, 6.4, 2.8),
+				CFrame.new(side * 40.72, 3.9, z),
+				Color3.fromRGB(116, 132, 124),
+				Enum.Material.DiamondPlate
+			)
+			part(
+				folder,
+				`AsylumLockerHandle{side}_{index}`,
+				Vector3.new(0.22, 0.9, 0.22),
+				CFrame.new(side * 40.55, 3.8, z + 0.82),
+				Color3.fromRGB(188, 198, 180),
+				Enum.Material.Metal
+			)
+		end
+	end
+
 	local chair = part(
 		folder,
 		"Wheelchair",
@@ -723,6 +910,7 @@ builders.AbandonedAsylum = function(folder: Folder, _palette: Palette)
 end
 
 builders.FloodedCatacombs = function(folder: Folder, palette: Palette)
+	roomTrim(folder, palette, Enum.Material.Cobblestone)
 	local water = part(
 		folder,
 		"CatacombWater",
@@ -755,6 +943,40 @@ builders.FloodedCatacombs = function(folder: Folder, palette: Palette)
 		end
 	end
 
+	-- Stone lintels tie the four supports into unmistakable vaulted bays.
+	for _, z in { -28, 28 } do
+		part(
+			folder,
+			`CatacombArchNS{z}`,
+			Vector3.new(60, 1.4, 1.6),
+			CFrame.new(0, 13.4, z),
+			Color3.fromRGB(86, 94, 88),
+			Enum.Material.Cobblestone
+		)
+	end
+	for _, x in { -28, 28 } do
+		part(
+			folder,
+			`CatacombArchEW{x}`,
+			Vector3.new(1.6, 1.4, 60),
+			CFrame.new(x, 13.4, 0),
+			Color3.fromRGB(86, 94, 88),
+			Enum.Material.Cobblestone
+		)
+	end
+
+	for index = 1, 4 do
+		local x = if index % 2 == 0 then 40 else -40
+		local z = if index <= 2 then 12 else -12
+		part(
+			folder,
+			`CatacombRubble{index}`,
+			Vector3.new(4 + index % 2, 2.2 + index % 2, 3.2),
+			CFrame.new(x, 1.6, z) * CFrame.Angles(0, math.rad(index * 17), math.rad(6)),
+			Color3.fromRGB(76, 86, 80),
+			Enum.Material.Rock
+		)
+	end
 	for index = 1, 3 do
 		part(
 			folder,
@@ -790,8 +1012,9 @@ builders.FloodedCatacombs = function(folder: Folder, palette: Palette)
 	end
 end
 
-builders.FogwoodCamp = function(folder: Folder, _palette: Palette)
+builders.FogwoodCamp = function(folder: Folder, palette: Palette)
 	local wood = Color3.fromRGB(82, 58, 40)
+	roomTrim(folder, palette, Enum.Material.WoodPlanks)
 	local firePosition = Vector3.new(0, 0.8, -24)
 	for index = 1, 7 do
 		local angle = index / 7 * math.pi * 2
@@ -820,17 +1043,59 @@ builders.FogwoodCamp = function(folder: Folder, _palette: Palette)
 	end
 
 	for side = -1, 1, 2 do
-		local x = side * 32
-		for _, offset in { 0, 1 } do
+		local leftX = if side < 0 then -32 else 32
+		for offset = 0, 1 do
 			part(
 				folder,
-				"CampTent",
+				`CampTent{side}_{offset}`,
 				Vector3.new(0.4, 9, 12),
-				CFrame.new(x + offset * 5.5, 4.6, 26) * CFrame.Angles(0, 0, math.rad(side * 32)),
+				CFrame.new(leftX + offset * 5.5, 4.6, 26) * CFrame.Angles(0, 0, math.rad(side * 32)),
 				if offset == 0 then Color3.fromRGB(88, 76, 52) else Color3.fromRGB(62, 54, 38),
 				Enum.Material.Fabric
 			)
 		end
+		local rightX = leftX + 5.5
+		for _, x in { leftX, rightX } do
+			for _, z in { 20, 32 } do
+				part(
+					folder,
+					`CampTentPost{side}_{x}_{z}`,
+					Vector3.new(0.7, 8, 0.7),
+					CFrame.new(x, 4.5, z),
+					wood,
+					Enum.Material.Wood
+				)
+			end
+		end
+		part(
+			folder,
+			`CampTentRidge{side}`,
+			Vector3.new(0.65, 0.65, 12),
+			CFrame.new((leftX + rightX) * 0.5, 8.5, 26),
+			wood,
+			Enum.Material.WoodPlanks
+		)
+	end
+
+	for index = 1, 3 do
+		local x = if index == 2 then 0 else (if index == 1 then -22 else 22)
+		local z = if index == 2 then 12 else 18
+		part(
+			folder,
+			`CampSupplyCrate{index}`,
+			Vector3.new(4.2, 2.8, 3.2),
+			CFrame.new(x, 1.9, z),
+			wood,
+			Enum.Material.WoodPlanks
+		)
+		part(
+			folder,
+			`CampSupplyLid{index}`,
+			Vector3.new(4.4, 0.3, 3.4),
+			CFrame.new(x, 3.45, z),
+			Color3.fromRGB(102, 74, 46),
+			Enum.Material.Wood
+		)
 	end
 
 	tree(folder, "CampTreeA", Vector3.new(-38, 0, -38), 18, wood, Color3.fromRGB(48, 74, 40))
