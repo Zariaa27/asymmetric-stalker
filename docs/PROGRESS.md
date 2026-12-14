@@ -83,6 +83,15 @@ with additional authored maps landing after M2-07 rather than reducing the launc
 - [x] Player-ready pass: 96×96 connected blockouts, hideable covers, landmarks, 3 zone stages, and map atmosphere
 - [x] Readiness audit: floor, landmark, 12 spawns, 3 zones, 12-player cap, and 700-part budget
 
+## 2026-12-13 — M1-07 Combat boundary
+
+- [x] Config-driven claw damage, range, cone, windup, cooldown, i-frame, and morph padding
+- [x] Pure `HitValidator` for range, 100-degree cone, LOS, and morph padding
+- [x] Server-authoritative claw intent handling during HuntPhase
+- [x] Server health, i-frame, elimination, and spectator entry
+- [x] 1,000 random attack-intent fuzz validation
+- [x] Studio smoke validates combat config and front-claw hit context
+
 ## Next
 
-M1-07: `CombatService` and `HitValidator` (server hitbox, cone, LOS, i-frames), death, and spectate.
+M1-08: HUD, role/timer/alive display, results card, payout stub, mobile controls, and 10-round soak.

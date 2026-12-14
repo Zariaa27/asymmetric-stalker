@@ -23,6 +23,8 @@ local PlaceholderMap = require(ServerStorage.Maps.Map_Placeholder.MapDef)
 local MapCatalog = require(ServerStorage.Maps.MapCatalog)
 local MapGeometry = require(ServerScriptService.Server.Systems.MapGeometry)
 local MapReadiness = require(ServerScriptService.Server.Systems.MapReadiness)
+local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
+local HitValidator = require(ServerScriptService.Server.Systems.HitValidator)
 
 local function check(condition: boolean, message: string)
 	if not condition then
@@ -50,6 +52,19 @@ local function run()
 		check(#definition.SpawnPoints == 12, `map {definition.Id} must have 12 spawns`)
 	end
 	check(catalogCount == 12, "Studio catalog should contain exactly 12 maps")
+	check(CombatConfig.ClawDamage == 55, "Studio claw damage should be 55")
+	check(CombatConfig.ClawConeDegrees == 100, "Studio claw cone should be 100 degrees")
+	check(CombatConfig.MorphedPadding == 1.6, "Studio morph padding should be 1.6")
+	local hitContext: HitValidator.HitContext = {
+		Origin = Vector3.zero,
+		Forward = Vector3.new(0, 0, -1),
+		Target = { Position = Vector3.new(0, 0, -5), Radius = 2, Morphed = false },
+		Range = CombatConfig.ClawRange,
+		ConeDegrees = CombatConfig.ClawConeDegrees,
+		MorphedPadding = CombatConfig.MorphedPadding,
+		LineOfSightClear = true,
+	}
+	check(HitValidator.Validate(hitContext), "Studio front claw should validate")
 
 	-- M1-06 player-ready pass: instantiate every map and audit its full gameplay blockout.
 	local geometry = MapGeometry.new()
