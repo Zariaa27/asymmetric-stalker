@@ -156,6 +156,9 @@ function ModeService:Broadcast()
 end
 
 function ModeService:Choose(player: Player, requested: any): boolean
+	print(
+		`[AsymmetricStalker] mode request: player={player.UserId} requested={tostring(requested)} players={#Players:GetPlayers()}`
+	)
 	local mode = ModeRules.Sanitize(requested)
 	if mode == nil then
 		return false
@@ -192,7 +195,10 @@ function ModeService:Choose(player: Player, requested: any): boolean
 	pcall(function()
 		local roundService: any = Knit.GetService("RoundService")
 		if roundService ~= nil then
-			roundService:RequestModeStart()
+			local started = roundService:RequestModeStart()
+			print(
+				`[AsymmetricStalker] mode reevaluate: mode={mode} state={roundService:GetState()} started={started}`
+			)
 		end
 	end)
 	NetServer.Fire(player, "Notify", {
