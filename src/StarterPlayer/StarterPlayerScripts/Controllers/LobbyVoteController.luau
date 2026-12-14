@@ -124,8 +124,8 @@ function LobbyVoteController.new(playerGuiOverride: Instance?)
 	local panel = UiKit.panel(
 		gui,
 		"VotePanel",
-		UDim2.fromScale(0.982, 0.52),
-		UDim2.fromScale(0.34, 0.84),
+		UDim2.fromScale(0.982, 0.61),
+		UDim2.fromScale(0.34, 0.70),
 		Vector2.new(1, 0.5)
 	)
 	panel.Visible = false
@@ -267,9 +267,9 @@ function LobbyVoteController.new(playerGuiOverride: Instance?)
 		end
 		if visible then
 			panel.Visible = true
-			panel.Position = UDim2.fromScale(1.02, 0.52)
+			panel.Position = UDim2.fromScale(1.02, 0.61)
 			TweenService:Create(panel, TweenInfo.new(0.22, Enum.EasingStyle.Quad), {
-				Position = UDim2.fromScale(0.982, 0.52),
+				Position = UDim2.fromScale(0.982, 0.61),
 			}):Play()
 		else
 			panel.Visible = false

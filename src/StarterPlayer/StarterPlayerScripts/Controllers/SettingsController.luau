@@ -29,7 +29,7 @@ function SettingsController.new(playerGuiOverride: Instance?)
 		gui,
 		"SettingsButton",
 		"≡",
-		UDim2.fromScale(0.985, 0.36),
+		UDim2.fromScale(0.985, 0.205),
 		UDim2.fromOffset(56, 56),
 		Palette.PanelRaised
 	)
