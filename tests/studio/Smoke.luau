@@ -494,6 +494,10 @@ local function run()
 		"round mode intent remote should be present"
 	)
 	check(
+		ModeRules.CanStart(soloChoice, 1, ModeConfig.MinMultiplayerPlayers, true),
+		"nonce-aware Solo mode intent should satisfy the server round gate"
+	)
+	check(
 		netFolderInstance:FindFirstChild("Hide/Leave") ~= nil,
 		"hide leave intent remote should be present"
 	)

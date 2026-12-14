@@ -123,6 +123,52 @@ return function(h: any)
 		assert(changes[6].State == "RoundOver", "results snapshot should be emitted")
 	end)
 
+	h:Test("solo and multiplayer soak choices use valid round transitions", function()
+		local clock = { now = 0 }
+		local soloDirector = RoundDirector.new({
+			Config = {
+				MinPlayers = 4,
+				Durations = RoundConfig.Durations :: { [string]: number },
+				NextState = RoundConfig.NextState :: { [string]: string },
+				Transitions = RoundConfig.Transitions :: { [string]: { [string]: boolean } },
+				HuntDuration = RoundConfig.HuntDuration,
+				CanStart = function(playerCount: number): boolean
+					return playerCount == 1
+				end,
+			},
+			StateMachine = StateMachine,
+			Clock = function(): number
+				return clock.now
+			end,
+		})
+		soloDirector:SetPlayerCount(1)
+		assert(soloDirector:Update(0), "solo should enter intermission")
+		clock.now = 25
+		assert(soloDirector:Update(25), "solo intermission should load the map")
+		assert(soloDirector:GetState() == "LoadingMap", "solo should reach loading map")
+
+		local multiplayerClock = { now = 0 }
+		local multiplayerDirector = RoundDirector.new({
+			Config = {
+				MinPlayers = 4,
+				Durations = RoundConfig.Durations :: { [string]: number },
+				NextState = RoundConfig.NextState :: { [string]: string },
+				Transitions = RoundConfig.Transitions :: { [string]: { [string]: boolean } },
+				HuntDuration = RoundConfig.HuntDuration,
+			},
+			StateMachine = StateMachine,
+			Clock = function(): number
+				return multiplayerClock.now
+			end,
+		})
+		multiplayerDirector:SetPlayerCount(4)
+		assert(multiplayerDirector:Update(0), "multiplayer should enter intermission")
+		assert(
+			multiplayerDirector:GetState() == "Intermission",
+			"multiplayer should wait in intermission"
+		)
+	end)
+
 	h:Test("ten complete rounds run without an invalid transition", function()
 		local clock = { now = 0 }
 		local director = newDirector(clock)
