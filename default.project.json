@@ -75,7 +75,8 @@
     "Lighting": {
       "$className": "Lighting",
       "$properties": {
-        "Technology": "Future",
+        "LightingStyle": "Realistic",
+        "PrioritizeLightingQuality": true,
         "Brightness": 2.4,
         "ClockTime": 18,
         "Ambient": [0.34, 0.27, 0.23],

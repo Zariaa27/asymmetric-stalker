@@ -3,6 +3,7 @@
 return function(h: any)
 	local catalog = require("../../src/ServerStorage/Maps/MapCatalog")
 	local MapConfig = require("../../src/ReplicatedStorage/Shared/Config/MapConfig")
+	local MapReadiness = require("../../src/ServerScriptService/Server/Systems/MapReadiness")
 	local MapDecor = require("../../src/ServerScriptService/Server/Systems/MapDecor")
 
 	h:Test("catalog contains at least 12 unique 12-player maps", function()
@@ -89,6 +90,11 @@ return function(h: any)
 		for _, definition in catalog do
 			local profile = definition.Lighting
 			assert(profile ~= nil, `{definition.Id} needs a lighting profile`)
+			local lightingCheck = MapReadiness.ValidateLighting(profile)
+			assert(
+				lightingCheck.Valid,
+				`{definition.Id} lighting profile invalid: {table.concat(lightingCheck.Errors, "; ")}`
+			)
 			assert(
 				profile.ClockTime >= 0 and profile.ClockTime < 24,
 				`{definition.Id} clock time is invalid`

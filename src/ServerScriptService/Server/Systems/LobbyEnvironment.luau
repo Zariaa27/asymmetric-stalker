@@ -15,45 +15,58 @@ end
 function LobbyEnvironment.Apply()
 	clearEffects()
 
+	-- Use the current quality-prioritizing lighting controls; Lighting.Technology
+	-- is deprecated and the old Future/ShadowMap setting is no longer scriptable.
+	Lighting.LightingStyle = Enum.LightingStyle.Realistic
+	Lighting.PrioritizeLightingQuality = true
 	Lighting.ClockTime = 18.2
-	Lighting.Brightness = 2.7
-	Lighting.Ambient = Color3.fromRGB(88, 68, 58)
-	Lighting.OutdoorAmbient = Color3.fromRGB(122, 96, 84)
-	Lighting.EnvironmentDiffuseScale = 0.75
-	Lighting.EnvironmentSpecularScale = 0.4
-	Lighting.ExposureCompensation = 0.18
+	Lighting.Brightness = 2.25
+	Lighting.Ambient = Color3.fromRGB(58, 68, 72)
+	Lighting.OutdoorAmbient = Color3.fromRGB(106, 120, 128)
+	Lighting.EnvironmentDiffuseScale = 0.5
+	Lighting.EnvironmentSpecularScale = 0.35
+	Lighting.ExposureCompensation = 0.04
 	Lighting.GlobalShadows = true
-	Lighting.ShadowSoftness = 0.4
-	Lighting.FogColor = Color3.fromRGB(58, 40, 34)
-	Lighting.FogStart = 40
-	Lighting.FogEnd = 420
+	Lighting.ShadowSoftness = 0.42
 
 	local atmosphere = Instance.new("Atmosphere")
 	atmosphere.Name = "AsymmetricStalkerLobbyAtmosphere"
 	atmosphere:SetAttribute("AsymmetricStalkerLobbyEffect", true)
-	atmosphere.Density = 0.18
-	atmosphere.Haze = 1.1
-	atmosphere.Glare = 0.08
-	atmosphere.Decay = Color3.fromRGB(84, 58, 48)
-	atmosphere.Color = Color3.fromRGB(255, 198, 148)
+	atmosphere.Density = 0.12
+	atmosphere.Offset = 0.25
+	atmosphere.Haze = 0.8
+	atmosphere.Glare = 0.02
+	atmosphere.Decay = Color3.fromRGB(74, 88, 98)
+	atmosphere.Color = Color3.fromRGB(198, 218, 228)
 	atmosphere.Parent = Lighting
 
 	local colorCorrection = Instance.new("ColorCorrectionEffect")
 	colorCorrection.Name = "AsymmetricStalkerLobbyGrade"
 	colorCorrection:SetAttribute("AsymmetricStalkerLobbyEffect", true)
-	colorCorrection.Brightness = 0.03
+	colorCorrection.Brightness = 0.01
 	colorCorrection.Contrast = 0.08
-	colorCorrection.Saturation = 0.06
-	colorCorrection.TintColor = Color3.fromRGB(255, 228, 202)
+	colorCorrection.Saturation = -0.02
+	colorCorrection.TintColor = Color3.fromRGB(228, 238, 240)
 	colorCorrection.Parent = Lighting
 
 	local bloomEffect = Instance.new("BloomEffect")
 	bloomEffect.Name = "AsymmetricStalkerLobbyBloom"
 	bloomEffect:SetAttribute("AsymmetricStalkerLobbyEffect", true)
-	bloomEffect.Intensity = 0.55
-	bloomEffect.Size = 32
-	bloomEffect.Threshold = 1
+	bloomEffect.Intensity = 0.32
+	bloomEffect.Size = 24
+	bloomEffect.Threshold = 1.1
 	bloomEffect.Parent = Lighting
+
+	-- Kept intentionally subtle; this is global environmental depth, not a
+	-- per-frame camera effect or a gameplay visibility penalty.
+	local depthOfField = Instance.new("DepthOfFieldEffect")
+	depthOfField.Name = "AsymmetricStalkerLobbyDepthOfField"
+	depthOfField:SetAttribute("AsymmetricStalkerLobbyEffect", true)
+	depthOfField.FocusDistance = 48
+	depthOfField.InFocusRadius = 44
+	depthOfField.NearIntensity = 0.005
+	depthOfField.FarIntensity = 0.015
+	depthOfField.Parent = Lighting
 end
 
 function LobbyEnvironment.Clear()

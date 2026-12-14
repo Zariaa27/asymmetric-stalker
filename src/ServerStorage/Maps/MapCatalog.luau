@@ -9,6 +9,18 @@ export type Bounds = {
 	SafeSamples: { Point3 }?,
 }
 export type Rgb = { R: number, G: number, B: number }
+export type ColorGradeProfile = {
+	Brightness: number,
+	Contrast: number,
+	Saturation: number,
+	Tint: Rgb,
+}
+export type DepthOfFieldProfile = {
+	FocusDistance: number,
+	InFocusRadius: number,
+	NearIntensity: number,
+	FarIntensity: number,
+}
 export type LightingProfile = {
 	ClockTime: number,
 	Brightness: number,
@@ -16,7 +28,16 @@ export type LightingProfile = {
 	Fog: Rgb,
 	FogEnd: number,
 	Density: number,
+	Offset: number,
+	Haze: number,
+	Glare: number,
+	AtmosphereColor: Rgb,
+	Decay: Rgb,
 	Bloom: number,
+	BloomSize: number,
+	BloomThreshold: number,
+	ColorGrade: ColorGradeProfile,
+	DepthOfField: DepthOfFieldProfile,
 }
 export type MapDef = {
 	Id: string,
@@ -76,7 +97,26 @@ local function lighting(
 		Fog = fog,
 		FogEnd = fogEnd,
 		Density = density,
+		Offset = 0.25,
+		Haze = math.clamp(density * 3.2, 0.4, 1.8),
+		Glare = math.clamp(bloom * 0.04, 0, 0.08),
+		AtmosphereColor = fog,
+		Decay = ambient,
 		Bloom = bloom,
+		BloomSize = 24,
+		BloomThreshold = 1.05,
+		ColorGrade = table.freeze({
+			Brightness = 0.01,
+			Contrast = 0.12,
+			Saturation = 0.04,
+			Tint = ambient,
+		}) :: ColorGradeProfile,
+		DepthOfField = table.freeze({
+			FocusDistance = 48,
+			InFocusRadius = 44,
+			NearIntensity = 0.01,
+			FarIntensity = 0.025,
+		}) :: DepthOfFieldProfile,
 	}) :: LightingProfile
 end
 

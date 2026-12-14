@@ -67,7 +67,8 @@ local function part(
 	cframe: CFrame,
 	color: Color3,
 	material: Enum.Material,
-	collide: boolean?
+	collide: boolean?,
+	exemptionReason: string?
 ): Part
 	local instance = Instance.new("Part")
 	instance.Name = name
@@ -76,10 +77,15 @@ local function part(
 	instance.Color = color
 	instance.Material = material
 	instance.Anchored = true
-	instance.CanCollide = collide == true
-	instance.CanQuery = collide == true
-	instance.CanTouch = collide == true
-	instance.CastShadow = collide == true
+	instance.CanCollide = collide ~= false
+	instance.CanQuery = collide ~= false
+	instance.CanTouch = collide ~= false
+	instance.CastShadow = true
+	instance.CollisionGroup = "Default"
+	instance:SetAttribute("CollisionRole", if collide == false then "Decorative" else "Solid")
+	if collide == false and exemptionReason ~= nil then
+		instance:SetAttribute("CollisionExemptReason", exemptionReason)
+	end
 	instance.TopSurface = Enum.SurfaceType.Smooth
 	instance.BottomSurface = Enum.SurfaceType.Smooth
 	instance.Parent = parent
@@ -108,7 +114,9 @@ local function fire(parent: Instance, cframe: CFrame, scale: number, withLight: 
 		Vector3.new(3, 0.4, 3),
 		cframe,
 		Color3.fromRGB(52, 30, 18),
-		Enum.Material.CorrodedMetal
+		Enum.Material.CorrodedMetal,
+		false,
+		"Particle"
 	)
 	host.Transparency = 1
 
@@ -139,7 +147,9 @@ local function fire(parent: Instance, cframe: CFrame, scale: number, withLight: 
 		Vector3.new(1.6, 1.2, 1.6),
 		cframe * CFrame.new(0, 0.4, 0),
 		Color3.fromRGB(255, 148, 68),
-		Enum.Material.Neon
+		Enum.Material.Neon,
+		false,
+		"Particle"
 	)
 	glow.Transparency = 0.4
 	glow.Shape = Enum.PartType.Ball
@@ -160,7 +170,9 @@ local function wire(parent: Instance, from: Vector3, to: Vector3, thickness: num
 		Vector3.new(thickness, thickness, delta.Magnitude),
 		CFrame.lookAt(from + delta * 0.5, to),
 		color,
-		Enum.Material.Metal
+		Enum.Material.Metal,
+		false,
+		"Particle"
 	)
 end
 
@@ -174,7 +186,9 @@ local function bulbString(parent: Instance, from: Vector3, to: Vector3, count: n
 			Vector3.new(0.55, 0.55, 0.55),
 			CFrame.new(from:Lerp(to, alpha)),
 			WARM,
-			Enum.Material.Neon
+			Enum.Material.Neon,
+			false,
+			"Particle"
 		)
 		bulb.Shape = Enum.PartType.Ball
 	end
@@ -210,6 +224,50 @@ local function textSign(
 	caption.TextScaled = true
 	caption.Font = Enum.Font.GothamBold
 	caption.Parent = surface
+end
+
+local function displayBoard(
+	parent: Instance,
+	name: string,
+	title: string,
+	body: string,
+	cframe: CFrame,
+	size: Vector3,
+	face: Enum.NormalId,
+	accent: Color3
+)
+	local board = part(parent, name, size, cframe, Color3.fromRGB(28, 38, 42), Enum.Material.Metal)
+	local surface = Instance.new("SurfaceGui")
+	surface.Name = `{name}Surface`
+	surface.Face = face
+	surface.PixelsPerStud = 48
+	surface.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	surface.LightInfluence = 0
+	surface.Parent = board
+
+	local heading = Instance.new("TextLabel")
+	heading.Name = "Title"
+	heading.Position = UDim2.fromScale(0.06, 0.06)
+	heading.Size = UDim2.fromScale(0.88, 0.28)
+	heading.BackgroundTransparency = 1
+	heading.Text = title
+	heading.TextColor3 = accent
+	heading.TextScaled = true
+	heading.Font = Enum.Font.GothamBlack
+	heading.Parent = surface
+
+	local detail = Instance.new("TextLabel")
+	detail.Name = "Detail"
+	detail.Position = UDim2.fromScale(0.08, 0.38)
+	detail.Size = UDim2.fromScale(0.84, 0.54)
+	detail.BackgroundTransparency = 1
+	detail.Text = body
+	detail.TextColor3 = Color3.fromRGB(196, 208, 210)
+	detail.TextWrapped = true
+	detail.TextScaled = true
+	detail.Font = Enum.Font.GothamMedium
+	detail.Parent = surface
+	return board
 end
 
 local function couch(parent: Instance, name: string, cframe: CFrame, color: Color3)
@@ -305,7 +363,9 @@ local function plant(parent: Instance, x: number, z: number)
 			CFrame.new(x + math.cos(angle) * 1.4, 4.8, z + math.sin(angle) * 1.4)
 				* CFrame.Angles(0, angle, math.rad(22)),
 			PLANT,
-			Enum.Material.Grass
+			Enum.Material.Grass,
+			false,
+			"Foliage"
 		)
 		leaf.Shape = Enum.PartType.Ball
 	end
@@ -354,23 +414,107 @@ function LobbyBuilder.Build(): Folder?
 	for side = -1, 1, 2 do
 		part(
 			lounge,
-			"LoungeWallSide",
-			Vector3.new(1, 16, 68),
-			CFrame.new(side * 42, 8, -2),
+			"LoungeWallSideBack",
+			Vector3.new(1, 16, 37),
+			CFrame.new(side * 42, 8, -17.5),
 			WOOD_LIGHT,
-			Enum.Material.WoodPlanks
+			Enum.Material.Metal
 		)
-		for beam = 1, 4 do
+		part(
+			lounge,
+			"LoungeWallSideFront",
+			Vector3.new(1, 16, 21),
+			CFrame.new(side * 42, 8, 21.5),
+			WOOD_LIGHT,
+			Enum.Material.Metal
+		)
+		part(
+			lounge,
+			"LoungeWindowHeader",
+			Vector3.new(1, 4, 10),
+			CFrame.new(side * 42, 14, 6),
+			WOOD_LIGHT,
+			Enum.Material.Metal
+		)
+		part(
+			lounge,
+			"LoungeWindowSill",
+			Vector3.new(1, 4, 10),
+			CFrame.new(side * 42, 2, 6),
+			WOOD_LIGHT,
+			Enum.Material.Metal
+		)
+		part(
+			lounge,
+			"LoungeWindowGlass",
+			Vector3.new(0.35, 8, 10),
+			CFrame.new(side * 42, 8, 6),
+			Color3.fromRGB(92, 132, 168),
+			Enum.Material.Glass
+		).Transparency =
+			0.42
+		for _, z in { 0.8, 11.2 } do
 			part(
 				lounge,
-				"RoofBeam",
-				Vector3.new(1, 1, 68),
-				CFrame.new(-42 + beam * 16.8, 15.5, -2),
+				"LoungeWindowJamb",
+				Vector3.new(0.5, 8.2, 0.4),
+				CFrame.new(side * 41.35, 8, z),
 				WOOD,
-				Enum.Material.Wood
+				Enum.Material.Metal
 			)
 		end
 	end
+	for beam = 1, 4 do
+		part(
+			lounge,
+			`RoofBeam{beam}`,
+			Vector3.new(1, 1.2, 68),
+			CFrame.new(-42 + beam * 16.8, 15.4, -2),
+			WOOD,
+			Enum.Material.Metal
+		)
+	end
+	-- The entrance stays open in the middle; paired wall returns and a lintel
+	-- block the outside light without placing a wall across the spawn approach.
+	for side = -1, 1, 2 do
+		part(
+			lounge,
+			"LoungeEntryReturn",
+			Vector3.new(31, 16, 1),
+			CFrame.new(side * 26.5, 8, 32),
+			WOOD_LIGHT,
+			Enum.Material.Metal
+		)
+	end
+	part(
+		lounge,
+		"LoungeEntryLintel",
+		Vector3.new(22, 3, 1),
+		CFrame.new(0, 14.5, 32),
+		WOOD,
+		Enum.Material.Metal
+	)
+	-- Roof panels meet on a narrow sealed center seam; trim sits 0.02 studs
+	-- proud of the steel skin to avoid coplanar flicker.
+	for index = 1, 2 do
+		local z = if index == 1 then -19 else 15
+		part(
+			lounge,
+			`LoungeRoofPanel{index}`,
+			Vector3.new(84, 0.8, 34),
+			CFrame.new(0, 16.1, z),
+			Color3.fromRGB(54, 64, 68),
+			Enum.Material.Metal
+		)
+	end
+	part(
+		lounge,
+		"LoungeRoofSeam",
+		Vector3.new(84, 0.84, 0.08),
+		CFrame.new(0, 16.1, -2),
+		WOOD_LIGHT,
+		Enum.Material.Metal
+	)
 
 	-- Fireplace and mantel.
 	part(
@@ -417,9 +561,131 @@ function LobbyBuilder.Build(): Folder?
 	textSign(
 		lounge,
 		"ASYMMETRIC STALKER",
-		CFrame.new(0, 11.6, -33.4),
+		CFrame.new(0, 11.6, -30.8),
 		Vector3.new(26, 3, 0.4),
 		Enum.NormalId.Back
+	)
+
+	-- Information wall: the physical boards orient new players while the actual
+	-- vote and profile data remain in the existing responsive UI/controllers.
+	displayBoard(
+		lounge,
+		"MapVoteBoard",
+		"NEXT OPERATION",
+		"Vote from the map panel during intermission",
+		CFrame.new(-26, 6, -35.35),
+		Vector3.new(18, 5.4, 0.5),
+		Enum.NormalId.Back,
+		Color3.fromRGB(255, 190, 110)
+	)
+	displayBoard(
+		lounge,
+		"PityBoard",
+		"STALKER CHANCE",
+		"Your multiplayer chance is tracked between rounds",
+		CFrame.new(25, 6, -35.35),
+		Vector3.new(17, 5.4, 0.5),
+		Enum.NormalId.Back,
+		Color3.fromRGB(255, 112, 112)
+	)
+	displayBoard(
+		lounge,
+		"LeaderboardBoard",
+		"WEEKLY SURVIVORS",
+		"Open the Board panel to see this week's standings",
+		CFrame.new(25, 1.9, -35.35),
+		Vector3.new(17, 2.4, 0.5),
+		Enum.NormalId.Back,
+		Color3.fromRGB(112, 178, 255)
+	)
+
+	-- Steel baseboards, corner guards, and overhead ribs add scale and keep the
+	-- enclosure legible without using tiny decorative parts that can snag players.
+	for side = -1, 1, 2 do
+		part(
+			lounge,
+			"WallBaseboard",
+			Vector3.new(0.35, 0.9, 64),
+			CFrame.new(side * 41.3, 1.15, -2),
+			Color3.fromRGB(68, 82, 86),
+			Enum.Material.DiamondPlate
+		)
+		part(
+			lounge,
+			"WallCap",
+			Vector3.new(0.55, 0.55, 64),
+			CFrame.new(side * 41.2, 15.4, -2),
+			WOOD,
+			Enum.Material.Metal
+		)
+	end
+	for _, x in { -40, 40 } do
+		part(
+			lounge,
+			"BackWallBaseboard",
+			Vector3.new(4, 0.9, 0.35),
+			CFrame.new(x, 1.15, -35.25),
+			Color3.fromRGB(68, 82, 86),
+			Enum.Material.DiamondPlate
+		)
+	end
+
+	-- Warm hospitality focal points contrast with the cold steel information zone.
+	local controlConsole = Instance.new("Folder")
+	controlConsole.Name = "PrivateLobbyTerminal"
+	controlConsole.Parent = lounge
+	part(
+		controlConsole,
+		"TerminalBase",
+		Vector3.new(8, 2.2, 4),
+		CFrame.new(34, 1.6, -10),
+		Color3.fromRGB(46, 60, 66),
+		Enum.Material.DiamondPlate
+	)
+	displayBoard(
+		controlConsole,
+		"TerminalInstructions",
+		"PRIVATE LOBBY",
+		"Create a custom round from the lobby menu",
+		CFrame.new(34, 4.1, -11.4),
+		Vector3.new(6.6, 2.8, 0.2),
+		Enum.NormalId.Back,
+		Color3.fromRGB(106, 220, 210)
+	)
+	local terminalGlow = part(
+		controlConsole,
+		"TerminalGlow",
+		Vector3.new(0.6, 0.6, 0.6),
+		CFrame.new(34, 2.95, -11.4),
+		Color3.fromRGB(92, 224, 214),
+		Enum.Material.Neon,
+		false,
+		"Particle"
+	)
+	pointLight(terminalGlow, Color3.fromRGB(92, 224, 214), 1.6, 18, false)
+
+	local parkour = Instance.new("Folder")
+	parkour.Name = "ParkourCorner"
+	parkour.Parent = lounge
+	for index = 1, 5 do
+		local x = 25 + index * 2.6
+		local z = 23 - index * 3.8
+		local height = 0.7 + index * 0.65
+		part(
+			parkour,
+			`Step{index}`,
+			Vector3.new(3.4, 0.6, 3.4),
+			CFrame.new(x, height, z),
+			if index % 2 == 0 then Color3.fromRGB(72, 94, 98) else WOOD_LIGHT,
+			Enum.Material.DiamondPlate
+		)
+	end
+	textSign(
+		parkour,
+		"ROOFTOP ROUTE",
+		CFrame.new(35, 5, 28),
+		Vector3.new(8, 1.8, 0.35),
+		Enum.NormalId.Front
 	)
 
 	-- Seating circle.
@@ -528,34 +794,8 @@ function LobbyBuilder.Build(): Folder?
 		false
 	)
 
-	-- A soft blue window on each side keeps the lodge from feeling like a box.
-	for side = -1, 1, 2 do
-		part(
-			lounge,
-			"WindowGlass",
-			Vector3.new(0.2, 8, 10),
-			CFrame.new(side * 41.4, 8, 6),
-			Color3.fromRGB(92, 132, 168),
-			Enum.Material.Glass
-		).Transparency =
-			0.45
-		part(
-			lounge,
-			"WindowFrameTop",
-			Vector3.new(0.4, 0.6, 11),
-			CFrame.new(side * 41.2, 12.2, 6),
-			WOOD,
-			Enum.Material.Wood
-		)
-		part(
-			lounge,
-			"WindowFrameBottom",
-			Vector3.new(0.4, 0.6, 11),
-			CFrame.new(side * 41.2, 3.8, 6),
-			WOOD,
-			Enum.Material.Wood
-		)
-	end
+	-- The side windows are set into split structural walls above, with collidable
+	-- glass panes rather than decals floating over a solid wall.
 
 	lounge:SetAttribute("CozyProps", #lounge:GetDescendants())
 	return lounge

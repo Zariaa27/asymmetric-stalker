@@ -272,3 +272,31 @@ All M1 slices through M1-08 are complete. The milestone is ready for tag `m1-don
 - [x] Rebuilt and published this verified source to staging revision `8`; Creator Hub must still make the experience Public and confirm the server cap is 12
 - [ ] Playtest Solo with a human, multiplayer with 4+ clients, mode-switch/join-in-progress edge cases, and all hide spot interactions on desktop and a real mobile device
 - [ ] Recheck collision/pathfinding quality and 60 FPS on real devices; automated Studio smoke does not replace a multiplayer/device soak
+
+## 2026-12-14 — Environment Batch 1: collision/lighting audits + Lobby safehouse
+
+- [x] Replaced deprecated `Lighting.Technology` with `LightingStyle.Realistic` and `PrioritizeLightingQuality`; added profile-driven Atmosphere, ColorCorrection, Bloom, and subtle mobile-safe DepthOfField
+- [x] Expanded the audit for part cap, embedded scripts, collision exemptions, structural collision, collision groups, MeshPart collision fidelity/proxy flags, exact duplicate geometry, tagged spawns/hideables/covers/landmark/zones, OOB bounds, and per-map lighting
+- [x] Added 12 `MapSpawn` attachments per map; covers are tagged `HideableProp`/`MorphProp`/`CoverSpot`; central landmarks and all three zone stages are tagged; maps now carry OOB min/max attributes
+- [x] All generated map props are solid by default, with only explicit foliage/particle/morph-trigger exemptions; skylight glass seals the central roof opening while remaining collidable
+- [x] Rebuilt the Lobby as a steel-and-timber safehouse with an entry shell and sealed roof, collidable glass windows, information boards, private-lobby terminal, warm hearth/cold control lighting, and a collision-safe exploration route
+- [x] All 12 maps and the Lobby pass: 0 unauthorized scripts, 0 unapproved non-collidable parts, 0 structural collision misses, 0 collision-group mismatches, 0 invalid MeshPart collision shapes, and 0 exact duplicate geometries
+- [x] Reverification passed: Rojo build, StyLua, Selene, 169 Lune tests, Luau LSP with Roblox definitions, and the headless Studio map audit
+
+| Location | BaseParts | Audit |
+|---|---:|---|
+| Lobby | 166 | Pass |
+| Blackwood Manor | 156 | Pass |
+| Abandoned Asylum | 127 | Pass |
+| Flooded Catacombs | 122 | Pass |
+| Fogwood Camp | 138 | Pass |
+| Silent Observatory | 127 | Pass |
+| Drowned Carnival | 134 | Pass |
+| Ashen Chapel | 159 | Pass |
+| The Underground Station | 123 | Pass |
+| Red Forest | 148 | Pass |
+| Dead Motel | 117 | Pass |
+| Snowbound Laboratory | 119 | Pass |
+| The Hollow Mines | 126 | Pass |
+
+- [ ] Batch 2: Blackwood Manor, Abandoned Asylum, Flooded Catacombs, and Fogwood Camp receive their theme-specific environmental pass next

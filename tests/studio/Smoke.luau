@@ -10,6 +10,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Lighting = game:GetService("Lighting")
 
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
+local MapConfig = require(ReplicatedStorage.Shared.Config.MapConfig)
 local ModeConfig = require(ReplicatedStorage.Shared.Config.ModeConfig)
 local HideSpotConfig = require(ReplicatedStorage.Shared.Config.HideSpotConfig)
 local ProfileConfig = require(ReplicatedStorage.Shared.Config.ProfileConfig)
@@ -124,9 +125,15 @@ local function run()
 	for _, definition in MapCatalog do
 		local model = geometry:Build(definition, HideSpotConfig)
 		model.Parent = workspace
-		local audit = MapReadiness.Audit(model, definition)
-		check(audit.Passed, `map readiness audit failed: {definition.Id}`)
-		check(audit.PartCount <= 700, `map {definition.Id} exceeds 700-part budget`)
+		local audit = MapReadiness.Audit(model, definition, MapConfig)
+		print(
+			`MAP_AUDIT {definition.Id} parts={audit.PartCount} spawns={audit.SpawnCount} zones={audit.ZoneCount} hideable={audit.HideablePropCount} cover={audit.CoverSpotCount} scripts={audit.UnauthorizedScriptCount} noncollide={audit.NonCollidableCount} unapproved={audit.UnapprovedNonCollidableCount} structuralMiss={audit.NonCollidableStructuralCount} collisionGroups={audit.CollisionGroupMismatchCount} meshCollision={audit.InvalidMeshCollisionCount} duplicates={audit.DuplicateGeometryCount} lights={audit.LightCount} shadowLights={audit.ShadowLightCount} roof={audit.HasRoof} bounds={audit.HasBounds} lighting={audit.LightingValid}`
+		)
+		check(audit.Passed, `map readiness/collision/sanitizer audit failed: {audit.MapId}`)
+		check(
+			audit.PartCount <= MapConfig.MaxPartsPerMap,
+			`map {definition.Id} exceeds part budget`
+		)
 		local decor = model:FindFirstChild("Decor")
 		check(decor ~= nil and decor:IsA("Folder"), `map {definition.Id} is missing themed decor`)
 		local decorFolder = decor :: Folder
@@ -146,8 +153,13 @@ local function run()
 			spotDoor ~= nil and spotDoor:IsA("BasePart"),
 			`map {definition.Id} hide spot needs a door`
 		)
+		local spotDoorPart: BasePart? = if spotDoor ~= nil and spotDoor:IsA("BasePart")
+			then spotDoor
+			else nil
 		check(
-			spotDoor ~= nil and spotDoor.CanCollide and spotDoor:GetAttribute("Physical") == true,
+			spotDoorPart ~= nil
+				and spotDoorPart.CanCollide
+				and spotDoorPart:GetAttribute("Physical") == true,
 			`map {definition.Id} hiding door must collide`
 		)
 		model:Destroy()
@@ -292,6 +304,11 @@ local function run()
 	-- lighting profiles instead of leaving the world at default brightness.
 	local lounge = lobbyModel:FindFirstChild("Lounge")
 	check(lounge ~= nil and lounge:IsA("Folder"), "lobby lounge should be built on server start")
+	local lobbyAudit = MapReadiness.AuditLobby(lobbyModel, MapConfig)
+	print(
+		`LOBBY_AUDIT parts={lobbyAudit.PartCount} scripts={lobbyAudit.UnauthorizedScriptCount} noncollide={lobbyAudit.NonCollidableCount} unapproved={lobbyAudit.UnapprovedNonCollidableCount} structuralMiss={lobbyAudit.NonCollidableStructuralCount} collisionGroups={lobbyAudit.CollisionGroupMismatchCount} meshCollision={lobbyAudit.InvalidMeshCollisionCount} duplicates={lobbyAudit.DuplicateGeometryCount} lights={lobbyAudit.LightCount} shadowLights={lobbyAudit.ShadowLightCount} roof={lobbyAudit.HasRoof} boards={lobbyAudit.HasMapVoteBoard}/{lobbyAudit.HasPityBoard}/{lobbyAudit.HasLeaderboardBoard} terminal={lobbyAudit.HasPrivateLobbyTerminal} parkour={lobbyAudit.HasParkour} lighting={lobbyAudit.LightingValid}`
+	)
+	check(lobbyAudit.Passed, "lobby collision, sanitizer, lighting, and landmark audit failed")
 	local loungeFolder = lounge :: Folder
 	check(loungeFolder:FindFirstChild("FireplaceBody") ~= nil, "lobby fireplace should exist")
 	check(loungeFolder:FindFirstChild("Couch_Seat") ~= nil, "lobby couch should exist")
@@ -396,9 +413,36 @@ local function run()
 		"maps should have a ceiling for lighting"
 	)
 	check(countLights(mapModel) >= 4, "loaded map should contain practical lights")
+	local activeMapAtmosphere = Lighting:FindFirstChild("AsymmetricStalkerMapAtmosphere")
 	check(
-		Lighting:FindFirstChild("AsymmetricStalkerMapAtmosphere") ~= nil,
+		activeMapAtmosphere ~= nil and activeMapAtmosphere:IsA("Atmosphere"),
 		"map atmosphere should be applied on load"
+	)
+	local activeAtmosphere = activeMapAtmosphere :: Atmosphere
+	local manorProfile = MapCatalog.BlackwoodManor.Lighting
+	check(
+		math.abs(activeAtmosphere.Density - manorProfile.Density) < 0.001,
+		"map atmosphere should use its configured density"
+	)
+	check(
+		math.abs(activeAtmosphere.Offset - manorProfile.Offset) < 0.001,
+		"map atmosphere should use its configured offset"
+	)
+	check(
+		math.abs(activeAtmosphere.Haze - manorProfile.Haze) < 0.001,
+		"map atmosphere should use its configured haze"
+	)
+	local mapGrade = Lighting:FindFirstChild("AsymmetricStalkerMapGrade")
+	check(
+		mapGrade ~= nil and mapGrade:IsA("ColorCorrectionEffect"),
+		"map color grade should be applied"
+	)
+	local mapBloom = Lighting:FindFirstChild("AsymmetricStalkerMapBloom")
+	check(mapBloom ~= nil and mapBloom:IsA("BloomEffect"), "map bloom should be applied")
+	local mapDof = Lighting:FindFirstChild("AsymmetricStalkerMapDepthOfField")
+	check(
+		mapDof ~= nil and mapDof:IsA("DepthOfFieldEffect"),
+		"subtle map depth-of-field should be applied"
 	)
 	check(math.abs(Lighting.ClockTime - 0.35) < 0.05, "manor should use its night lighting profile")
 	local hunterSpawn = mapService:GetHunterSpawn()

@@ -76,8 +76,8 @@ local function makePrompt(
 end
 
 function HideSpotService:KnitInit()
-	self._trove = Trove.new()
-	self._spotTrove = Trove.new()
+	self._trove = Trove.new() :: any
+	self._spotTrove = Trove.new() :: any
 	self._spots = {} :: { [string]: Spot }
 	self._hidden = {} :: { [Player]: HiddenRecord }
 	self._cooldowns = {} :: { [Player]: number }
@@ -85,32 +85,34 @@ function HideSpotService:KnitInit()
 end
 
 function HideSpotService:_BindPlayer(player: Player)
-	local playerTrove = Trove.new()
+	local playerTrove = Trove.new() :: any
+	local serviceTrove: any = self._trove
 	self._playerTroves[player] = playerTrove
-	self._trove:Add(playerTrove)
+	serviceTrove:Add(playerTrove)
 	playerTrove:Add(player.CharacterRemoving:Connect(function(character: Model)
 		local record = self._hidden[player]
 		if record ~= nil and record.Character == character then
-			self:Release(player, true)
+			HideSpotService._Release(self, player, true)
 		end
 	end))
 end
 
 function HideSpotService:KnitStart()
+	local lifecycleTrove: any = self._trove
 	local mapService = Knit.GetService("MapService")
-	self._trove:Add(NetServer.On("Hide/Leave", function(player: Player)
+	lifecycleTrove:Add(NetServer.On("Hide/Leave", function(player: Player)
 		self:Release(player)
 	end))
-	self._trove:Add(mapService.MapChanged:Connect(function()
+	lifecycleTrove:Add(mapService.MapChanged:Connect(function()
 		self:_Scan()
 	end))
-	self._trove:Add(mapService.MapUnloading:Connect(function()
+	lifecycleTrove:Add(mapService.MapUnloading:Connect(function()
 		self:ReleaseAll()
 		self._spotTrove:Clean()
 		table.clear(self._spots)
 	end))
-	self._trove:Add(Players.PlayerRemoving:Connect(function(player: Player)
-		self:Release(player, true)
+	lifecycleTrove:Add(Players.PlayerRemoving:Connect(function(player: Player)
+		HideSpotService._Release(self, player, true)
 		self._cooldowns[player] = nil
 		local playerTrove = self._playerTroves[player]
 		if playerTrove ~= nil then
@@ -118,7 +120,7 @@ function HideSpotService:KnitStart()
 			self._playerTroves[player] = nil
 		end
 	end))
-	self._trove:Add(Players.PlayerAdded:Connect(function(player: Player)
+	lifecycleTrove:Add(Players.PlayerAdded:Connect(function(player: Player)
 		self:_BindPlayer(player)
 	end))
 	for _, player in Players:GetPlayers() do
@@ -137,6 +139,7 @@ function HideSpotService:KnitStop()
 end
 
 function HideSpotService:_Scan()
+	local mapSpotTrove: any = self._spotTrove
 	self:ReleaseAll()
 	self._spotTrove:Clean()
 	table.clear(self._spots)
@@ -203,12 +206,12 @@ function HideSpotService:_Scan()
 			spot.HidePrompt = hidePrompt
 			self._spots[id] = spot
 
-			self._spotTrove:Add(doorPrompt)
-			self._spotTrove:Add(hidePrompt)
-			self._spotTrove:Add(doorPrompt.Triggered:Connect(function(player: Player)
+			mapSpotTrove:Add(doorPrompt)
+			mapSpotTrove:Add(hidePrompt)
+			mapSpotTrove:Add(doorPrompt.Triggered:Connect(function(player: Player)
 				self:_ToggleDoor(player, spot)
 			end))
-			self._spotTrove:Add(hidePrompt.Triggered:Connect(function(player: Player)
+			mapSpotTrove:Add(hidePrompt.Triggered:Connect(function(player: Player)
 				self:_ToggleHide(player, spot)
 			end))
 		end
@@ -341,7 +344,7 @@ function HideSpotService:_ToggleHide(player: Player, spot: Spot)
 		return
 	end
 
-	self._hidden[player] = {
+	local record: HiddenRecord = {
 		Spot = spot,
 		Character = character,
 		WalkSpeed = humanoid.WalkSpeed,
@@ -350,6 +353,7 @@ function HideSpotService:_ToggleHide(player: Player, spot: Spot)
 		RootAnchored = root.Anchored,
 		DeathConnection = nil,
 	}
+	self._hidden[player] = record
 	spot.Occupant = player
 
 	pcall(function()
@@ -373,12 +377,9 @@ function HideSpotService:_ToggleHide(player: Player, spot: Spot)
 		if deathConnection ~= nil then
 			deathConnection:Disconnect()
 		end
-		self:Release(player, true)
+		HideSpotService._Release(self, player, true)
 	end)
-	local record = self._hidden[player]
-	if record ~= nil then
-		record.DeathConnection = deathConnection
-	end
+	record.DeathConnection = deathConnection
 
 	NetServer.Fire(player, "Hide/State", { hidden = true, kind = spot.Kind })
 	NetServer.Fire(player, "Notify", {
@@ -387,7 +388,11 @@ function HideSpotService:_ToggleHide(player: Player, spot: Spot)
 	})
 end
 
-function HideSpotService:Release(player: Player, skipMove: boolean?)
+function HideSpotService:Release(player: Player)
+	HideSpotService._Release(self, player, false)
+end
+
+function HideSpotService._Release(self: any, player: Player, skipMove: boolean)
 	local record = self._hidden[player]
 	if record == nil then
 		return
@@ -405,8 +410,8 @@ function HideSpotService:Release(player: Player, skipMove: boolean?)
 
 	player:SetAttribute("Hidden", nil)
 	local character = player.Character
-	if character == record.Character then
-		local rootInstance: Instance? = character:FindFirstChild("HumanoidRootPart")
+	if character ~= nil and character == record.Character then
+		local rootInstance = character:FindFirstChild("HumanoidRootPart")
 		local root: BasePart? = if rootInstance ~= nil and rootInstance:IsA("BasePart")
 			then rootInstance
 			else nil
@@ -445,7 +450,7 @@ function HideSpotService:ReleaseAll()
 		table.insert(players, player)
 	end
 	for _, player in players do
-		self:Release(player, true)
+		HideSpotService._Release(self, player, true)
 	end
 end
 

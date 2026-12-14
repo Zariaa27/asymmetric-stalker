@@ -15,6 +15,10 @@ export type MapGeometry = {
 	) -> Part,
 }
 
+local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local MapConfig = require(ReplicatedStorage.Shared.Config.MapConfig)
 local MapDecor = require(script.Parent.MapDecor)
 local ZoneBuilder = require(script.Parent.ZoneBuilder)
 
@@ -36,6 +40,8 @@ local function createPart(
 	part.Color = color
 	part.Material = material
 	part.Anchored = true
+	part.CollisionGroup = "Default"
+	part:SetAttribute("CollisionRole", "Structural")
 	part.TopSurface = Enum.SurfaceType.Smooth
 	part.BottomSurface = Enum.SurfaceType.Smooth
 	part.CastShadow = true
@@ -167,7 +173,7 @@ local function addRoom(model: Model, palette: Palette, cx: number, cz: number, t
 			model,
 			"SkylightTrimX",
 			Vector3.new(24, 0.2, 0.5),
-			CFrame.new(cx, 17.95, cz + offset),
+			CFrame.new(cx, 17.75, cz + offset),
 			palette.Accent or Color3.fromRGB(130, 40, 40),
 			Enum.Material.Neon
 		)
@@ -175,11 +181,21 @@ local function addRoom(model: Model, palette: Palette, cx: number, cz: number, t
 			model,
 			"SkylightTrimZ",
 			Vector3.new(0.5, 0.2, 24),
-			CFrame.new(cx + offset, 17.95, cz),
+			CFrame.new(cx + offset, 17.75, cz),
 			palette.Accent or Color3.fromRGB(130, 40, 40),
 			Enum.Material.Neon
 		)
 	end
+	local skylight = createPart(
+		model,
+		"SkylightGlass",
+		Vector3.new(20, 0.12, 20),
+		CFrame.new(cx, 18.06, cz),
+		Color3.fromRGB(112, 142, 160),
+		Enum.Material.Glass
+	)
+	skylight.Transparency = 0.38
+	skylight:SetAttribute("CollisionRole", "Structural")
 
 	local accent = palette.Accent or Color3.fromRGB(130, 40, 40)
 	local layoutVariant = themeSeed % 4
@@ -197,7 +213,12 @@ local function addRoom(model: Model, palette: Palette, cx: number, cz: number, t
 			Enum.Material.Concrete
 		)
 		cover:SetAttribute("Hideable", true)
+		cover:SetAttribute("HideableProp", true)
+		cover:SetAttribute("CoverSpot", true)
 		cover:SetAttribute("MobileSafe", true)
+		CollectionService:AddTag(cover, MapConfig.Tags.HideableProp)
+		CollectionService:AddTag(cover, MapConfig.Tags.MorphProp)
+		CollectionService:AddTag(cover, MapConfig.Tags.CoverSpot)
 		cover.CanQuery = true
 	end
 
@@ -217,6 +238,9 @@ function MapGeometry.Build(_self: MapGeometry, definition: any, hideSpotConfig: 
 	model.Name = definition.Id
 	model:SetAttribute("MaxPlayers", definition.MaxPlayers)
 	model:SetAttribute("ZoneStages", definition.ZoneStages)
+	local bounds = definition.Bounds
+	model:SetAttribute("OobMin", Vector3.new(bounds.Min.X, bounds.Min.Y, bounds.Min.Z))
+	model:SetAttribute("OobMax", Vector3.new(bounds.Max.X, bounds.Max.Y, bounds.Max.Z))
 
 	local palette: Palette = {
 		Floor = Color3.fromRGB(
@@ -237,33 +261,27 @@ function MapGeometry.Build(_self: MapGeometry, definition: any, hideSpotConfig: 
 	}
 
 	addRoom(model, palette, 0, 0, string.len(definition.Id))
+	local floor = model:FindFirstChild("Floor")
+	assert(floor ~= nil and floor:IsA("BasePart"), `map {definition.Id} has no Floor part`)
+	for index, point in definition.SpawnPoints do
+		local spawnMarker = Instance.new("Attachment")
+		spawnMarker.Name = `SpawnMarker_{index}`
+		spawnMarker.CFrame = CFrame.new(point.X, point.Y, point.Z)
+		spawnMarker:SetAttribute("SpawnIndex", index)
+		spawnMarker.Parent = floor
+		CollectionService:AddTag(spawnMarker, MapConfig.Tags.MapSpawn)
+	end
 	ZoneBuilder.Build(model, palette.Accent or Color3.fromRGB(130, 40, 40))
 	MapDecor.Build(model, definition, palette, hideSpotConfig)
 
-	-- A compact theme-specific silhouette. It is decorative and cannot block or damage movement.
 	local landmark = model:FindFirstChild("Landmark", true)
 	if landmark ~= nil and landmark:IsA("BasePart") then
 		landmark.Name = `Landmark_{definition.Theme}`
-		landmark.CanCollide = false
-		landmark.CanQuery = false
-		landmark.CanTouch = false
-		landmark.CastShadow = false
 		landmark.Material = Enum.Material.Neon
 		landmark.Transparency = 0.62
+		landmark:SetAttribute("CentralLandmark", true)
+		CollectionService:AddTag(landmark, MapConfig.Tags.CentralLandmark)
 	end
-
-	local glow = palette.Accent or Color3.fromRGB(130, 40, 40)
-	local skyAnchor = createPart(
-		model,
-		"AtmosphereAnchor",
-		Vector3.new(1, 1, 1),
-		CFrame.new(0, 12, 0),
-		glow,
-		Enum.Material.Neon
-	)
-	skyAnchor.Transparency = 1
-	skyAnchor.CanCollide = false
-	skyAnchor.CanTouch = false
 
 	local primary = model:FindFirstChild("Floor") :: BasePart?
 	if primary ~= nil then

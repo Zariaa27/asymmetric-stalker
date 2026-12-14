@@ -22,35 +22,36 @@ local ModeService = Knit.CreateService({
 ModeService.Changed = Signal.new()
 
 function ModeService:KnitInit()
-	self._trove = Trove.new()
+	self._trove = Trove.new() :: any
 	self._choices = {} :: { [Player]: string }
 end
 
 function ModeService:KnitStart()
-	self._trove:Add(NetServer.On("Round/ChooseMode", function(player: Player, payload: any)
+	local trove: any = self._trove
+	trove:Add(NetServer.On("Round/ChooseMode", function(player: Player, payload: any)
 		if type(payload) ~= "table" then
 			return
 		end
 		self:Choose(player, payload.mode)
 	end))
 
-	self._trove:Add(Players.PlayerAdded:Connect(function(player: Player)
+	trove:Add(Players.PlayerAdded:Connect(function(player: Player)
 		self:_Normalize()
 		self:Broadcast()
 		-- The client UI may subscribe after the initial broadcast. Send the current
 		-- state directly a couple of times so a full server never joins blind.
-		self._trove:Add(task.delay(1, function()
+		trove:Add(task.delay(1, function()
 			if player.Parent ~= nil then
 				NetServer.Fire(player, "Round/ModeState", self:_Payload())
 			end
 		end))
-		self._trove:Add(task.delay(3, function()
+		trove:Add(task.delay(3, function()
 			if player.Parent ~= nil then
 				NetServer.Fire(player, "Round/ModeState", self:_Payload())
 			end
 		end))
 	end))
-	self._trove:Add(Players.PlayerRemoving:Connect(function(player: Player)
+	trove:Add(Players.PlayerRemoving:Connect(function(player: Player)
 		self._choices[player] = nil
 		self:_Normalize()
 		self:Broadcast()

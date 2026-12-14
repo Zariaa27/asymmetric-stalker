@@ -136,9 +136,11 @@ function MapService:LoadMap(mapId: string): Model
 		MapEnvironment.Clear()
 	end)
 
-	local audit = MapReadiness.Audit(model, definition)
+	local audit = MapReadiness.Audit(model, definition, MapConfig)
 	if not audit.Passed then
-		warn(`[Map] readiness audit failed: {audit.MapId}, {audit.PartCount} parts`)
+		warn(
+			`[Map] audit rejected quality contract for {audit.MapId}: parts={audit.PartCount}, scripts={audit.UnauthorizedScriptCount}, unapproved noncollidable={audit.UnapprovedNonCollidableCount}, structural collision misses={audit.NonCollidableStructuralCount}, collisionGroup errors={audit.CollisionGroupMismatchCount}, exact duplicate geometry={audit.DuplicateGeometryCount}, shadow lights={audit.ShadowLightCount}`
+		)
 	end
 
 	self._activeMap = model

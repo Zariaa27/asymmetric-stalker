@@ -9,6 +9,15 @@ local MapConfig = table.freeze({
 	StreamingTargetRadius = 512,
 	StreamingMinRadius = 64,
 	MaxPartsPerMap = 700,
+	MaxPartsPerLobby = 700,
+	Tags = table.freeze({
+		MapSpawn = "MapSpawn",
+		HideableProp = "HideableProp",
+		MorphProp = "MorphProp",
+		CoverSpot = "CoverSpot",
+		CentralLandmark = "CentralLandmark",
+		ZoneStage = "ZoneStage",
+	}),
 	SpawnRingRadius = 14,
 	HunterSpawnOffset = { X = 0, Y = 5, Z = -24 },
 })

@@ -57,7 +57,7 @@ local function light(
 	return instance
 end
 
-local function fire(parent: Instance, cframe: CFrame, scale: number)
+local function fire(parent: Instance, cframe: CFrame, scale: number, heroLight: boolean?)
 	local host = part(
 		parent,
 		"Fire",
@@ -100,7 +100,7 @@ local function fire(parent: Instance, cframe: CFrame, scale: number)
 	glow.Transparency = 0.55
 	glow.Shape = Enum.PartType.Ball
 
-	light(glow, Color3.fromRGB(255, 152, 72), 3.2, 34, true)
+	light(glow, Color3.fromRGB(255, 152, 72), 3.2, 34, heroLight == true)
 end
 
 local function lantern(parent: Instance, position: Vector3, color: Color3)
@@ -265,85 +265,67 @@ local function bench(parent: Instance, name: string, cframe: CFrame, wood: Color
 	)
 end
 
--- Objects that are too thin, glow, or unreachable overhead stay non-solid so
--- players never snag on bulbs, wires, books, or canopy decorations.
-local NON_SOLID_TOKENS = {
-	"Fire",
-	"Embers",
-	"Bulb",
-	"Wire",
-	"Sign",
-	"Glass",
-	"Window",
-	"Screen",
-	"Book",
-	"Candle",
-	"Frost",
-	"Snow",
-	"Puddle",
-	"Moss",
-	"Vine",
-	"Ivy",
-	"Rope",
-	"Curtain",
-	"Banner",
-	"Flag",
-	"Leaf",
-	"Crown",
-	"Canopy",
-	"Spark",
-	"Smoke",
-	"Haze",
-	"Fog",
-	"Beam",
-	"Picture",
-	"Poster",
-	"Painting",
-	"Photo",
-	"Lantern",
-}
-
-local function isDecorative(instance: BasePart): boolean
-	if instance.Transparency >= 0.9 then
-		return true
+local function decorativeReason(instance: BasePart): string?
+	local name = string.lower(instance.Name)
+	if instance.Transparency >= 0.98 then
+		if string.find(name, "hidepoint", 1, true) or string.find(name, "exitpoint", 1, true) then
+			return "MorphTrigger"
+		end
+		return "Particle"
 	end
-	for _, token in NON_SOLID_TOKENS do
-		if string.find(instance.Name, token, 1, true) ~= nil then
-			return true
+	for _, token in { "crown", "leaf", "foliage", "vine", "ivy", "moss", "canopy" } do
+		if string.find(name, token, 1, true) ~= nil then
+			return "Foliage"
 		end
 	end
-	local minimum = math.min(instance.Size.X, instance.Size.Y, instance.Size.Z)
-	if minimum < 0.4 then
-		return true
+	for _, token in { "embers", "bulb", "stringwire", "flames", "spark", "smoke", "haze", "fog" } do
+		if string.find(name, token, 1, true) ~= nil then
+			return "Particle"
+		end
 	end
-	-- Anything whose base floats above head height is set dressing, not cover.
-	if instance.Position.Y - instance.Size.Y * 0.5 > 9 then
-		return true
-	end
-	return false
+	return nil
 end
 
 function MapDecor.MakePhysical(folder: Instance)
 	for _, descendant in folder:GetDescendants() do
 		if descendant:IsA("BasePart") then
-			if descendant:GetAttribute("Physical") == true or not isDecorative(descendant) then
+			local reason = decorativeReason(descendant)
+			if reason == nil or descendant:GetAttribute("Physical") == true then
 				descendant.CanCollide = true
 				descendant.CanQuery = true
 				descendant.CanTouch = true
+				descendant.CastShadow = true
+				descendant.CollisionGroup = "Default"
+				descendant:SetAttribute("CollisionRole", "SolidProp")
+			else
+				descendant.CanCollide = false
+				descendant.CanQuery = false
+				descendant.CanTouch = false
+				descendant.CastShadow = false
+				descendant.CollisionGroup = "Default"
+				descendant:SetAttribute("CollisionRole", "Decorative")
+				descendant:SetAttribute("CollisionExemptReason", reason)
 			end
 		end
 	end
 end
 
-local hideThemes: { [string]: any }? = nil
+type HideTheme = {
+	Kind: string,
+	Body: Color3,
+	Door: Color3,
+	Accent: Color3,
+}
 
-local function getHideThemes(): { [string]: any }
+local hideThemes: { [string]: HideTheme }? = nil
+
+local function getHideThemes(): { [string]: HideTheme }
 	local cached = hideThemes
 	if cached ~= nil then
 		return cached
 	end
 
-	local themes: { [string]: any } = {
+	local themes: { [string]: HideTheme } = {
 		BlackwoodManor = {
 			Kind = "Wardrobe",
 			Body = Color3.fromRGB(74, 50, 38),
@@ -606,7 +588,7 @@ builders.BlackwoodManor = function(folder: Folder, palette: Palette)
 		wood,
 		Enum.Material.WoodPlanks
 	)
-	fire(folder, CFrame.new(0, 1.2, -43.2), 1.2)
+	fire(folder, CFrame.new(0, 1.2, -43.2), 1.2, true)
 
 	for side = -1, 1, 2 do
 		local shelf = part(
@@ -822,7 +804,7 @@ builders.FogwoodCamp = function(folder: Folder, _palette: Palette)
 			Enum.Material.Cobblestone
 		)
 	end
-	fire(folder, CFrame.new(firePosition), 1.5)
+	fire(folder, CFrame.new(firePosition), 1.5, true)
 
 	for index = 1, 3 do
 		local angle = index / 3 * math.pi * 2
