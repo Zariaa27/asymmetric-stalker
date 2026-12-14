@@ -257,21 +257,71 @@ local catalog: { [string]: MapDef } = {
 			BloomSize = 20,
 		})
 	),
-	SilentObservatory = definition("SilentObservatory", "Silent Observatory", "Cosmic isolation", {
-		Floor = color(36, 41, 52),
-		Wall = color(69, 76, 92),
-		Accent = color(128, 104, 214),
-	}, lighting(0.1, 1.4, color(34, 38, 58), color(14, 16, 30), 130, 0.3, 0.6)),
-	DrownedCarnival = definition("DrownedCarnival", "Drowned Carnival", "Flooded fairground", {
-		Floor = color(58, 52, 48),
-		Wall = color(116, 83, 70),
-		Accent = color(232, 96, 126),
-	}, lighting(0.3, 1.4, color(48, 36, 30), color(26, 18, 20), 115, 0.4, 0.55)),
-	AshenChapel = definition("AshenChapel", "Ashen Chapel", "Ruined sanctuary", {
-		Floor = color(61, 58, 55),
-		Wall = color(92, 88, 82),
-		Accent = color(238, 178, 92),
-	}, lighting(0.4, 1.5, color(44, 38, 32), color(22, 18, 16), 135, 0.32, 0.5)),
+	SilentObservatory = definition(
+		"SilentObservatory",
+		"Silent Observatory",
+		"Cosmic isolation",
+		{
+			Floor = color(36, 41, 52),
+			Wall = color(69, 76, 92),
+			Accent = color(128, 104, 214),
+		},
+		lighting(0.1, 1.4, color(34, 38, 58), color(14, 16, 30), 130, 0.3, 0.6, {
+			Offset = 0.22,
+			Haze = 1.25,
+			Glare = 0.06,
+			AtmosphereColor = color(42, 48, 82),
+			Decay = color(14, 16, 28),
+			GradeContrast = 0.2,
+			GradeSaturation = -0.08,
+			GradeTint = color(206, 210, 242),
+			BloomSize = 28,
+			BloomThreshold = 1.1,
+		})
+	),
+	DrownedCarnival = definition(
+		"DrownedCarnival",
+		"Drowned Carnival",
+		"Flooded fairground",
+		{
+			Floor = color(58, 52, 48),
+			Wall = color(116, 83, 70),
+			Accent = color(232, 96, 126),
+		},
+		lighting(0.3, 1.4, color(48, 36, 30), color(26, 18, 20), 115, 0.4, 0.55, {
+			Offset = 0.34,
+			Haze = 2.0,
+			Glare = 0.02,
+			AtmosphereColor = color(54, 38, 48),
+			Decay = color(19, 12, 17),
+			GradeContrast = 0.18,
+			GradeSaturation = -0.12,
+			GradeTint = color(224, 196, 204),
+			BloomSize = 24,
+			BloomThreshold = 1.25,
+		})
+	),
+	AshenChapel = definition(
+		"AshenChapel",
+		"Ashen Chapel",
+		"Ruined sanctuary",
+		{
+			Floor = color(61, 58, 55),
+			Wall = color(92, 88, 82),
+			Accent = color(238, 178, 92),
+		},
+		lighting(0.4, 1.5, color(44, 38, 32), color(22, 18, 16), 135, 0.32, 0.5, {
+			Offset = 0.27,
+			Haze = 1.05,
+			Glare = 0.04,
+			AtmosphereColor = color(54, 42, 30),
+			Decay = color(19, 13, 11),
+			GradeContrast = 0.2,
+			GradeSaturation = -0.06,
+			GradeTint = color(232, 206, 170),
+			BloomSize = 26,
+		})
+	),
 	UndergroundStation = definition(
 		"UndergroundStation",
 		"The Underground Station",
@@ -281,7 +331,18 @@ local catalog: { [string]: MapDef } = {
 			Wall = color(73, 78, 75),
 			Accent = color(244, 196, 72),
 		},
-		lighting(0.8, 1.8, color(44, 48, 44), color(20, 22, 22), 105, 0.36, 0.45)
+		lighting(0.8, 1.8, color(44, 48, 44), color(20, 22, 22), 105, 0.36, 0.45, {
+			Offset = 0.38,
+			Haze = 1.5,
+			Glare = 0.01,
+			AtmosphereColor = color(42, 56, 48),
+			Decay = color(12, 17, 15),
+			GradeContrast = 0.16,
+			GradeSaturation = -0.07,
+			GradeTint = color(206, 224, 208),
+			BloomSize = 22,
+			BloomThreshold = 1.2,
+		})
 	),
 	RedForest = definition("RedForest", "Red Forest", "Crimson woodland", {
 		Floor = color(55, 36, 36),

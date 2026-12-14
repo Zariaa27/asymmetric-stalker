@@ -146,6 +146,10 @@ local function run()
 			AbandonedAsylum = "AsylumLocker1_1",
 			FloodedCatacombs = "CatacombRubble1",
 			FogwoodCamp = "CampSupplyCrate1",
+			SilentObservatory = "SurveyConsole-1",
+			DrownedCarnival = "FerrisRim1",
+			AshenChapel = "ChapelReredos",
+			UndergroundStation = "StationRouteBoard",
 		}
 		local signatureProp = signatureProps[definition.Id]
 		if signatureProp ~= nil then

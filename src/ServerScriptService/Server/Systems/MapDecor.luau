@@ -564,12 +564,12 @@ local function wallPanelFrame(
 	material: Enum.Material
 )
 	local rail = 0.32
-	for _, sign in { -1, 1 } do
+	for _, direction in { -1, 1 } do
 		part(
 			parent,
 			`{name}_Stile`,
 			Vector3.new(rail, height, thickness),
-			center * CFrame.new(sign * (width * 0.5 - rail * 0.5), 0, 0),
+			center * CFrame.new(direction * (width * 0.5 - rail * 0.5), 0, 0),
 			color,
 			material
 		)
@@ -577,7 +577,7 @@ local function wallPanelFrame(
 			parent,
 			`{name}_Rail`,
 			Vector3.new(width, rail, thickness),
-			center * CFrame.new(0, sign * (height * 0.5 - rail * 0.5), 0),
+			center * CFrame.new(0, direction * (height * 0.5 - rail * 0.5), 0),
 			color,
 			material
 		)
@@ -776,7 +776,7 @@ builders.BlackwoodManor = function(folder: Folder, palette: Palette)
 		Color3.fromRGB(72, 44, 32),
 		Enum.Material.Fabric
 	)
-	local lantern = part(
+	local diningCandle = part(
 		folder,
 		"ManorDiningCandle",
 		Vector3.new(0.45, 1.2, 0.45),
@@ -784,7 +784,7 @@ builders.BlackwoodManor = function(folder: Folder, palette: Palette)
 		Color3.fromRGB(255, 202, 132),
 		Enum.Material.Neon
 	)
-	light(lantern, Color3.fromRGB(255, 176, 100), 0.9, 14, false)
+	light(diningCandle, Color3.fromRGB(255, 176, 100), 0.9, 14, false)
 end
 
 builders.AbandonedAsylum = function(folder: Folder, palette: Palette)
@@ -1120,7 +1120,7 @@ builders.FogwoodCamp = function(folder: Folder, palette: Palette)
 	)
 end
 
-builders.SilentObservatory = function(folder: Folder, _palette: Palette)
+builders.SilentObservatory = function(folder: Folder, palette: Palette)
 	local metal = Color3.fromRGB(104, 112, 136)
 	local scope = part(
 		folder,
@@ -1171,6 +1171,44 @@ builders.SilentObservatory = function(folder: Folder, _palette: Palette)
 		metal,
 		Enum.Material.Metal
 	)
+
+	-- Paired survey consoles make the room read as a working observatory while
+	-- keeping the main telescope lane open from the spawn side to the projector.
+	for side = -1, 1, 2 do
+		part(
+			folder,
+			`SurveyConsole{side}`,
+			Vector3.new(8, 2.4, 3.2),
+			CFrame.new(side * 34, 2.3, 10),
+			Color3.fromRGB(54, 60, 76),
+			Enum.Material.Metal
+		)
+		part(
+			folder,
+			`SurveyConsoleTop{side}`,
+			Vector3.new(8.4, 0.35, 3.5),
+			CFrame.new(side * 34, 3.65, 10),
+			Color3.fromRGB(118, 102, 74),
+			Enum.Material.Metal
+		)
+		local display = part(
+			folder,
+			`SurveyConsoleDisplay{side}`,
+			Vector3.new(5.2, 2.2, 0.25),
+			CFrame.new(side * 34, 4.7, 8.55) * CFrame.Angles(math.rad(-8), 0, 0),
+			Color3.fromRGB(72, 112, 148),
+			Enum.Material.Neon
+		)
+		display.Transparency = 0.22
+		for button = 1, 3 do
+			glowBulb(
+				folder,
+				Vector3.new(side * 34 - 2 + button * 1.5, 3.9, 11.35),
+				if button == 2 then palette.Accent else Color3.fromRGB(112, 194, 224),
+				0.38
+			)
+		end
+	end
 
 	for index = 1, 4 do
 		local z = -30 + index * 16
@@ -1258,6 +1296,69 @@ builders.DrownedCarnival = function(folder: Folder, _palette: Palette)
 		)
 	end
 
+	-- A stranded Ferris wheel anchors the flooded midway at the perimeter;
+	-- its raised frame leaves the middle cross-map chase route unobstructed.
+	local wheelCenter = Vector3.new(-34, 10, 22)
+	local wheelRadius = 8
+	local wheelColor = Color3.fromRGB(112, 82, 82)
+	for segment = 1, 12 do
+		local angleA = (segment - 1) / 12 * math.pi * 2
+		local angleB = segment / 12 * math.pi * 2
+		local pointA = wheelCenter
+			+ Vector3.new(math.cos(angleA) * wheelRadius, math.sin(angleA) * wheelRadius, 0)
+		local pointB = wheelCenter
+			+ Vector3.new(math.cos(angleB) * wheelRadius, math.sin(angleB) * wheelRadius, 0)
+		wire(folder, `FerrisRim{segment}`, pointA, pointB, 0.55, wheelColor, Enum.Material.Metal)
+	end
+	for spoke = 1, 6 do
+		local angle = spoke / 6 * math.pi * 2
+		local rimPoint = wheelCenter
+			+ Vector3.new(math.cos(angle) * wheelRadius, math.sin(angle) * wheelRadius, 0)
+		wire(
+			folder,
+			`FerrisSpoke{spoke}`,
+			wheelCenter,
+			rimPoint,
+			0.42,
+			Color3.fromRGB(146, 106, 98),
+			Enum.Material.Metal
+		)
+	end
+	for side = -1, 1, 2 do
+		wire(
+			folder,
+			`FerrisSupport{side}`,
+			Vector3.new(-34 + side * 9, 0.8, 22),
+			wheelCenter + Vector3.new(side * 2.4, -1.5, 0),
+			0.9,
+			Color3.fromRGB(68, 54, 54),
+			Enum.Material.Wood
+		)
+	end
+	local wheelHub = part(
+		folder,
+		"FerrisHub",
+		Vector3.new(3, 3, 1.4),
+		CFrame.new(wheelCenter),
+		Color3.fromRGB(186, 128, 112),
+		Enum.Material.Metal
+	)
+	wheelHub.Shape = Enum.PartType.Cylinder
+	wheelHub.CFrame *= CFrame.Angles(0, math.rad(90), 0)
+	for gondola = 1, 4 do
+		local angle = gondola / 4 * math.pi * 2
+		local x = wheelCenter.X + math.cos(angle) * wheelRadius
+		local y = wheelCenter.Y + math.sin(angle) * wheelRadius - 1.8
+		part(
+			folder,
+			`FerrisGondola{gondola}`,
+			Vector3.new(2.6, 1.8, 2.4),
+			CFrame.new(x, y, 22),
+			if gondola % 2 == 0 then pink else Color3.fromRGB(82, 104, 116),
+			Enum.Material.Metal
+		)
+	end
+
 	bulbString(
 		folder,
 		"CarnivalString",
@@ -1290,7 +1391,7 @@ builders.DrownedCarnival = function(folder: Folder, _palette: Palette)
 	end
 end
 
-builders.AshenChapel = function(folder: Folder, _palette: Palette)
+builders.AshenChapel = function(folder: Folder, palette: Palette)
 	local wood = Color3.fromRGB(72, 54, 42)
 	for index = 1, 4 do
 		local z = -18 + index * 10
@@ -1354,9 +1455,71 @@ builders.AshenChapel = function(folder: Folder, _palette: Palette)
 				Enum.Material.Glass
 			)
 			glass.Transparency = 0.35
+			part(
+				folder,
+				`ChapelWindowMullionV_{side}_{window}`,
+				Vector3.new(0.42, 8.6, 0.28),
+				CFrame.new(side * 47.08, 9, z),
+				Color3.fromRGB(66, 54, 46),
+				Enum.Material.Wood
+			)
+			part(
+				folder,
+				`ChapelWindowMullionH_{side}_{window}`,
+				Vector3.new(0.42, 0.28, 5.7),
+				CFrame.new(side * 47.08, 9, z),
+				Color3.fromRGB(66, 54, 46),
+				Enum.Material.Wood
+			)
+		end
+		for buttress = 1, 3 do
+			local z = -26 + buttress * 20
+			part(
+				folder,
+				`ChapelButtress_{side}_{buttress}`,
+				Vector3.new(1.4, 13, 2.2),
+				CFrame.new(side * 45.6, 7.3, z),
+				palette.Wall:Lerp(Color3.fromRGB(38, 34, 32), 0.35),
+				Enum.Material.Cobblestone
+			)
 		end
 	end
 
+	part(
+		folder,
+		"ChapelReredos",
+		Vector3.new(18, 8, 0.65),
+		CFrame.new(0, 9.2, -46.2),
+		Color3.fromRGB(62, 48, 42),
+		Enum.Material.WoodPlanks
+	)
+	for side = -1, 1, 2 do
+		part(
+			folder,
+			`ChapelReredosPilaster{side}`,
+			Vector3.new(0.7, 9.2, 0.9),
+			CFrame.new(side * 8.1, 9.5, -45.7),
+			Color3.fromRGB(148, 112, 76),
+			Enum.Material.Wood
+		)
+	end
+
+	part(
+		folder,
+		"ChapelConfessional",
+		Vector3.new(7, 7.4, 5),
+		CFrame.new(-36, 3.9, 7),
+		Color3.fromRGB(62, 46, 38),
+		Enum.Material.WoodPlanks
+	)
+	part(
+		folder,
+		"ChapelConfessionalLattice",
+		Vector3.new(0.25, 2.1, 2.4),
+		CFrame.new(-32.35, 5.3, 7),
+		Color3.fromRGB(148, 112, 76),
+		Enum.Material.Wood
+	)
 	part(
 		folder,
 		"ChapelCrossVertical",
@@ -1438,6 +1601,56 @@ builders.UndergroundStation = function(folder: Folder, palette: Palette)
 			Enum.Material.Metal
 		)
 	end
+
+	-- Two exposed station girts and service cabinets frame the platform edges;
+	-- the north/south center aisle remains clear between the opposing platforms.
+	for _, z in { -30, 30 } do
+		part(
+			folder,
+			`StationOverheadGirt{z}`,
+			Vector3.new(88, 0.8, 1.3),
+			CFrame.new(0, 15.4, z),
+			Color3.fromRGB(66, 72, 70),
+			Enum.Material.Metal
+		)
+	end
+	for side = -1, 1, 2 do
+		part(
+			folder,
+			`StationTicketCabinet{side}`,
+			Vector3.new(4.4, 6, 3.2),
+			CFrame.new(side * 40, 3.7, 10),
+			Color3.fromRGB(74, 84, 80),
+			Enum.Material.Metal
+		)
+		part(
+			folder,
+			`StationTicketScreen{side}`,
+			Vector3.new(3.1, 2.3, 0.18),
+			CFrame.new(side * 40, 4.7, 8.34),
+			Color3.fromRGB(98, 188, 156),
+			Enum.Material.Neon
+		)
+		for indicator = 1, 2 do
+			glowBulb(
+				folder,
+				Vector3.new(side * 40 - 0.55 + indicator * 1.1, 2.4, 8.28),
+				if indicator == 1 then yellow else Color3.fromRGB(112, 208, 164),
+				0.32
+			)
+		end
+	end
+	local routeBoard = sign(
+		folder,
+		"LAST SERVICE: 01:13",
+		CFrame.new(47.2, 10, -12) * CFrame.Angles(0, math.rad(-90), 0),
+		Vector3.new(14, 3.2, 0.3),
+		Enum.NormalId.Front,
+		Color3.fromRGB(28, 38, 36),
+		Color3.fromRGB(176, 220, 184)
+	)
+	routeBoard.Name = "StationRouteBoard"
+	light(routeBoard, Color3.fromRGB(142, 204, 168), 0.8, 16, false)
 
 	sign(
 		folder,

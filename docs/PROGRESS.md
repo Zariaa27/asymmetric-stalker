@@ -313,6 +313,21 @@ All M1 slices through M1-08 are complete. The milestone is ready for tag `m1-don
 - [x] Each of the four maps retained 12 tagged spawns, 8 tagged hide/cover props, 3 tagged zone stages, central landmark and bounds; all four kept 0 unapproved noncollidable parts, 0 exact duplicate geometry, and ≤1 shadowed hero light
 - [x] Verification passed after Batch 2: Rojo build, StyLua, Selene, 169 Lune tests, Luau LSP, and Studio map audit
 
+- [x] Batch 3 complete: Silent Observatory, Drowned Carnival, Ashen Chapel, and The Underground Station theme pass (exact counts and fixes below)
+
+### Batch 3 generated part counts and fixes
+
+| Map | BaseParts | Theme-specific changes | Audit |
+|---|---:|---|---|
+| Silent Observatory | 139 | Paired survey consoles with instrument displays and controls, star-chart details, cool violet astronomical lighting grade | Pass |
+| Drowned Carnival | 159 | Static Ferris wheel landmark with rim, spokes, supports and gondolas; drowned midway pink/teal lighting grade | Pass |
+| Ashen Chapel | 182 | Mullioned stained-glass windows, stone buttresses, carved altar reredos and confessional booth, soot-warm sanctuary grade | Pass |
+| The Underground Station | 134 | Overhead platform girders, ticket cabinets/screens, illuminated route board, sickly green transit grade | Pass |
+
+- [x] Each of the four maps retained 12 tagged spawns, 8 tagged hide/cover props, 3 tagged zone stages, central landmark and bounds; all four kept 0 unapproved noncollidable parts, 0 exact duplicate geometry, 0 collision-group mismatches, and ≤1 shadowed hero light
+- [x] Studio audit reported 0 unauthorized scripts, 0 structural collision misses, 0 invalid mesh collision setups, and valid roof/bounds/lighting on all four maps
+- [x] Verification passed after Batch 3: Rojo build, StyLua, Selene, 169 Lune tests, Luau LSP, and Studio map audit
+
 ### Next
 
-- [ ] Batch 3: Silent Observatory, Drowned Carnival, Ashen Chapel, and The Underground Station receive their theme-specific environmental pass
+- [ ] Batch 4: Red Forest, Dead Motel, Snowbound Laboratory, and The Hollow Mines receive their theme-specific environmental pass
