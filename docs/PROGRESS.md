@@ -184,3 +184,11 @@ All M1 slices through M1-08 are complete. The milestone is ready for tag `m1-don
 - [x] Report/leaderboard remotes and server handlers
 - [x] Server-only leaderboard score updates
 - [x] 146 unit tests passing; strict analysis, verification, and Studio smoke pass
+
+## 2026-12-13 — M3/M4 Meta runtime UI
+
+- [x] Server shop purchase handler with server-owned prices and quantities
+- [x] Onboarding tutorial completion profile mutation
+- [x] Mobile Shop, Quest, Battle Pass, and Onboarding panels
+- [x] Report and leaderboard remotes/runtime handlers
+- [x] 149 unit tests passing; strict analysis, verification, and Studio smoke pass

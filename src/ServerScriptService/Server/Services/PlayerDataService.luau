@@ -251,6 +251,16 @@ function PlayerDataService:UpdateSettings(player: Player, partial: any): boolean
 	return true
 end
 
+function PlayerDataService:CompleteTutorial(player: Player): boolean
+	local profile = profiles[player]
+	if profile == nil or type(profile.Data) ~= "table" or type(profile.Data.Flags) ~= "table" then
+		return false
+	end
+	profile.Data.Flags.TutorialComplete = true
+	NetServer.Fire(player, "Profile/Sync", { data = profile.Data })
+	return true
+end
+
 function PlayerDataService:SetHiderClass(player: Player, classId: string): boolean
 	local profile = profiles[player]
 	if
