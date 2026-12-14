@@ -164,12 +164,28 @@ function LobbyVoteController.new(playerGuiOverride: Instance?)
 		Color3.fromRGB(255, 216, 210)
 	)
 
-	local list = Instance.new("Frame")
+	local list = Instance.new("ScrollingFrame")
 	list.Name = "MapList"
 	list.Position = UDim2.fromScale(0.035, 0.21)
 	list.Size = UDim2.fromScale(0.93, 0.69)
 	list.BackgroundTransparency = 1
+	list.BorderSizePixel = 0
+	list.ScrollBarThickness = 4
+	list.ScrollBarImageColor3 = Palette.Muted
+	list.ScrollBarImageTransparency = 0.35
+	list.ScrollingDirection = Enum.ScrollingDirection.Y
+	list.CanvasSize = UDim2.fromOffset(0, 0)
+	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	list.Parent = panel
+
+	local grid = Instance.new("UIGridLayout")
+	grid.Name = "MapGrid"
+	grid.CellSize = UDim2.new(0.5, -4, 0, 46)
+	grid.CellPadding = UDim2.fromOffset(6, 6)
+	grid.FillDirection = Enum.FillDirection.Horizontal
+	grid.FillDirectionMaxCells = 2
+	grid.SortOrder = Enum.SortOrder.LayoutOrder
+	grid.Parent = list
 
 	local buttons: { [string]: TextButton } = {}
 	local voteValues: { [string]: TextLabel } = {}
@@ -177,16 +193,15 @@ function LobbyVoteController.new(playerGuiOverride: Instance?)
 
 	for index, mapId in mapOrder do
 		local meta = mapMeta[mapId]
-		local column = (index - 1) % 2
-		local row = math.floor((index - 1) / 2)
 		local card = UiKit.button(
 			list,
 			mapId,
 			"",
-			UDim2.fromScale(column * 0.49, row * 0.164),
-			UDim2.fromScale(0.47, 0.145),
+			UDim2.fromOffset(0, 0),
+			UDim2.fromOffset(0, 46),
 			Palette.PanelSoft
 		)
+		card.LayoutOrder = index
 		card.AutoButtonColor = false
 		local gradient = card:FindFirstChildOfClass("UIGradient")
 		if gradient ~= nil then
@@ -199,7 +214,7 @@ function LobbyVoteController.new(playerGuiOverride: Instance?)
 			stroke.Transparency = 0.55
 		end
 
-		local badge = UiKit.iconBadge(card, meta.Glyph, meta.Color, 25, UDim2.fromOffset(7, 0))
+		local badge = UiKit.iconBadge(card, meta.Glyph, meta.Color, 26, UDim2.fromOffset(7, 0))
 		badge.AnchorPoint = Vector2.new(0, 0.5)
 		badge.Position = UDim2.new(0, 7, 0.5, 0)
 
@@ -207,16 +222,16 @@ function LobbyVoteController.new(playerGuiOverride: Instance?)
 			card,
 			"MapName",
 			meta.Short,
-			UDim2.new(0, 38, 0.1, 0),
-			UDim2.fromScale(0.58, 0.48),
+			UDim2.new(0, 38, 0.12, 0),
+			UDim2.new(0.78, -38, 0.5, 0),
 			Palette.Text
 		)
 		local count = UiKit.label(
 			card,
 			"Votes",
 			"0",
-			UDim2.fromScale(0.58, 0.56),
-			UDim2.fromScale(0.36, 0.34),
+			UDim2.fromScale(0.8, 0.5),
+			UDim2.fromScale(0.16, 0.34),
 			meta.Color
 		)
 		count.TextXAlignment = Enum.TextXAlignment.Right

@@ -412,8 +412,12 @@ local function run()
 	check(votePanelFrame:FindFirstChildOfClass("UICorner") ~= nil, "vote panel should be rounded")
 	local voteList = votePanelFrame:FindFirstChild("MapList")
 	check(voteList ~= nil, "vote panel should list maps")
-	local voteListFrame = voteList :: Frame
+	local voteListFrame = voteList :: ScrollingFrame
 	check(#voteListFrame:GetChildren() >= 12, "vote panel should list all 12 maps")
+	check(
+		voteListFrame:FindFirstChildOfClass("UIGridLayout") ~= nil,
+		"vote list should use a card grid"
+	)
 
 	local MetaController = require(Controllers.MetaController)
 	local metaGui = MetaController.new(fakePlayerGui)
