@@ -17,7 +17,8 @@ function LobbyEnvironment.Apply()
 
 	-- LightingStyle is a place-level setting; runtime servers cannot write it.
 	-- Realistic is configured in default.project.json; quality is prioritized here.
-	Lighting.PrioritizeLightingQuality = true
+	-- PrioritizeLightingQuality and LightingStyle are place-level settings.
+	-- Do not write them from runtime server scripts.
 	Lighting.ClockTime = 18.2
 	Lighting.Brightness = 2.25
 	Lighting.Ambient = Color3.fromRGB(58, 68, 72)

@@ -482,8 +482,7 @@ function MapReadiness.AuditLobby(model: Model, config: any): LobbyAudit
 	local hasPrivateTerminal = lounge ~= nil
 		and lounge:FindFirstChild("PrivateLobbyTerminal", true) ~= nil
 	local hasParkour = lounge ~= nil and lounge:FindFirstChild("ParkourCorner", true) ~= nil
-	local lightingValid = lighting.PrioritizeLightingQuality
-		and lighting.GlobalShadows
+	local lightingValid = lighting.GlobalShadows
 		and atmosphere ~= nil
 		and grade ~= nil
 		and bloom ~= nil
