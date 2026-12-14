@@ -39,8 +39,12 @@ function RoundService:KnitInit()
 		Clock = serverNow,
 		OnStateChanged = function(snapshot: any)
 			self:_Broadcast(snapshot)
-			if snapshot.State == "RoleReveal" then
+			if snapshot.State == "LoadingMap" then
+				self:_LoadMap()
+			elseif snapshot.State == "RoleReveal" then
 				self:_AssignRoles()
+			elseif snapshot.State == "Cleanup" then
+				self:_CleanupMap()
 			end
 		end,
 	})
@@ -49,6 +53,29 @@ end
 function RoundService:_Broadcast(snapshot: any)
 	self.StateChanged:Fire(snapshot)
 	NetServer.FireAll("Round/State", snapshot)
+end
+
+function RoundService:_LoadMap()
+	local ok, mapService = pcall(function()
+		return Knit.GetService("MapService")
+	end)
+	if not ok then
+		warn("[Round] MapService unavailable")
+		return
+	end
+	mapService:LoadMap("BlackwoodManor")
+	for _, player in Players:GetPlayers() do
+		mapService:TeleportPlayerToSafeSpawn(player)
+	end
+end
+
+function RoundService:_CleanupMap()
+	local ok, mapService = pcall(function()
+		return Knit.GetService("MapService")
+	end)
+	if ok then
+		mapService:UnloadMap()
+	end
 end
 
 function RoundService:_AssignRoles()

@@ -70,7 +70,17 @@ with additional authored maps landing after M2-07 rather than reducing the launc
 - [x] 60-round fairness and anti-clumping unit simulation
 - [x] Studio smoke includes the 12-player two-hunter check
 
+## 2026-12-13 — M1-06 Maps, OOB, and recovery
+
+- [x] 12-map horror catalog: Manor, Asylum, Catacombs, Camp, Observatory, Carnival, Chapel, Station, Forest, Motel, Laboratory, and Mines
+- [x] Every map declares 12-player capacity and 3 zone stages
+- [x] Server-owned `MapService`, atomic map cloning, spawn ring, and Trove cleanup
+- [x] Shared-scheduler OOB sweep every 2 seconds with 6-second grace
+- [x] Nearest safe-sample recovery using server-owned `PivotTo`
+- [x] Low-part generated geometry adapter and mobile/streaming budgets
+- [x] Map catalog unit coverage for spawns, bounds, themes, and 12-player invariants
+- [x] Studio smoke validates all 12 map definitions
+
 ## Next
 
-M1-06: `MapService` placeholder map, spawn rings, OOB volumes, and teleport recovery.
-This slice will establish the first real 12-player map contract; the launch target remains at least 12 maps.
+M1-07: `CombatService` and `HitValidator` (server hitbox, cone, LOS, i-frames), death, and spectate.

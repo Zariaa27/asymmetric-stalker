@@ -20,6 +20,7 @@ local ProfileSanitizer = require(ServerScriptService.Server.Systems.ProfileSanit
 local RoundDirector = require(ServerScriptService.Server.Systems.RoundDirector)
 local ProfileStore = require(ServerScriptService.ServerPackages.ProfileStore)
 local PlaceholderMap = require(ServerStorage.Maps.Map_Placeholder.MapDef)
+local MapCatalog = require(ServerStorage.Maps.MapCatalog)
 
 local function check(condition: boolean, message: string)
 	if not condition then
@@ -40,6 +41,13 @@ local function run()
 	check(GameConfig.MinPlayersToStart == 4, "MinPlayersToStart should be 4")
 	check(GameConfig.MaxPlayers == 12, "MaxPlayers should be 12")
 	check(PlaceholderMap.MaxPlayers == 12, "placeholder map should support 12 players")
+	local catalogCount = 0
+	for _, definition in MapCatalog do
+		catalogCount += 1
+		check(definition.MaxPlayers == 12, `map {definition.Id} must support 12 players`)
+		check(#definition.SpawnPoints == 12, `map {definition.Id} must have 12 spawns`)
+	end
+	check(catalogCount == 12, "Studio catalog should contain exactly 12 maps")
 
 	local sanitizer = ProfileSanitizer.new({
 		DataVersion = ProfileConfig.DataVersion,
