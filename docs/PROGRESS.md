@@ -331,3 +331,12 @@ All M1 slices through M1-08 are complete. The milestone is ready for tag `m1-don
 ### Next
 
 - [ ] Batch 4: Red Forest, Dead Motel, Snowbound Laboratory, and The Hollow Mines receive their theme-specific environmental pass
+
+### Lobby and responsive UI correction pass
+
+- [x] Lobby shell audit now verifies a collidable floor, back wall, side walls, roof, and title plaque facing into the lounge
+- [x] Loveseat orientation corrected toward the central seating circle; title plaque moved clear of the fireplace chimney
+- [x] Server lighting no longer attempts the non-scriptable `LightingStyle`; Realistic remains place-level configuration and quality is prioritized in runtime lighting
+- [x] HUD status cards are grouped into a stable scaled stack; timer, mode, vote, settings, meta, notification, hide, and results panels use fixed production-sized bases with safe viewport scaling
+- [x] Meta rail changed to an explicit centered menu toggle and separated onboarding from automatic modal stacking
+- [x] Studio and unit smoke pass map and lobby wall/roof/collision checks, and the Rojo verification place opens and boots successfully

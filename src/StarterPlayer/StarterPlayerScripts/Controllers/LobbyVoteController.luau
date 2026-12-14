@@ -125,7 +125,7 @@ function LobbyVoteController.new(playerGuiOverride: Instance?)
 		gui,
 		"VotePanel",
 		UDim2.fromScale(0.982, 0.61),
-		UDim2.fromScale(0.34, 0.70),
+		UDim2.fromOffset(640, 700),
 		Vector2.new(1, 0.5)
 	)
 	panel.Visible = false

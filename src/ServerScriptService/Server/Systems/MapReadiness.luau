@@ -26,6 +26,7 @@ export type MapAudit = {
 	HideablePropCount: number,
 	CoverSpotCount: number,
 	HasFloor: boolean,
+	HasWalls: boolean,
 	HasRoof: boolean,
 	HasLandmark: boolean,
 	HasBounds: boolean,
@@ -47,6 +48,8 @@ export type LobbyAudit = {
 	ShadowLightCount: number,
 	HasFloor: boolean,
 	HasSpawn: boolean,
+	HasBackWall: boolean,
+	HasSideWalls: boolean,
 	HasRoof: boolean,
 	HasMapVoteBoard: boolean,
 	HasPityBoard: boolean,
@@ -346,12 +349,23 @@ function MapReadiness.Audit(model: Model, definition: any, config: any): MapAudi
 	local stats = auditInstances(model)
 	local collectionService = game:GetService("CollectionService")
 	local floor = model:FindFirstChild("Floor")
+	local hasFloor = floor ~= nil and floor:IsA("BasePart") and floor.Anchored and floor.CanCollide
+	local hasWalls = true
+	for _, name in { "Wall_N", "Wall_S", "Wall_E", "Wall_W" } do
+		local wall = model:FindFirstChild(name, true)
+		if wall == nil or not wall:IsA("BasePart") or not wall.Anchored or not wall.CanCollide then
+			hasWalls = false
+		end
+	end
 	local roof = model:FindFirstChild("Ceiling_N", true)
 	local skylight = model:FindFirstChild("SkylightGlass", true)
 	local hasRoof = roof ~= nil
 		and roof:IsA("BasePart")
+		and roof.Anchored
+		and roof.CanCollide
 		and skylight ~= nil
 		and skylight:IsA("BasePart")
+		and skylight.Anchored
 		and skylight.CanCollide
 	local tags = config.Tags
 	local landmarkCount = countTagged(model, tags.CentralLandmark, collectionService)
@@ -382,8 +396,8 @@ function MapReadiness.Audit(model: Model, definition: any, config: any): MapAudi
 		and stats.InvalidMeshCollisionCount == 0
 		and stats.DuplicateGeometryCount == 0
 		and stats.ShadowLightCount <= 1
-		and floor ~= nil
-		and floor:IsA("BasePart")
+		and hasFloor
+		and hasWalls
 		and hasRoof
 		and landmarkCount == 1
 		and spawnCount == 12
@@ -411,7 +425,8 @@ function MapReadiness.Audit(model: Model, definition: any, config: any): MapAudi
 		ZoneCount = zoneCount,
 		HideablePropCount = hideableCount,
 		CoverSpotCount = coverCount,
-		HasFloor = floor ~= nil and floor:IsA("BasePart"),
+		HasFloor = hasFloor,
+		HasWalls = hasWalls,
 		HasRoof = hasRoof,
 		HasLandmark = landmarkCount == 1,
 		HasBounds = hasBounds,
@@ -432,14 +447,42 @@ function MapReadiness.AuditLobby(model: Model, config: any): LobbyAudit
 	local bloom = lighting:FindFirstChild("AsymmetricStalkerLobbyBloom")
 	local depthOfField = lighting:FindFirstChild("AsymmetricStalkerLobbyDepthOfField")
 	local roof = if lounge ~= nil then lounge:FindFirstChild("LoungeRoofPanel1", true) else nil
+	local backWall = if lounge ~= nil then lounge:FindFirstChild("LoungeWallBack", true) else nil
+	local sideBack = if lounge ~= nil
+		then lounge:FindFirstChild("LoungeWallSideBack", true)
+		else nil
+	local sideFront = if lounge ~= nil
+		then lounge:FindFirstChild("LoungeWallSideFront", true)
+		else nil
+	local loungeFloor = if lounge ~= nil then lounge:FindFirstChild("LoungeFloor", true) else nil
+	local hasFloor = floor ~= nil
+		and floor:IsA("BasePart")
+		and floor.Anchored
+		and floor.CanCollide
+		and loungeFloor ~= nil
+		and loungeFloor:IsA("BasePart")
+		and loungeFloor.Anchored
+		and loungeFloor.CanCollide
+	local hasBackWall = backWall ~= nil
+		and backWall:IsA("BasePart")
+		and backWall.Anchored
+		and backWall.CanCollide
+	local hasSideWalls = sideBack ~= nil
+		and sideBack:IsA("BasePart")
+		and sideBack.Anchored
+		and sideBack.CanCollide
+		and sideFront ~= nil
+		and sideFront:IsA("BasePart")
+		and sideFront.Anchored
+		and sideFront.CanCollide
+	local hasRoof = roof ~= nil and roof:IsA("BasePart") and roof.Anchored and roof.CanCollide
 	local hasVote = lounge ~= nil and lounge:FindFirstChild("MapVoteBoard", true) ~= nil
 	local hasPity = lounge ~= nil and lounge:FindFirstChild("PityBoard", true) ~= nil
 	local hasLeaderboard = lounge ~= nil and lounge:FindFirstChild("LeaderboardBoard", true) ~= nil
 	local hasPrivateTerminal = lounge ~= nil
 		and lounge:FindFirstChild("PrivateLobbyTerminal", true) ~= nil
 	local hasParkour = lounge ~= nil and lounge:FindFirstChild("ParkourCorner", true) ~= nil
-	local lightingValid = lighting.LightingStyle == Enum.LightingStyle.Realistic
-		and lighting.PrioritizeLightingQuality
+	local lightingValid = lighting.PrioritizeLightingQuality
 		and lighting.GlobalShadows
 		and atmosphere ~= nil
 		and grade ~= nil
@@ -462,11 +505,12 @@ function MapReadiness.AuditLobby(model: Model, config: any): LobbyAudit
 		and stats.InvalidMeshCollisionCount == 0
 		and stats.DuplicateGeometryCount == 0
 		and stats.ShadowLightCount <= 1
-		and floor ~= nil
-		and floor:IsA("BasePart")
+		and hasFloor
+		and hasBackWall
+		and hasSideWalls
 		and spawn ~= nil
 		and spawn:IsA("SpawnLocation")
-		and roof ~= nil
+		and hasRoof
 		and hasVote
 		and hasPity
 		and hasLeaderboard
@@ -485,9 +529,11 @@ function MapReadiness.AuditLobby(model: Model, config: any): LobbyAudit
 		DuplicateGeometryCount = stats.DuplicateGeometryCount,
 		LightCount = stats.LightCount,
 		ShadowLightCount = stats.ShadowLightCount,
-		HasFloor = floor ~= nil and floor:IsA("BasePart"),
+		HasFloor = hasFloor,
 		HasSpawn = spawn ~= nil and spawn:IsA("SpawnLocation"),
-		HasRoof = roof ~= nil,
+		HasBackWall = hasBackWall,
+		HasSideWalls = hasSideWalls,
+		HasRoof = hasRoof,
 		HasMapVoteBoard = hasVote,
 		HasPityBoard = hasPity,
 		HasLeaderboardBoard = hasLeaderboard,

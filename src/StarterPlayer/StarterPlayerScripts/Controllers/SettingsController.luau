@@ -41,11 +41,11 @@ function SettingsController.new(playerGuiOverride: Instance?)
 		gui,
 		"SettingsPanel",
 		UDim2.fromScale(0.5, 0.5),
-		UDim2.fromScale(0.54, 0.52),
+		UDim2.fromOffset(560, 460),
 		Vector2.new(0.5, 0.5)
 	)
 	panel.Visible = false
-	UiKit.responsive(panel, nil, nil, UDim2.fromScale(0.92, 0.84))
+	UiKit.responsive(panel)
 
 	local header = Instance.new("Frame")
 	header.Name = "Header"
@@ -83,7 +83,7 @@ function SettingsController.new(playerGuiOverride: Instance?)
 		"ReducedGore",
 		"✓  Reduced Gore: Off",
 		UDim2.fromScale(0.08, 0.3),
-		UDim2.fromScale(0.84, 0.12),
+		UDim2.fromScale(0.84, 0.14),
 		Palette.PanelSoft
 	)
 	local reducedOn = false
@@ -99,7 +99,7 @@ function SettingsController.new(playerGuiOverride: Instance?)
 		"ColorblindMode",
 		"◐  Colorblind: None",
 		UDim2.fromScale(0.08, 0.45),
-		UDim2.fromScale(0.84, 0.12),
+		UDim2.fromScale(0.84, 0.14),
 		Palette.PanelSoft
 	)
 	local modes = { "None", "Deuteranopia", "Protanopia", "Tritanopia" }
@@ -127,7 +127,7 @@ function SettingsController.new(playerGuiOverride: Instance?)
 		"Close",
 		"Close",
 		UDim2.fromScale(0.08, 0.78),
-		UDim2.fromScale(0.84, 0.12),
+		UDim2.fromScale(0.84, 0.14),
 		Palette.Danger
 	)
 	close.Activated:Connect(function()

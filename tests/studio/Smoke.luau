@@ -127,7 +127,7 @@ local function run()
 		model.Parent = workspace
 		local audit = MapReadiness.Audit(model, definition, MapConfig)
 		print(
-			`MAP_AUDIT {definition.Id} parts={audit.PartCount} spawns={audit.SpawnCount} zones={audit.ZoneCount} hideable={audit.HideablePropCount} cover={audit.CoverSpotCount} scripts={audit.UnauthorizedScriptCount} noncollide={audit.NonCollidableCount} unapproved={audit.UnapprovedNonCollidableCount} structuralMiss={audit.NonCollidableStructuralCount} collisionGroups={audit.CollisionGroupMismatchCount} meshCollision={audit.InvalidMeshCollisionCount} duplicates={audit.DuplicateGeometryCount} lights={audit.LightCount} shadowLights={audit.ShadowLightCount} roof={audit.HasRoof} bounds={audit.HasBounds} lighting={audit.LightingValid}`
+			`MAP_AUDIT {definition.Id} parts={audit.PartCount} spawns={audit.SpawnCount} zones={audit.ZoneCount} hideable={audit.HideablePropCount} cover={audit.CoverSpotCount} scripts={audit.UnauthorizedScriptCount} noncollide={audit.NonCollidableCount} unapproved={audit.UnapprovedNonCollidableCount} structuralMiss={audit.NonCollidableStructuralCount} collisionGroups={audit.CollisionGroupMismatchCount} meshCollision={audit.InvalidMeshCollisionCount} duplicates={audit.DuplicateGeometryCount} lights={audit.LightCount} shadowLights={audit.ShadowLightCount} shell={audit.HasFloor}/{audit.HasWalls}/{audit.HasRoof} bounds={audit.HasBounds} lighting={audit.LightingValid}`
 		)
 		check(audit.Passed, `map readiness/collision/sanitizer audit failed: {audit.MapId}`)
 		check(
@@ -323,10 +323,53 @@ local function run()
 	check(lounge ~= nil and lounge:IsA("Folder"), "lobby lounge should be built on server start")
 	local lobbyAudit = MapReadiness.AuditLobby(lobbyModel, MapConfig)
 	print(
-		`LOBBY_AUDIT parts={lobbyAudit.PartCount} scripts={lobbyAudit.UnauthorizedScriptCount} noncollide={lobbyAudit.NonCollidableCount} unapproved={lobbyAudit.UnapprovedNonCollidableCount} structuralMiss={lobbyAudit.NonCollidableStructuralCount} collisionGroups={lobbyAudit.CollisionGroupMismatchCount} meshCollision={lobbyAudit.InvalidMeshCollisionCount} duplicates={lobbyAudit.DuplicateGeometryCount} lights={lobbyAudit.LightCount} shadowLights={lobbyAudit.ShadowLightCount} roof={lobbyAudit.HasRoof} boards={lobbyAudit.HasMapVoteBoard}/{lobbyAudit.HasPityBoard}/{lobbyAudit.HasLeaderboardBoard} terminal={lobbyAudit.HasPrivateLobbyTerminal} parkour={lobbyAudit.HasParkour} lighting={lobbyAudit.LightingValid}`
+		`LOBBY_AUDIT parts={lobbyAudit.PartCount} scripts={lobbyAudit.UnauthorizedScriptCount} noncollide={lobbyAudit.NonCollidableCount} unapproved={lobbyAudit.UnapprovedNonCollidableCount} structuralMiss={lobbyAudit.NonCollidableStructuralCount} collisionGroups={lobbyAudit.CollisionGroupMismatchCount} meshCollision={lobbyAudit.InvalidMeshCollisionCount} duplicates={lobbyAudit.DuplicateGeometryCount} lights={lobbyAudit.LightCount} shadowLights={lobbyAudit.ShadowLightCount} shell={lobbyAudit.HasFloor}/{lobbyAudit.HasBackWall}/{lobbyAudit.HasSideWalls}/{lobbyAudit.HasRoof} boards={lobbyAudit.HasMapVoteBoard}/{lobbyAudit.HasPityBoard}/{lobbyAudit.HasLeaderboardBoard} terminal={lobbyAudit.HasPrivateLobbyTerminal} parkour={lobbyAudit.HasParkour} lighting={lobbyAudit.LightingValid}`
 	)
 	check(lobbyAudit.Passed, "lobby collision, sanitizer, lighting, and landmark audit failed")
 	local loungeFolder = lounge :: Folder
+	local backWall = loungeFolder:FindFirstChild("LoungeWallBack")
+	local roofPanel = loungeFolder:FindFirstChild("LoungeRoofPanel1")
+	check(
+		backWall ~= nil and backWall:IsA("BasePart") and backWall.Anchored and backWall.CanCollide,
+		"lobby back wall must be present and solid"
+	)
+	check(
+		roofPanel ~= nil
+			and roofPanel:IsA("BasePart")
+			and roofPanel.Anchored
+			and roofPanel.CanCollide,
+		"lobby roof must be present and solid"
+	)
+	local loungeRayParams = RaycastParams.new()
+	loungeRayParams.FilterType = Enum.RaycastFilterType.Include
+	loungeRayParams.FilterDescendantsInstances = { loungeFolder }
+	local wallHit =
+		workspace:Raycast(Vector3.new(38, 8, 0), Vector3.new(0, 0, -80), loungeRayParams)
+	check(
+		wallHit ~= nil and wallHit.Instance == backWall,
+		"lobby back wall must block a ray from inside"
+	)
+	local sideHit = workspace:Raycast(Vector3.new(0, 8, 20), Vector3.new(60, 0, 0), loungeRayParams)
+	check(
+		sideHit ~= nil and string.find(sideHit.Instance.Name, "LoungeWallSide", 1, true) ~= nil,
+		"lobby side wall must block a ray from inside"
+	)
+	local lobbySign = loungeFolder:FindFirstChild("LobbySign")
+	local signSurface = lobbySign and lobbySign:FindFirstChildOfClass("SurfaceGui")
+	check(
+		signSurface ~= nil and signSurface.Face == Enum.NormalId.Back,
+		"lobby title plaque must face into the lounge"
+	)
+	local loveseatBack = loungeFolder:FindFirstChild("Loveseat_Back")
+	local loveseatSeat = loungeFolder:FindFirstChild("Loveseat_Seat")
+	check(
+		loveseatBack ~= nil
+			and loveseatBack:IsA("BasePart")
+			and loveseatSeat ~= nil
+			and loveseatSeat:IsA("BasePart")
+			and loveseatBack.Position.X < loveseatSeat.Position.X,
+		"lobby loveseat should face the seating area"
+	)
 	check(loungeFolder:FindFirstChild("FireplaceBody") ~= nil, "lobby fireplace should exist")
 	check(loungeFolder:FindFirstChild("Couch_Seat") ~= nil, "lobby couch should exist")
 	check(loungeFolder:FindFirstChild("LobbySign") ~= nil, "lobby sign should exist")
@@ -495,14 +538,14 @@ local function run()
 
 	local RoundHudController = require(Controllers.RoundHudController)
 	local hud = RoundHudController.new(fakePlayerGui)
-	local stateCard = hud.Gui:FindFirstChild("StateCard")
+	local stateCard = hud.Gui:FindFirstChild("StateCard", true)
 	check(stateCard ~= nil and stateCard:IsA("Frame"), "HUD should have a rounded state card")
 	local stateCardFrame = stateCard :: Frame
 	check(
 		stateCardFrame:FindFirstChildOfClass("UICorner") ~= nil,
 		"HUD state card should be rounded"
 	)
-	local actionRail = hud.Gui:FindFirstChild("ActionRail")
+	local actionRail = hud.Gui:FindFirstChild("ActionRail", true)
 	check(actionRail ~= nil and actionRail:IsA("Frame"), "HUD should have a side action rail")
 	local actionRailFrame = actionRail :: Frame
 	check(actionRailFrame.AnchorPoint.X == 1, "action rail should anchor to the right edge")
@@ -540,10 +583,15 @@ local function run()
 	local MetaController = require(Controllers.MetaController)
 	local metaGui = MetaController.new(fakePlayerGui)
 	local metaNav = metaGui:FindFirstChild("MetaNav")
-	check(metaNav ~= nil and metaNav:IsA("Frame"), "meta nav should exist")
+	check(metaNav ~= nil and metaNav:IsA("Frame"), "meta menu should exist")
 	local metaNavFrame = metaNav :: Frame
-	check(metaNavFrame.AnchorPoint.X == 0, "meta nav should anchor to the left edge")
-	check(metaNavFrame:FindFirstChild("Shop") ~= nil, "meta nav should expose the shop entry")
+	check(metaNavFrame.AnchorPoint.X == 0.5, "meta menu should center itself")
+	check(metaNavFrame:FindFirstChild("Shop") ~= nil, "meta menu should expose the shop entry")
+	check(
+		metaNavFrame:FindFirstChild("Guide") ~= nil,
+		"meta menu should expose the onboarding guide"
+	)
+	check(metaGui:FindFirstChild("MetaMenuToggle") ~= nil, "meta menu needs an explicit toggle")
 
 	local SettingsController = require(Controllers.SettingsController)
 	local settingsGui = SettingsController.new(fakePlayerGui)

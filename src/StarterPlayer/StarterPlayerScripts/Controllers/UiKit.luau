@@ -108,7 +108,7 @@ function UiKit.responsive(
 			viewport = base
 		end
 		local factor = math.min(viewport.X / base.X, viewport.Y / base.Y)
-		scale.Scale = math.clamp(factor, 0.82, 1.08)
+		scale.Scale = math.clamp(factor, 0.72, 1)
 		object.Size = if mobileSize ~= nil and viewport.X < 768 then mobileSize else baseSize
 	end
 
@@ -206,12 +206,6 @@ function UiKit.button(
 	UiKit.maxText(button, maxTextSize or 18)
 	UiKit.corner(button, UDim.new(0, 12))
 	UiKit.stroke(button, Color3.fromRGB(255, 255, 255), 1, 0.82)
-	UiKit.gradient(
-		button,
-		color:Lerp(Color3.new(1, 1, 1), 0.18),
-		color:Lerp(Color3.new(0, 0, 0), 0.22),
-		90
-	)
 	return button
 end
 

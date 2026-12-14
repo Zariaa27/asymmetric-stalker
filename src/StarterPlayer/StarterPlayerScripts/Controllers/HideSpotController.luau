@@ -29,7 +29,7 @@ function HideSpotController.new(playerGuiOverride: Instance?)
 		gui,
 		"HiddenCard",
 		UDim2.fromScale(0.5, 0.78),
-		UDim2.fromScale(0.42, 0.14),
+		UDim2.fromOffset(520, 180),
 		Vector2.new(0.5, 0.5)
 	)
 	card.Visible = false

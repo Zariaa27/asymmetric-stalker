@@ -40,6 +40,9 @@ local function createPart(
 	part.Color = color
 	part.Material = material
 	part.Anchored = true
+	part.CanCollide = true
+	part.CanQuery = true
+	part.CanTouch = true
 	part.CollisionGroup = "Default"
 	part:SetAttribute("CollisionRole", "Structural")
 	part.TopSurface = Enum.SurfaceType.Smooth

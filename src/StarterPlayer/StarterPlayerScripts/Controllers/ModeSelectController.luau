@@ -41,7 +41,7 @@ function ModeSelectController.new(playerGuiOverride: Instance?)
 		"ModePill",
 		"CHOOSE MODE · TAP",
 		UDim2.fromScale(0.5, 0.018),
-		UDim2.fromScale(0.27, 0.05),
+		UDim2.fromOffset(360, 56),
 		Palette.PanelRaised
 	)
 	pill.AnchorPoint = Vector2.new(0.5, 0)
@@ -51,10 +51,11 @@ function ModeSelectController.new(playerGuiOverride: Instance?)
 		gui,
 		"ModePanel",
 		UDim2.fromScale(0.5, 0.5),
-		UDim2.fromScale(0.46, 0.44),
+		UDim2.fromOffset(560, 420),
 		Vector2.new(0.5, 0.5)
 	)
 	panel.Visible = true
+	playerGui:SetAttribute("ModePanelOpen", true)
 	UiKit.responsive(panel, nil, nil, UDim2.fromScale(0.92, 0.84))
 
 	local header = Instance.new("Frame")
@@ -132,6 +133,7 @@ function ModeSelectController.new(playerGuiOverride: Instance?)
 
 	local function setPanelOpen(open: boolean)
 		panel.Visible = open
+		playerGui:SetAttribute("ModePanelOpen", open)
 	end
 
 	local function styleSolo()

@@ -36,7 +36,7 @@ function NotifyController.new(playerGuiOverride: Instance?)
 		gui,
 		"Toast",
 		UDim2.fromScale(0.5, 0.12),
-		UDim2.fromScale(0.42, 0.085),
+		UDim2.fromOffset(520, 88),
 		Vector2.new(0.5, 0)
 	)
 	toast.Visible = false

@@ -20,7 +20,7 @@ local function panel(
 		parent,
 		name,
 		UDim2.fromScale(0.54, 0.5),
-		UDim2.fromScale(0.70, 0.74),
+		UDim2.fromOffset(680, 560),
 		Vector2.new(0.5, 0.5)
 	)
 	frame.Visible = false
@@ -108,6 +108,7 @@ function MetaController.new(playerGuiOverride: Instance?)
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "AsymmetricStalkerMeta"
 	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 13
 	gui.Parent = playerGui
 
 	local shop = panel(gui, "Shop", "Shop / Catalog", Palette.Accent)
@@ -264,14 +265,73 @@ function MetaController.new(playerGuiOverride: Instance?)
 	for _, frame in panels do
 		UiKit.responsive(frame, nil, nil, UDim2.fromScale(0.9, 0.86))
 	end
-	local nav = Instance.new("Frame")
-	nav.Name = "MetaNav"
-	nav.AnchorPoint = Vector2.new(0, 0.5)
-	nav.Position = UDim2.fromScale(0.018, 0.52)
-	nav.Size = UDim2.fromScale(0.095, 0.68)
-	nav.BackgroundTransparency = 1
-	nav.Parent = gui
-	UiKit.responsive(nav, nil, nil, UDim2.fromScale(0.15, 0.68))
+	local nav = UiKit.panel(
+		gui,
+		"MetaNav",
+		UDim2.fromScale(0.5, 0.5),
+		UDim2.fromOffset(230, 440),
+		Vector2.new(0.5, 0.5)
+	)
+	nav.Visible = false
+	UiKit.responsive(nav)
+	UiKit.label(
+		nav,
+		"MenuTitle",
+		"GAME MENU",
+		UDim2.fromScale(0.08, 0.025),
+		UDim2.fromScale(0.72, 0.085),
+		Palette.Text,
+		nil,
+		20
+	)
+	local closeMenu = UiKit.button(
+		nav,
+		"CloseMenu",
+		"×",
+		UDim2.new(1, -12, 0, 8),
+		UDim2.fromOffset(58, 48),
+		Palette.Danger,
+		Palette.Text,
+		22
+	)
+	closeMenu.AnchorPoint = Vector2.new(1, 0)
+
+	local menuToggle = UiKit.button(
+		gui,
+		"MetaMenuToggle",
+		"≡\nMENU",
+		UDim2.new(0, 14, 0.4, 0),
+		UDim2.fromOffset(64, 64),
+		Palette.PanelRaised,
+		Palette.Text,
+		18
+	)
+	menuToggle.AnchorPoint = Vector2.new(0, 0.5)
+	UiKit.setCorner(menuToggle, UDim.new(0, 16))
+
+	local function setMenuOpen(open: boolean)
+		nav.Visible = open and menuToggle.Visible
+	end
+	menuToggle.Activated:Connect(function()
+		setMenuOpen(not nav.Visible)
+	end)
+	closeMenu.Activated:Connect(function()
+		setMenuOpen(false)
+	end)
+
+	local function syncModeModal()
+		local modeOpen = playerGui:GetAttribute("ModePanelOpen") == true
+		menuToggle.Visible = not modeOpen
+		if modeOpen then
+			nav.Visible = false
+		end
+	end
+	local modeModalConnection =
+		playerGui:GetAttributeChangedSignal("ModePanelOpen"):Connect(syncModeModal)
+	gui.Destroying:Connect(function()
+		modeModalConnection:Disconnect()
+	end)
+	syncModeModal()
 
 	local navEntries = {
 		{ Name = "Shop", Glyph = "◆", Color = Palette.Accent, Frame = shop.Frame },
@@ -279,18 +339,22 @@ function MetaController.new(playerGuiOverride: Instance?)
 		{ Name = "Pass", Glyph = "★", Color = Palette.Violet, Frame = battlePass.Frame },
 		{ Name = "Board", Glyph = "▲", Color = Palette.Blue, Frame = leaderboard.Frame },
 		{ Name = "Report", Glyph = "!", Color = Palette.Danger, Frame = report.Frame },
+		{ Name = "Guide", Glyph = "?", Color = Palette.Gold, Frame = onboarding.Frame },
 	}
 	for index, entry in navEntries do
 		local navButton = UiKit.button(
 			nav,
 			entry.Name,
-			`{entry.Glyph}\n{entry.Name}`,
-			UDim2.fromScale(0, (index - 1) * 0.195),
-			UDim2.fromScale(1, 0.175),
-			entry.Color
+			`{entry.Glyph}  {entry.Name}`,
+			UDim2.fromOffset(12, 56 + (index - 1) * 62),
+			UDim2.new(1, -24, 0, 58),
+			entry.Color,
+			Palette.Text,
+			18
 		)
-		UiKit.setCorner(navButton, UDim.new(0, 14))
+		UiKit.setCorner(navButton, UDim.new(0, 12))
 		navButton.Activated:Connect(function()
+			nav.Visible = false
 			for _, frame in panels do
 				frame.Visible = false
 			end
@@ -352,7 +416,10 @@ function MetaController.new(playerGuiOverride: Instance?)
 			return
 		end
 		if type(data.Flags) == "table" and data.Flags.TutorialComplete ~= true then
-			onboarding.Frame.Visible = true
+			local guideEntry = gui:FindFirstChild("Guide", true)
+			if guideEntry ~= nil and guideEntry:IsA("TextButton") then
+				guideEntry.Text = "?  Guide · NEW"
+			end
 		end
 		if type(data.Progression) == "table" then
 			battlePassStatus.Text = `Season Tier {data.Progression.SeasonTier or 1} / 50`

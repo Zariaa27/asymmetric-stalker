@@ -561,8 +561,8 @@ function LobbyBuilder.Build(): Folder?
 	textSign(
 		lounge,
 		"ASYMMETRIC STALKER",
-		CFrame.new(0, 11.6, -30.8),
-		Vector3.new(26, 3, 0.4),
+		CFrame.new(0, 12.1, -30.45),
+		Vector3.new(34, 3.8, 0.4),
 		Enum.NormalId.Back
 	)
 
@@ -711,7 +711,7 @@ function LobbyBuilder.Build(): Folder?
 	couch(
 		lounge,
 		"Loveseat",
-		CFrame.new(-16, 2.1, -18) * CFrame.Angles(0, math.rad(90), 0),
+		CFrame.new(-16, 2.1, -18) * CFrame.Angles(0, math.rad(-90), 0),
 		FABRIC_GREEN
 	)
 	part(

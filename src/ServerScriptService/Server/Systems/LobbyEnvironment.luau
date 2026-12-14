@@ -15,9 +15,8 @@ end
 function LobbyEnvironment.Apply()
 	clearEffects()
 
-	-- Use the current quality-prioritizing lighting controls; Lighting.Technology
-	-- is deprecated and the old Future/ShadowMap setting is no longer scriptable.
-	Lighting.LightingStyle = Enum.LightingStyle.Realistic
+	-- LightingStyle is a place-level setting; runtime servers cannot write it.
+	-- Realistic is configured in default.project.json; quality is prioritized here.
 	Lighting.PrioritizeLightingQuality = true
 	Lighting.ClockTime = 18.2
 	Lighting.Brightness = 2.25

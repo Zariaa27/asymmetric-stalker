@@ -84,10 +84,26 @@ function RoundHudController.new(playerGuiOverride: Instance?): RoundHudControlle
 	gui.DisplayOrder = 10
 	gui.Parent = playerGui
 
-	-- Top-left status stack.
+	-- A single scaled stack keeps status cards together instead of letting each
+	-- card drift independently as the viewport changes.
+	local statusStack = Instance.new("Frame")
+	statusStack.Name = "StatusStack"
+	statusStack.Position = UDim2.fromOffset(14, 14)
+	statusStack.Size = UDim2.fromOffset(360, 184)
+	statusStack.BackgroundTransparency = 1
+	statusStack.Parent = gui
+	local statusLayout = Instance.new("UIListLayout")
+	statusLayout.FillDirection = Enum.FillDirection.Vertical
+	statusLayout.HorizontalAlignment = Enum.HorizontalAlignment.Left
+	statusLayout.VerticalAlignment = Enum.VerticalAlignment.Top
+	statusLayout.Padding = UDim.new(0, 8)
+	statusLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	statusLayout.Parent = statusStack
+	UiKit.responsive(statusStack)
+
 	local stateCard =
-		card(gui, "StateCard", UDim2.fromScale(0.018, 0.02), UDim2.fromScale(0.32, 0.075))
-	UiKit.responsive(stateCard)
+		card(statusStack, "StateCard", UDim2.fromOffset(0, 0), UDim2.fromOffset(360, 64))
+	stateCard.LayoutOrder = 1
 	local stateIcon = UiKit.iconBadge(stateCard, "◆", Palette.Accent, 30, UDim2.fromOffset(10, 0))
 	stateIcon.AnchorPoint = Vector2.new(0, 0.5)
 	stateIcon.Position = UDim2.new(0, 10, 0.5, 0)
@@ -103,8 +119,8 @@ function RoundHudController.new(playerGuiOverride: Instance?): RoundHudControlle
 	)
 
 	local roleCard =
-		card(gui, "RoleCard", UDim2.fromScale(0.018, 0.11), UDim2.fromScale(0.26, 0.062))
-	UiKit.responsive(roleCard)
+		card(statusStack, "RoleCard", UDim2.fromOffset(0, 0), UDim2.fromOffset(310, 54))
+	roleCard.LayoutOrder = 2
 	local roleIcon = UiKit.iconBadge(roleCard, "●", Palette.Hider, 24, UDim2.fromOffset(8, 0))
 	roleIcon.AnchorPoint = Vector2.new(0, 0.5)
 	roleIcon.Position = UDim2.new(0, 10, 0.5, 0)
@@ -120,8 +136,8 @@ function RoundHudController.new(playerGuiOverride: Instance?): RoundHudControlle
 	)
 
 	local aliveCard =
-		card(gui, "AliveCard", UDim2.fromScale(0.018, 0.18), UDim2.fromScale(0.22, 0.056))
-	UiKit.responsive(aliveCard)
+		card(statusStack, "AliveCard", UDim2.fromOffset(0, 0), UDim2.fromOffset(260, 48))
+	aliveCard.LayoutOrder = 3
 	local aliveIcon = UiKit.iconBadge(aliveCard, "▲", Palette.Violet, 22, UDim2.fromOffset(8, 0))
 	aliveIcon.AnchorPoint = Vector2.new(0, 0.5)
 	aliveIcon.Position = UDim2.new(0, 10, 0.5, 0)
@@ -141,7 +157,7 @@ function RoundHudController.new(playerGuiOverride: Instance?): RoundHudControlle
 		gui,
 		"TimerCard",
 		UDim2.fromScale(0.982, 0.02),
-		UDim2.fromScale(0.18, 0.105),
+		UDim2.fromOffset(210, 90),
 		Vector2.new(1, 0)
 	)
 	UiKit.responsive(timerCard)
@@ -159,8 +175,8 @@ function RoundHudController.new(playerGuiOverride: Instance?): RoundHudControlle
 		timerCard,
 		"TimerCaption",
 		"REMAINING",
-		UDim2.fromScale(0.06, 0.72),
-		UDim2.fromScale(0.88, 0.2),
+		UDim2.fromScale(0.06, 0.7),
+		UDim2.fromScale(0.88, 0.26),
 		Palette.Muted,
 		Enum.Font.Gotham,
 		12
@@ -201,7 +217,7 @@ function RoundHudController.new(playerGuiOverride: Instance?): RoundHudControlle
 		gui,
 		"Results",
 		UDim2.fromScale(0.5, 0.5),
-		UDim2.fromScale(0.56, 0.34),
+		UDim2.fromOffset(680, 430),
 		Vector2.new(0.5, 0.5)
 	)
 	results.Visible = false
