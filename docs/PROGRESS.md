@@ -204,3 +204,9 @@ All M1 slices through M1-08 are complete. The milestone is ready for tag `m1-don
 - [x] Mobile Shop, Quest, Battle Pass, and Onboarding panels
 - [x] Report and leaderboard remotes/runtime handlers
 - [x] 149 unit tests passing; strict analysis, verification, and Studio smoke pass
+
+## Staging publication
+
+- [x] Current Rojo build uploaded to the staging place in universe `10787337555`
+- [x] Place `98377939933229` published; Open Cloud operation confirmed revision `4`, `isPublished: true`
+- [ ] Production build, real-device multiplayer soak, compliance approval, and 72-hour metrics remain external/manual gates

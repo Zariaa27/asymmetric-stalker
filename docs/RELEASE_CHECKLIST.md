@@ -5,6 +5,7 @@
 - Universe ID: `10787337555`
 - Staging place ID: `98377939933229`
 - This place is staging only; production place will be created separately.
+- Staging publish verified by Open Cloud: revision `4`, `isPublished: true`.
 
 ## External Roblox Creator Hub Inputs Required
 
