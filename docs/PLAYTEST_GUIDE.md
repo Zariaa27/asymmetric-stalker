@@ -5,7 +5,7 @@
 - Current source commit: `d440a3b` (local verified build).
 - Generated local place: `build/staging.rbxlx` (rebuild from source before testing if it is missing).
 - Roblox staging place: [Place 98377939933229](https://www.roblox.com/games/98377939933229/), last confirmed published at revision `5`.
-- The current source commit has **not** reached staging yet: Roblox Open Cloud is repeatedly returning `PlaceOngoingTeamCreateSession` during upload. Use the local place for changes newer than staging revision 5.
+- The current source commit has **not** reached staging yet: Roblox Open Cloud is repeatedly returning `PlaceOngoingTeamCreateSession` during upload. Use the local place for changes newer than staging revision 5. To unblock staging, close any Studio session/Team Create session on that place, then publish again (or use Studio's **File → Save to Roblox**).
 
 ## Start a solo playtest in Studio
 

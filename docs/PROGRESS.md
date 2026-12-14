@@ -228,5 +228,5 @@ All M1 slices through M1-08 are complete. The milestone is ready for tag `m1-don
 
 - [x] Staging place in universe `10787337555` was successfully updated before the latest receipt-retry fix
 - [x] Place `98377939933229` published; latest successful Open Cloud operation confirmed revision `5`, `isPublished: true`
-- [ ] Follow-up receipt-retry fix is verified locally but not yet uploaded; Open Cloud returned `PlaceOngoingTeamCreateSession` twice
+- [ ] Receipt-retry, real-signal/runtime, and lobby-spawn fixes are verified locally but not yet uploaded; Open Cloud returned `PlaceOngoingTeamCreateSession` on every attempt
 - [ ] Production build, real-device multiplayer soak, compliance approval, and 72-hour metrics remain external/manual gates
