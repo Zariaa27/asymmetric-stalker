@@ -9,10 +9,8 @@ local OnboardingService = Knit.CreateService({
 })
 
 function OnboardingService:KnitStart()
-	NetServer.On("Notify", function(player: Player, payload: any)
-		if type(payload) == "table" and payload.kind == "tutorial_complete" then
-			Knit.GetService("PlayerDataService"):CompleteTutorial(player)
-		end
+	NetServer.On("Onboarding/Complete", function(player: Player, _payload: any)
+		Knit.GetService("PlayerDataService"):CompleteTutorial(player)
 	end)
 end
 

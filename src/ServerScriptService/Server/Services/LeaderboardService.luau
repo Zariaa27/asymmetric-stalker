@@ -15,10 +15,7 @@ end
 
 function LeaderboardService:KnitStart()
 	NetServer.On("Leaderboard/Request", function(player: Player, _payload: any)
-		NetServer.Fire(player, "Notify", {
-			kind = "leaderboard",
-			text = "Weekly leaderboard ready",
-		})
+		NetServer.Fire(player, "Leaderboard/Update", { entries = self:GetTop() })
 	end)
 end
 
