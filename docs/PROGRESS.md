@@ -144,3 +144,11 @@ All M1 slices through M1-08 are complete. The milestone is ready for tag `m1-don
 - [x] Deterministic spectator follow target and cycle rules
 - [x] Mid-round join enters spectator state with no reward eligibility
 - [x] 122 unit tests passing; Studio smoke and verification pass
+
+## 2026-12-13 — M2-09 Anti-cheat, settings, and analytics
+
+- [x] Three-second movement audit with snap and 3-strike/4th-kick enforcement
+- [x] Versioned round-state and join-funnel analytics events
+- [x] Server-owned settings mutation for accessibility and controls
+- [x] Mobile settings UI for reduced gore and colorblind modes
+- [x] 126 unit tests passing; Studio smoke and verification pass

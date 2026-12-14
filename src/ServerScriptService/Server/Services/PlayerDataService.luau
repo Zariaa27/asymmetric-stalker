@@ -206,6 +206,51 @@ function PlayerDataService:IsLoaded(player: Player): boolean
 	return profiles[player] ~= nil
 end
 
+function PlayerDataService:UpdateSettings(player: Player, partial: any): boolean
+	local profile = profiles[player]
+	if
+		profile == nil
+		or type(partial) ~= "table"
+		or type(profile.Data) ~= "table"
+		or type(profile.Data.Settings) ~= "table"
+	then
+		return false
+	end
+	if type(partial.ReducedGore) == "boolean" then
+		profile.Data.Settings.ReducedGore = partial.ReducedGore
+	end
+	if type(partial.ColorblindMode) == "string" then
+		if
+			partial.ColorblindMode == "None"
+			or partial.ColorblindMode == "Deuteranopia"
+			or partial.ColorblindMode == "Protanopia"
+			or partial.ColorblindMode == "Tritanopia"
+		then
+			profile.Data.Settings.ColorblindMode = partial.ColorblindMode
+		end
+	end
+	if type(partial.MobileButtonScale) == "number" then
+		profile.Data.Settings.MobileButtonScale = math.clamp(partial.MobileButtonScale, 0.5, 2)
+	end
+	if type(partial.MusicVolume) == "number" then
+		profile.Data.Settings.MusicVolume = math.clamp(partial.MusicVolume, 0, 1)
+	end
+	if type(partial.SfxVolume) == "number" then
+		profile.Data.Settings.SfxVolume = math.clamp(partial.SfxVolume, 0, 1)
+	end
+	if type(partial.CameraShake) == "number" then
+		profile.Data.Settings.CameraShake = math.clamp(partial.CameraShake, 0, 1)
+	end
+	if partial.SprintMode == "Hold" or partial.SprintMode == "Toggle" then
+		profile.Data.Settings.SprintMode = partial.SprintMode
+	end
+	if type(partial.ShowFps) == "boolean" then
+		profile.Data.Settings.ShowFps = partial.ShowFps
+	end
+	NetServer.Fire(player, "Profile/Sync", { data = profile.Data })
+	return true
+end
+
 function PlayerDataService:SetHiderClass(player: Player, classId: string): boolean
 	local profile = profiles[player]
 	if
