@@ -54,11 +54,27 @@ end
 function SoloModeService:Start(player: Player)
 	self:Stop()
 	local mapService = Knit.GetService("MapService")
+	if mapService:GetActiveMap() == nil or mapService:GetActiveDefinition() == nil then
+		return
+	end
+	local roundService = Knit.GetService("RoundService")
+	if roundService:GetState() ~= "HuntPhase" then
+		return
+	end
 	local spawnPosition = mapService:GetHunterSpawn()
 	local aiTrove = Trove.new()
 	self._aiTrove = aiTrove
-	local npc = NpcRigBuilder.Build(Workspace, CFrame.new(spawnPosition))
+	local npc = NpcRigBuilder.Build(Workspace, CFrame.new(spawnPosition + Vector3.new(0, 3, 0)))
 	aiTrove:Add(npc)
+	for _, existing in Workspace:GetChildren() do
+		if
+			existing:IsA("Model")
+			and existing:GetAttribute("IsSoloNpc") == true
+			and existing ~= npc
+		then
+			existing:Destroy()
+		end
+	end
 	self._player = player
 	self._npc = npc
 	self._pathBusy = false

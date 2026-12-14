@@ -54,7 +54,12 @@ function RoundService:KnitInit()
 				self:_LoadMap()
 			elseif snapshot.State == "RoleReveal" then
 				self:_AssignRoles()
+			elseif snapshot.State == "HuntPhase" then
+				self:_StartSoloStalker()
 			elseif snapshot.State == "RoundOver" then
+				pcall(function()
+					Knit.GetService("SoloModeService"):Stop()
+				end)
 				NetServer.FireAll("Round/Results", {
 					outcome = "Round Over",
 					rows = {},
@@ -132,6 +137,23 @@ function RoundService:_CleanupMap()
 	end
 end
 
+function RoundService:_StartSoloStalker()
+	if self:_GetModeService() == nil then
+		return
+	end
+	local modeService = self:_GetModeService()
+	if modeService:GetMode() ~= "Solo" then
+		return
+	end
+	local players = Players:GetPlayers()
+	if #players ~= 1 then
+		return
+	end
+	pcall(function()
+		Knit.GetService("SoloModeService"):Start(players[1])
+	end)
+end
+
 function RoundService:_AssignRoles()
 	local players = Players:GetPlayers()
 	local modeService = self:_GetModeService()
@@ -142,7 +164,6 @@ function RoundService:_AssignRoles()
 	end
 	if mode == "Solo" and #players == 1 and GameConfig.SoloModeEnabled then
 		Knit.GetService("RoleService"):AssignSolo(players[1])
-		Knit.GetService("SoloModeService"):Start(players[1])
 		return
 	end
 

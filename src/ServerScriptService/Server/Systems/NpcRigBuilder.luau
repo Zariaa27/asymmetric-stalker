@@ -97,6 +97,11 @@ function NpcRigBuilder.Build(parent: Instance, spawn: CFrame): Model
 	model.PrimaryPart = root
 	model.Parent = parent
 	model:PivotTo(spawn)
+	for _, descendant in model:GetDescendants() do
+		if descendant:IsA("BasePart") then
+			descendant:SetAttribute("IsSoloNpc", true)
+		end
+	end
 	root:SetNetworkOwner(nil)
 	return model
 end

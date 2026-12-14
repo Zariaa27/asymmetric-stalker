@@ -102,9 +102,19 @@ local function run()
 		}, HideSpotConfig.MaxActivationDistance).Allowed,
 		"eligible hider should enter a nearby hiding spot"
 	)
+	for _, descendant in workspace:GetDescendants() do
+		check(
+			not (descendant:IsA("Model") and descendant:GetAttribute("IsSoloNpc") == true),
+			"solo stalker NPC must not exist in lobby or between rounds"
+		)
+	end
 	local npc = NpcRigBuilder.Build(workspace, CFrame.new(0, 3, 0))
 	check(npc:FindFirstChildOfClass("Humanoid") ~= nil, "solo stalker NPC should have a Humanoid")
 	check(npc.PrimaryPart ~= nil, "solo stalker NPC should have a root part")
+	check(
+		npc:GetAttribute("IsSoloNpc") == true,
+		"solo stalker NPC should be explicitly identifiable"
+	)
 	npc:Destroy()
 	check(CombatConfig.ClawDamage == 55, "Studio claw damage should be 55")
 	check(CombatConfig.ClawConeDegrees == 100, "Studio claw cone should be 100 degrees")
