@@ -21,7 +21,7 @@
 
 ## Creator Hub Steps
 
-1. Publish `build/game.rbxlx` to a staging place.
+1. Close Studio/Team Create editing sessions on the target staging place, then run `node scripts/publish-staging.mjs` (builds `build/staging.rbxlx`, publishes staging place `98377939933229`, and waits for the Open Cloud operation result).
 2. Enable Studio API access and the required DataStores.
 3. Create all passes and developer products.
 4. Update `src/ReplicatedStorage/Shared/Config/MonetizationConfig.luau` ProductId fields.
@@ -46,6 +46,10 @@
 - 1,000-transaction ledger conservation test
 - Receipt dedupe unit test
 - Paid item stat-advantage guardrails
+
+## Staging Publish Attempt
+
+The Open Cloud key was accepted for the staging upload, but Roblox returned `PlaceOngoingTeamCreateSession` for place `98377939933229`. No version was published. Close/leave any active Studio Team Create session on that place, wait briefly, and rerun `node scripts/publish-staging.mjs`.
 
 ## Manual Gates Remaining
 
