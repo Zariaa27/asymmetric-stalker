@@ -14,6 +14,7 @@ require("./unit/ProfileMigration.spec")(h)
 require("./unit/StateMachine.spec")(h)
 require("./unit/Scheduler.spec")(h)
 require("./unit/RoundDirector.spec")(h)
+require("./unit/RoleAllocator.spec")(h)
 
 local failures = h:Run()
 if failures > 0 then

@@ -206,6 +206,34 @@ function PlayerDataService:IsLoaded(player: Player): boolean
 	return profiles[player] ~= nil
 end
 
+function PlayerDataService:SetVolunteerBoost(player: Player, enabled: boolean): boolean
+	local profile = profiles[player]
+	if profile == nil or type(profile.Data) ~= "table" or type(profile.Data.Pity) ~= "table" then
+		return false
+	end
+	profile.Data.Pity.VolunteerBoostActive = enabled
+	NetServer.Fire(player, "Profile/Sync", { data = profile.Data })
+	return true
+end
+
+function PlayerDataService:RecordRoundRole(
+	player: Player,
+	wasHunter: boolean,
+	roundIndex: number
+): boolean
+	local profile = profiles[player]
+	if profile == nil or type(profile.Data) ~= "table" or type(profile.Data.Pity) ~= "table" then
+		return false
+	end
+	local pity = profile.Data.Pity
+	pity.LastHunterRoundIndex = if wasHunter then roundIndex else pity.LastHunterRoundIndex
+	pity.MissedHunterRounds = if wasHunter then 0 else math.min(6, pity.MissedHunterRounds + 1)
+	pity.HunterWeight = if wasHunter then 1 else math.min(10, 1 + (0.55 * pity.MissedHunterRounds))
+	profile.Data.Stats.HunterRounds += if wasHunter then 1 else 0
+	NetServer.Fire(player, "Profile/Sync", { data = profile.Data })
+	return true
+end
+
 -- Returns the live profile table. Mutating services own writes; callers must not edit it.
 function PlayerDataService:GetData(player: Player): any
 	local profile = profiles[player]

@@ -39,6 +39,9 @@ function RoundService:KnitInit()
 		Clock = serverNow,
 		OnStateChanged = function(snapshot: any)
 			self:_Broadcast(snapshot)
+			if snapshot.State == "RoleReveal" then
+				self:_AssignRoles()
+			end
 		end,
 	})
 end
@@ -46,6 +49,37 @@ end
 function RoundService:_Broadcast(snapshot: any)
 	self.StateChanged:Fire(snapshot)
 	NetServer.FireAll("Round/State", snapshot)
+end
+
+function RoundService:_AssignRoles()
+	local provider: any = nil
+	local ok, result = pcall(function()
+		return Knit.GetService("RoleService")
+	end)
+	if ok then
+		provider = result
+	end
+	if provider == nil then
+		warn("[Round] RoleService unavailable")
+		return
+	end
+
+	local playerData = Knit.GetService("PlayerDataService")
+	local candidates = {}
+	for _, player in Players:GetPlayers() do
+		local data = playerData:GetData(player)
+		local pity = if type(data) == "table" and type(data.Pity) == "table" then data.Pity else {}
+		table.insert(candidates, {
+			Id = player.UserId,
+			Pity = pity,
+		})
+	end
+
+	local resultRoles = provider:Assign(candidates, self._director:GetRoundId())
+	for _, player in Players:GetPlayers() do
+		local isHunter = table.find(resultRoles.HunterIds, player.UserId) ~= nil
+		playerData:RecordRoundRole(player, isHunter, self._director:GetRoundId())
+	end
 end
 
 function RoundService:KnitStart()

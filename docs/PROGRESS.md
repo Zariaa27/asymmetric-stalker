@@ -60,6 +60,17 @@ The project content target is at least 12 maps, and every map must support the 1
 The placeholder map satisfies the capacity contract now; real geometry and spawn/OOB work remain M1-06,
 with additional authored maps landing after M2-07 rather than reducing the launch target.
 
+## 2026-12-13 — M1-05 Roles and pity
+
+- [x] Config-driven weighted role allocator
+- [x] Volunteer boost, pity, recent-pair exclusion, and two-hunter formula
+- [x] Thin `RoleService` with validated volunteer remote handling
+- [x] Server-owned pity/profile updates through `PlayerDataService`
+- [x] Live `RoundService` role assignment hook at `RoleReveal`
+- [x] 60-round fairness and anti-clumping unit simulation
+- [x] Studio smoke includes the 12-player two-hunter check
+
 ## Next
 
-M1-05: `RoleService` weight + pity (including the 2-hunter formula) and volunteer flag.
+M1-06: `MapService` placeholder map, spawn rings, OOB volumes, and teleport recovery.
+This slice will establish the first real 12-player map contract; the launch target remains at least 12 maps.

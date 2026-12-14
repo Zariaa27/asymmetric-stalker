@@ -11,7 +11,7 @@ acceptance checks and the verification gate in `AGENTS.md` pass.
 | M1-02 | `Shared/Config`, `Net` facade, `RateLimiter`, nonce dedupe | Malformed-payload fuzz: 1,000 payloads, 0 errors, 0 grants; unit tests for limits |
 | M1-03 | Knit bootstrap, `PlayerDataService` (ProfileStore v1), sanitizer, migrations, `BindToClose` | 20 leave/rejoin cycles with no loss; schema round-trips; unknown IDs dropped |
 | M1-04 | `StateMachine`, `Scheduler`, `RoundService` full cycle on one map | 10 rounds complete, zero unhandled errors, state log matches GDD §4; 12-player cap smoke passes |
-| M1-05 | `RoleService` weight + pity (incl. 2-hunter formula), volunteer flag | 60-round sim within ±10%; no 0 or 3+ hunts in a 5-round window |
+| M1-05 | `RoleService` weight + pity (incl. 2-hunter formula), volunteer flag | 60-round sim within ±10%; no 0 or 3+ hunts in a 5-round window; complete |
 | M1-06 | `MapService` placeholder map, spawn rings, OOB volumes, teleport recovery | OOB >6s teleports to nearest safe spawn; no player stuck outside geometry |
 | M1-07 | `CombatService` + `HitValidator` (server hitbox, cone, LOS, i-frames), death, spectate | No client damage path; 1,000 attack intents validated; morphed-target padding test |
 | M1-08 | HUD (role, timer, alive count), results card, payout stub, mobile controls, soak test | 10-round soak at 6+ players; 55+ FPS mid-tier Android; one-handed play possible |

@@ -1,0 +1,109 @@
+--!strict
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Knit = require(ReplicatedStorage.Packages.Knit)
+local Trove = require(ReplicatedStorage.Packages.Trove)
+
+local RoleConfig = require(ReplicatedStorage.Shared.Config.RoleConfig)
+local NetServer = require(ReplicatedStorage.Shared.Net.NetServer)
+local RoleAllocator = require(script.Parent.Parent.Systems.RoleAllocator)
+
+local RoleService = Knit.CreateService({
+	Name = "RoleService",
+})
+
+RoleService.Assigned = Knit.CreateSignal()
+
+function RoleService:KnitInit()
+	self._trove = Trove.new()
+	self._assignments = {} :: { [number]: string }
+	self._recentHunterIds = {} :: { [number]: number }
+	self._roundIndex = 0
+	self._declinedRounds = {} :: { [number]: number }
+end
+
+function RoleService:KnitStart()
+	local playerData = Knit.GetService("PlayerDataService")
+
+	self._trove:Add(NetServer.On("Round/VolunteerHunter", function(player: Player, payload: any)
+		if type(payload) ~= "table" or type(payload.enabled) ~= "boolean" then
+			return
+		end
+		playerData:SetVolunteerBoost(player, payload.enabled)
+	end))
+end
+
+function RoleService:KnitStop()
+	self._trove:Clean()
+end
+
+function RoleService:Assign(candidates: { any }, roundIndex: number?): { HunterIds: { number } }
+	local index: number = if roundIndex ~= nil then roundIndex else self._roundIndex + 1
+	self._roundIndex = index
+
+	local allocatorCandidates: { RoleAllocator.Candidate } = {}
+	for _, candidate in candidates do
+		local pity = candidate.Pity
+		local missedValue = if type(pity) == "table" then pity.MissedHunterRounds else 0
+		local missed = if type(missedValue) == "number" then missedValue else 0
+		table.insert(allocatorCandidates, {
+			Id = candidate.Id,
+			MissedHunterRounds = missed,
+			VolunteerBoostActive = if type(pity) == "table"
+				then pity.VolunteerBoostActive == true
+				else false,
+			VolunteerDeclinedRounds = self._declinedRounds[candidate.Id] or 0,
+			HunterWeight = if type(pity) == "table"
+					and type(pity.HunterWeight) == "number"
+				then pity.HunterWeight
+				else 1,
+			LastHunterRoundIndex = if type(pity) == "table"
+					and type(pity.LastHunterRoundIndex) == "number"
+				then pity.LastHunterRoundIndex
+				else 0,
+		})
+	end
+
+	local result =
+		RoleAllocator.Assign(allocatorCandidates, RoleConfig, index, self._recentHunterIds)
+	self._assignments = {} :: { [number]: string }
+	for _, id in result.HunterIds do
+		self._assignments[id] = "Hunter"
+		self._recentHunterIds[id] = index
+		for _, candidate in allocatorCandidates do
+			if candidate.Id == id then
+				self._declinedRounds[candidate.Id] = 0
+			end
+		end
+	end
+	for _, candidate in allocatorCandidates do
+		if self._assignments[candidate.Id] == nil then
+			self._assignments[candidate.Id] = "Hider"
+		end
+	end
+
+	local Players = game:GetService("Players")
+	for id, role in self._assignments do
+		local player = Players:GetPlayerByUserId(id)
+		if player ~= nil then
+			NetServer.Fire(player, "Role/Assigned", {
+				role = role,
+				classId = if role == "Hunter" then "Warden" else "Mimic",
+			})
+		end
+	end
+
+	self.Assigned:Fire({ roundIndex = index, hunterIds = result.HunterIds })
+	return { HunterIds = result.HunterIds }
+end
+
+function RoleService:GetRole(userId: number): string?
+	return self._assignments[userId]
+end
+
+function RoleService:GetRoundIndex(): number
+	return self._roundIndex
+end
+
+return RoleService

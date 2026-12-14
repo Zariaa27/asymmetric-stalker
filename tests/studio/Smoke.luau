@@ -14,6 +14,8 @@ local CosmeticCatalog = require(ReplicatedStorage.Shared.Config.CosmeticCatalog)
 local RoundConfig = require(ReplicatedStorage.Shared.Config.RoundConfig)
 local PlayerData = require(ReplicatedStorage.Shared.Types.PlayerData)
 local StateMachine = require(ReplicatedStorage.Shared.Util.StateMachine)
+local RoleConfig = require(ReplicatedStorage.Shared.Config.RoleConfig)
+local RoleAllocator = require(ServerScriptService.Server.Systems.RoleAllocator)
 local ProfileSanitizer = require(ServerScriptService.Server.Systems.ProfileSanitizer)
 local RoundDirector = require(ServerScriptService.Server.Systems.RoundDirector)
 local ProfileStore = require(ServerScriptService.ServerPackages.ProfileStore)
@@ -130,6 +132,22 @@ local function run()
 	check(director:GetRoundId() == 10, "studio round ids did not increment")
 	check(#director:GetLog() == 61, "studio state log length mismatch")
 	check(#changes == 60, "studio state-change emissions mismatch")
+
+	-- M1-05: verify role allocator at the 12-player boundary in Studio.
+	local candidates: { RoleAllocator.Candidate } = {}
+	for id = 1, 12 do
+		table.insert(candidates, {
+			Id = id,
+			MissedHunterRounds = id,
+			VolunteerBoostActive = id == 1,
+			VolunteerDeclinedRounds = 0,
+			HunterWeight = 1,
+			LastHunterRoundIndex = 0,
+		})
+	end
+	local roleResult = RoleAllocator.Assign(candidates, RoleConfig, 1, {})
+	check(#roleResult.HunterIds == 2, "studio should select two hunters at 12 players")
+
 	for _, transition in director:GetLog() do
 		check(transition.To ~= "Cleanup", "normal studio rounds entered cleanup")
 	end

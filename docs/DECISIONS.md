@@ -83,3 +83,10 @@ phase timing and the 10-round/empty-server paths deterministic and testable.
 `MaxPlayers = 12` and pass 12-player reachability/OOB/teleport checks.
 **Why:** Twelve-player support is a server and gameplay invariant, not a placeholder capacity target.
 Maps can ship in milestone slices, but the launch roster must not fall below 12 maps.
+
+## ADR-014 — Pure role allocator
+**Status:** accepted
+**Decision:** Weighted role selection and pity rules live in a pure `RoleAllocator` plus `RoleConfig`.
+`RoleService` owns volunteer state and assignment events; `PlayerDataService` owns pity/profile writes.
+**Why:** 60-round fairness tests can run without Roblox services, while live assignment remains
+server-authoritative and profile mutations stay inside the data boundary.
