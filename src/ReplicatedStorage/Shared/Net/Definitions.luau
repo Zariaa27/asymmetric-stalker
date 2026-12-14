@@ -174,6 +174,28 @@ local Definitions: { [string]: RemoteDefinition } = {
 			return Validators.IsPartialTable(payload, SETTINGS_SPEC)
 		end,
 	},
+	["Report/Submit"] = {
+		Direction = "ClientToServer",
+		RateLimit = { Rate = 1, Burst = 2 },
+		RequiresNonce = true,
+		Validate = function(payload: any): boolean
+			return Validators.IsTableShape(payload, {
+				targetUserId = function(value: any): boolean
+					return Validators.IsIntegerInRange(value, 1, 2_147_483_647)
+				end,
+				reason = function(value: any): boolean
+					return Validators.IsString(value, 32)
+				end,
+			})
+		end,
+	},
+	["Leaderboard/Request"] = {
+		Direction = "ClientToServer",
+		RateLimit = { Rate = 1, Burst = 2 },
+		Validate = function(payload: any): boolean
+			return payload == nil
+		end,
+	},
 	["Radio/Set"] = {
 		Direction = "ClientToServer",
 		RateLimit = { Rate = 1, Burst = 2 },

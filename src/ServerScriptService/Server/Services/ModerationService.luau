@@ -15,11 +15,15 @@ function ModerationService:KnitInit()
 end
 
 function ModerationService:KnitStart()
-	NetServer.On("Notify", function(_player: Player, payload: any)
-		-- Reserved: report UI uses a dedicated remote in a later slice.
-		if type(payload) == "table" then
+	NetServer.On("Report/Submit", function(player: Player, payload: any)
+		if type(payload) ~= "table" then
 			return
 		end
+		local accepted = self:Report(player, payload.targetUserId, payload.reason)
+		NetServer.Fire(player, "Notify", {
+			kind = if accepted then "success" else "error",
+			text = if accepted then "Report submitted" else "Report rejected",
+		})
 	end)
 end
 
