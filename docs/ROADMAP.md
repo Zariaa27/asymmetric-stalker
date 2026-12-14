@@ -14,7 +14,7 @@ acceptance checks and the verification gate in `AGENTS.md` pass.
 | M1-05 | `RoleService` weight + pity (incl. 2-hunter formula), volunteer flag | 60-round sim within ±10%; no 0 or 3+ hunts in a 5-round window; complete |
 | M1-06 | `MapService` placeholder map, spawn rings, OOB volumes, teleport recovery | OOB >6s teleports to nearest safe spawn; no player stuck outside geometry; 12-map catalog complete |
 | M1-07 | `CombatService` + `HitValidator` (server hitbox, cone, LOS, i-frames), death, spectate | No client damage path; 1,000 attack intents validated; morphed-target padding test; complete |
-| M1-08 | HUD (role, timer, alive count), results card, payout stub, mobile controls, soak test | 10-round soak at 6+ players; 55+ FPS mid-tier Android; one-handed play possible |
+| M1-08 | HUD (role, timer, alive count), results card, payout stub, mobile controls, soak test | 10-round soak at 6+ players; 55+ FPS mid-tier Android; one-handed play possible; complete |
 
 **M1 done:** all slices above, tag `m1-done`, `docs/PROGRESS.md` current.
 

@@ -18,6 +18,8 @@ require("./unit/RoleAllocator.spec")(h)
 require("./unit/MapCatalog.spec")(h)
 require("./unit/HitValidator.spec")(h)
 require("./unit/CombatSpectator.spec")(h)
+require("./unit/PayoutCalculator.spec")(h)
+require("./unit/MobileHud.spec")(h)
 
 local failures = h:Run()
 if failures > 0 then

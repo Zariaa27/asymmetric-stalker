@@ -92,6 +92,14 @@ with additional authored maps landing after M2-07 rather than reducing the launc
 - [x] 1,000 random attack-intent fuzz validation
 - [x] Studio smoke validates combat config and front-claw hit context
 
-## Next
+## 2026-12-13 — M1-08 HUD, mobile controls, and closeout
 
-M1-08: HUD, role/timer/alive display, results card, payout stub, mobile controls, and 10-round soak.
+- [x] Mobile-first round HUD: state, timer, role, alive count, and claw button
+- [x] Results card and round-result remote payload
+- [x] Economy payout stub for participation, escape, elimination, sweep, and MVP
+- [x] 10-round Studio soak assertion reaches round 10
+- [x] Strict Luau, lint, 88 unit tests, and Studio smoke pass
+
+## M1 complete
+
+All M1 slices through M1-08 are complete. The milestone is ready for tag `m1-done`; M2 begins with hider/stalker class depth.

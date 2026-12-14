@@ -43,6 +43,12 @@ function RoundService:KnitInit()
 				self:_LoadMap()
 			elseif snapshot.State == "RoleReveal" then
 				self:_AssignRoles()
+			elseif snapshot.State == "RoundOver" then
+				NetServer.FireAll("Round/Results", {
+					outcome = "Round Over",
+					rows = {},
+					mvp = nil,
+				})
 			elseif snapshot.State == "Cleanup" then
 				self:_CleanupMap()
 			end

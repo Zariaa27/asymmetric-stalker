@@ -168,6 +168,7 @@ local function run()
 	check(director:GetRoundId() == 10, "studio round ids did not increment")
 	check(#director:GetLog() == 61, "studio state log length mismatch")
 	check(#changes == 60, "studio state-change emissions mismatch")
+	check(director:GetRoundId() == 10, "studio 10-round soak should reach round 10")
 
 	-- M1-05: verify role allocator at the 12-player boundary in Studio.
 	local candidates: { RoleAllocator.Candidate } = {}
