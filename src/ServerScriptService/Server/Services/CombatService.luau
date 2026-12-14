@@ -111,6 +111,9 @@ function CombatService:TryClaw(player: Player): boolean
 		if roleService:GetRole(target.UserId) == "Hunter" then
 			continue
 		end
+		if target:GetAttribute("Hidden") == true then
+			continue
+		end
 
 		local targetCharacter = target.Character
 		if targetCharacter == nil then

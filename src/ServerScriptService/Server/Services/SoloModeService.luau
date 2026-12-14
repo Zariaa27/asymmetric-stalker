@@ -30,6 +30,7 @@ function SoloModeService:KnitInit()
 	self._lastSeen = nil :: Vector3?
 	self._memoryExpires = 0
 	self._runtimeClock = { Now = 0 }
+	self._hideService = nil :: any
 end
 
 function SoloModeService:KnitStart()
@@ -149,6 +150,21 @@ function SoloModeService:_StartPath(target: Vector3)
 	self._pathThread = thread
 end
 
+function SoloModeService:_IsHidden(player: Player): boolean
+	local service = self._hideService
+	if service == nil then
+		local ok, result = pcall(function()
+			return Knit.GetService("HideSpotService")
+		end)
+		if not ok then
+			return false
+		end
+		self._hideService = result
+		service = result
+	end
+	return service:IsHidden(player)
+end
+
 function SoloModeService:_Step(dt: number)
 	local player = self._player
 	local npc = self._npc
@@ -185,6 +201,15 @@ function SoloModeService:_Step(dt: number)
 		return
 	end
 	if targetHumanoid.Health <= 0 then
+		return
+	end
+
+	-- A hidden player is out of the AI's senses until they leave the spot. The
+	-- closed container also blocks the line-of-sight ray, but clearing memory
+	-- stops the stalker from camping the last known position forever.
+	if self:_IsHidden(player) then
+		self._lastSeen = nil
+		npcHumanoid.WalkSpeed = StalkerConfig.Classes.Stalker.WalkSpeed
 		return
 	end
 

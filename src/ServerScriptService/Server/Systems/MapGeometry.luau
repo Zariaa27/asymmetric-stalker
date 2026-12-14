@@ -3,7 +3,7 @@
 export type Palette = { [string]: Color3 }
 
 export type MapGeometry = {
-	Build: (self: MapGeometry, definition: any) -> Model,
+	Build: (self: MapGeometry, definition: any, hideSpotConfig: any) -> Model,
 	CreatePart: (
 		self: MapGeometry,
 		parent: Instance,
@@ -212,7 +212,7 @@ local function addRoom(model: Model, palette: Palette, cx: number, cz: number, t
 	)
 end
 
-function MapGeometry.Build(_self: MapGeometry, definition: any): Model
+function MapGeometry.Build(_self: MapGeometry, definition: any, hideSpotConfig: any): Model
 	local model = Instance.new("Model")
 	model.Name = definition.Id
 	model:SetAttribute("MaxPlayers", definition.MaxPlayers)
@@ -238,7 +238,7 @@ function MapGeometry.Build(_self: MapGeometry, definition: any): Model
 
 	addRoom(model, palette, 0, 0, string.len(definition.Id))
 	ZoneBuilder.Build(model, palette.Accent or Color3.fromRGB(130, 40, 40))
-	MapDecor.Build(model, definition, palette)
+	MapDecor.Build(model, definition, palette, hideSpotConfig)
 
 	-- A compact theme-specific silhouette. It is decorative and cannot block or damage movement.
 	local landmark = model:FindFirstChild("Landmark", true)

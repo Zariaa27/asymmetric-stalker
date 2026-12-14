@@ -87,6 +87,7 @@ function RoundHudController.new(playerGuiOverride: Instance?): RoundHudControlle
 	-- Top-left status stack.
 	local stateCard =
 		card(gui, "StateCard", UDim2.fromScale(0.018, 0.02), UDim2.fromScale(0.32, 0.075))
+	UiKit.responsive(stateCard)
 	local stateIcon = UiKit.iconBadge(stateCard, "◆", Palette.Accent, 30, UDim2.fromOffset(10, 0))
 	stateIcon.AnchorPoint = Vector2.new(0, 0.5)
 	stateIcon.Position = UDim2.new(0, 10, 0.5, 0)
@@ -96,11 +97,14 @@ function RoundHudController.new(playerGuiOverride: Instance?): RoundHudControlle
 		"WAITING",
 		UDim2.new(0, 50, 0.12, 0),
 		UDim2.new(1, -58, 0.76, 0),
-		Palette.Text
+		Palette.Text,
+		nil,
+		18
 	)
 
 	local roleCard =
 		card(gui, "RoleCard", UDim2.fromScale(0.018, 0.11), UDim2.fromScale(0.26, 0.062))
+	UiKit.responsive(roleCard)
 	local roleIcon = UiKit.iconBadge(roleCard, "●", Palette.Hider, 24, UDim2.fromOffset(8, 0))
 	roleIcon.AnchorPoint = Vector2.new(0, 0.5)
 	roleIcon.Position = UDim2.new(0, 10, 0.5, 0)
@@ -110,11 +114,14 @@ function RoundHudController.new(playerGuiOverride: Instance?): RoundHudControlle
 		"HIDER",
 		UDim2.new(0, 42, 0.1, 0),
 		UDim2.new(1, -50, 0.8, 0),
-		Palette.Hider
+		Palette.Hider,
+		nil,
+		16
 	)
 
 	local aliveCard =
 		card(gui, "AliveCard", UDim2.fromScale(0.018, 0.18), UDim2.fromScale(0.22, 0.056))
+	UiKit.responsive(aliveCard)
 	local aliveIcon = UiKit.iconBadge(aliveCard, "▲", Palette.Violet, 22, UDim2.fromOffset(8, 0))
 	aliveIcon.AnchorPoint = Vector2.new(0, 0.5)
 	aliveIcon.Position = UDim2.new(0, 10, 0.5, 0)
@@ -124,7 +131,9 @@ function RoundHudController.new(playerGuiOverride: Instance?): RoundHudControlle
 		"ALIVE --",
 		UDim2.new(0, 38, 0.1, 0),
 		UDim2.new(1, -46, 0.8, 0),
-		Palette.Text
+		Palette.Text,
+		nil,
+		15
 	)
 
 	-- Top-right timer card.
@@ -135,13 +144,16 @@ function RoundHudController.new(playerGuiOverride: Instance?): RoundHudControlle
 		UDim2.fromScale(0.18, 0.105),
 		Vector2.new(1, 0)
 	)
+	UiKit.responsive(timerCard)
 	local timer = UiKit.label(
 		timerCard,
 		"Timer",
 		"--",
 		UDim2.fromScale(0.04, 0.06),
 		UDim2.fromScale(0.92, 0.64),
-		Palette.Text
+		Palette.Text,
+		Enum.Font.GothamBlack,
+		30
 	)
 	UiKit.label(
 		timerCard,
@@ -150,7 +162,8 @@ function RoundHudController.new(playerGuiOverride: Instance?): RoundHudControlle
 		UDim2.fromScale(0.06, 0.72),
 		UDim2.fromScale(0.88, 0.2),
 		Palette.Muted,
-		Enum.Font.Gotham
+		Enum.Font.Gotham,
+		12
 	)
 
 	-- Right-side action rail keeps controls under the right thumb instead of the bottom bar.
@@ -162,6 +175,7 @@ function RoundHudController.new(playerGuiOverride: Instance?): RoundHudControlle
 	actionRail.BackgroundTransparency = 1
 	actionRail.Visible = false
 	actionRail.Parent = gui
+	UiKit.responsive(actionRail)
 
 	local attack = actionButton(
 		actionRail,
@@ -191,6 +205,7 @@ function RoundHudController.new(playerGuiOverride: Instance?): RoundHudControlle
 		Vector2.new(0.5, 0.5)
 	)
 	results.Visible = false
+	UiKit.responsive(results)
 	local resultsHeader = Instance.new("Frame")
 	resultsHeader.Name = "ResultsHeader"
 	resultsHeader.Size = UDim2.fromScale(1, 0.34)
@@ -205,7 +220,9 @@ function RoundHudController.new(playerGuiOverride: Instance?): RoundHudControlle
 		"Round Results",
 		UDim2.fromScale(0.06, 0.16),
 		UDim2.fromScale(0.88, 0.68),
-		Palette.Background
+		Palette.Background,
+		nil,
+		24
 	)
 	UiKit.label(
 		results,
@@ -214,7 +231,8 @@ function RoundHudController.new(playerGuiOverride: Instance?): RoundHudControlle
 		UDim2.fromScale(0.08, 0.46),
 		UDim2.fromScale(0.84, 0.2),
 		Palette.Muted,
-		Enum.Font.Gotham
+		Enum.Font.Gotham,
+		14
 	)
 	UiKit.label(
 		results,
@@ -223,7 +241,8 @@ function RoundHudController.new(playerGuiOverride: Instance?): RoundHudControlle
 		UDim2.fromScale(0.08, 0.68),
 		UDim2.fromScale(0.84, 0.18),
 		Palette.Text,
-		Enum.Font.Gotham
+		Enum.Font.Gotham,
+		14
 	)
 
 	local hud = setmetatable({

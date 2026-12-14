@@ -129,14 +129,17 @@ function LobbyVoteController.new(playerGuiOverride: Instance?)
 		Vector2.new(1, 0.5)
 	)
 	panel.Visible = false
+	UiKit.responsive(panel, nil, nil, UDim2.fromScale(0.72, 0.84))
 
 	UiKit.label(
 		panel,
 		"VoteTitle",
 		"VOTE A MAP",
 		UDim2.fromScale(0.06, 0.025),
-		UDim2.fromScale(0.88, 0.055),
-		Palette.Accent
+		UDim2.fromScale(0.76, 0.055),
+		Palette.Accent,
+		nil,
+		18
 	)
 	UiKit.label(
 		panel,
@@ -145,8 +148,24 @@ function LobbyVoteController.new(playerGuiOverride: Instance?)
 		UDim2.fromScale(0.06, 0.078),
 		UDim2.fromScale(0.88, 0.04),
 		Palette.Muted,
-		Enum.Font.Gotham
+		Enum.Font.Gotham,
+		12
 	)
+
+	local closeVote = UiKit.button(
+		panel,
+		"CloseVote",
+		"×",
+		UDim2.fromScale(0.955, 0.025),
+		UDim2.fromOffset(54, 54),
+		Palette.PanelRaised,
+		Palette.Text,
+		16
+	)
+	closeVote.AnchorPoint = Vector2.new(1, 0)
+	closeVote.Activated:Connect(function()
+		panel.Visible = false
+	end)
 
 	local pityPill = UiKit.pill(
 		panel,
@@ -161,7 +180,9 @@ function LobbyVoteController.new(playerGuiOverride: Instance?)
 		"HUNTER CHANCE --%",
 		UDim2.fromScale(0.05, 0.1),
 		UDim2.fromScale(0.9, 0.8),
-		Color3.fromRGB(255, 216, 210)
+		Color3.fromRGB(255, 216, 210),
+		nil,
+		14
 	)
 
 	local list = Instance.new("ScrollingFrame")
@@ -180,7 +201,7 @@ function LobbyVoteController.new(playerGuiOverride: Instance?)
 
 	local grid = Instance.new("UIGridLayout")
 	grid.Name = "MapGrid"
-	grid.CellSize = UDim2.new(0.5, -4, 0, 46)
+	grid.CellSize = UDim2.new(0.5, -4, 0, 54)
 	grid.CellPadding = UDim2.fromOffset(6, 6)
 	grid.FillDirection = Enum.FillDirection.Horizontal
 	grid.FillDirectionMaxCells = 2
@@ -198,7 +219,7 @@ function LobbyVoteController.new(playerGuiOverride: Instance?)
 			mapId,
 			"",
 			UDim2.fromOffset(0, 0),
-			UDim2.fromOffset(0, 46),
+			UDim2.fromOffset(0, 54),
 			Palette.PanelSoft
 		)
 		card.LayoutOrder = index
@@ -232,7 +253,9 @@ function LobbyVoteController.new(playerGuiOverride: Instance?)
 			"0",
 			UDim2.fromScale(0.8, 0.5),
 			UDim2.fromScale(0.16, 0.34),
-			meta.Color
+			meta.Color,
+			nil,
+			14
 		)
 		count.TextXAlignment = Enum.TextXAlignment.Right
 		voteValues[mapId] = count
@@ -258,7 +281,8 @@ function LobbyVoteController.new(playerGuiOverride: Instance?)
 		UDim2.fromScale(0.06, 0.93),
 		UDim2.fromScale(0.88, 0.04),
 		Palette.Muted,
-		Enum.Font.Gotham
+		Enum.Font.Gotham,
+		12
 	)
 
 	local function setVisible(visible: boolean)

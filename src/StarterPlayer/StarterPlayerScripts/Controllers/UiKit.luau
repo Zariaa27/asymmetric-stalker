@@ -74,6 +74,67 @@ function UiKit.padding(instance: Instance, padding: number): UIPadding
 	return inset
 end
 
+-- TextScaled alone makes labels balloon on large monitors. A constraint keeps
+-- the same responsive behaviour but caps the pixel size so panels read calmly.
+function UiKit.maxText(instance: GuiObject, maxSize: number): UITextSizeConstraint
+	local existing = instance:FindFirstChildOfClass("UITextSizeConstraint")
+	local constraint = existing or Instance.new("UITextSizeConstraint")
+	constraint.MinTextSize = 8
+	constraint.MaxTextSize = maxSize
+	constraint.Parent = instance
+	return constraint
+end
+
+-- Scale a panel against a 1280x720 design so phones, tablets, and desktops all
+-- get the same proportions. Anchor points keep the panel pinned as it shrinks.
+function UiKit.responsive(
+	object: GuiObject,
+	baseWidth: number?,
+	baseHeight: number?,
+	mobileSize: UDim2?
+): UIScale
+	local base = Vector2.new(baseWidth or 1280, baseHeight or 720)
+	local baseSize = object.Size
+	local scale = Instance.new("UIScale")
+	scale.Name = "ResponsiveScale"
+	scale.Parent = object
+
+	local cameraConnection: RBXScriptConnection? = nil
+
+	local function apply()
+		local camera = workspace.CurrentCamera
+		local viewport = if camera ~= nil then camera.ViewportSize else base
+		if viewport.X <= 0 or viewport.Y <= 0 then
+			viewport = base
+		end
+		local factor = math.min(viewport.X / base.X, viewport.Y / base.Y)
+		scale.Scale = math.clamp(factor, 0.82, 1.08)
+		object.Size = if mobileSize ~= nil and viewport.X < 768 then mobileSize else baseSize
+	end
+
+	local function bindCamera()
+		if cameraConnection ~= nil then
+			cameraConnection:Disconnect()
+			cameraConnection = nil
+		end
+		local camera = workspace.CurrentCamera
+		if camera ~= nil then
+			cameraConnection = camera:GetPropertyChangedSignal("ViewportSize"):Connect(apply)
+		end
+		apply()
+	end
+
+	bindCamera()
+	local cameraChanged = workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(bindCamera)
+	object.Destroying:Connect(function()
+		if cameraConnection ~= nil then
+			cameraConnection:Disconnect()
+		end
+		cameraChanged:Disconnect()
+	end)
+	return scale
+end
+
 function UiKit.panel(
 	parent: Instance,
 	name: string,
@@ -103,7 +164,8 @@ function UiKit.label(
 	position: UDim2,
 	size: UDim2,
 	color: Color3?,
-	font: Enum.Font?
+	font: Enum.Font?,
+	maxTextSize: number?
 ): TextLabel
 	local label = Instance.new("TextLabel")
 	label.Name = name
@@ -115,6 +177,7 @@ function UiKit.label(
 	label.TextScaled = true
 	label.Font = font or Enum.Font.GothamBold
 	label.Parent = parent
+	UiKit.maxText(label, maxTextSize or 24)
 	return label
 end
 
@@ -125,7 +188,8 @@ function UiKit.button(
 	position: UDim2,
 	size: UDim2,
 	color: Color3,
-	textColor: Color3?
+	textColor: Color3?,
+	maxTextSize: number?
 ): TextButton
 	local button = Instance.new("TextButton")
 	button.Name = name
@@ -139,6 +203,7 @@ function UiKit.button(
 	button.AutoButtonColor = true
 	button.BorderSizePixel = 0
 	button.Parent = parent
+	UiKit.maxText(button, maxTextSize or 18)
 	UiKit.corner(button, UDim.new(0, 12))
 	UiKit.stroke(button, Color3.fromRGB(255, 255, 255), 1, 0.82)
 	UiKit.gradient(

@@ -11,6 +11,7 @@ local Signal = require(ReplicatedStorage.Packages.Signal)
 
 local MapCatalog = require(ServerStorage.Maps.MapCatalog)
 local MapConfig = require(ReplicatedStorage.Shared.Config.MapConfig)
+local HideSpotConfig = require(ReplicatedStorage.Shared.Config.HideSpotConfig)
 local LobbyBuilder = require(script.Parent.Parent.Systems.LobbyBuilder)
 local LobbyEnvironment = require(script.Parent.Parent.Systems.LobbyEnvironment)
 local MapGeometry = require(script.Parent.Parent.Systems.MapGeometry)
@@ -24,6 +25,7 @@ local MapService = Knit.CreateService({
 })
 
 MapService.MapChanged = Signal.new()
+MapService.MapUnloading = Signal.new()
 
 function MapService:KnitInit()
 	local trove = Trove.new()
@@ -123,7 +125,7 @@ function MapService:LoadMap(mapId: string): Model
 	self._mapTrove = mapTrove
 	self._activeDef = definition
 
-	local model = self._geometry:Build(definition)
+	local model = self._geometry:Build(definition, HideSpotConfig)
 	model.Parent = Workspace
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	mapTrove:Add(model)
@@ -150,6 +152,7 @@ function MapService:LoadMap(mapId: string): Model
 end
 
 function MapService:UnloadMap()
+	MapService.MapUnloading:Fire()
 	local mapTrove: any = self._mapTrove
 	if mapTrove ~= nil then
 		(mapTrove :: any):Clean()

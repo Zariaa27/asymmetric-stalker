@@ -28,6 +28,7 @@ function RoundService:KnitInit()
 	self._trove = Trove.new()
 	self._playerCount = #Players:GetPlayers()
 	self._schedulerCancel = nil :: (() -> ())?
+	self._modeService = nil :: any
 	self._director = RoundDirector.new({
 		Config = {
 			MinPlayers = GameConfig.MinPlayersToStart,
@@ -36,8 +37,11 @@ function RoundService:KnitInit()
 			Transitions = RoundConfig.Transitions :: { [string]: { [string]: boolean } },
 			HuntDuration = RoundConfig.HuntDuration,
 			CanStart = function(playerCount: number): boolean
-				return playerCount >= GameConfig.MinPlayersToStart
-					or (GameConfig.SoloModeEnabled and playerCount == 1)
+				local modeService = self:_GetModeService()
+				if modeService ~= nil then
+					return modeService:CanStartRound(playerCount)
+				end
+				return false
 			end,
 		},
 		StateMachine = StateMachine,
@@ -66,6 +70,21 @@ end
 function RoundService:_Broadcast(snapshot: any)
 	self.StateChanged:Fire(snapshot)
 	NetServer.FireAll("Round/State", snapshot)
+end
+
+function RoundService:_GetModeService(): any
+	local cached = self._modeService
+	if cached ~= nil then
+		return cached
+	end
+	local ok, service = pcall(function()
+		return Knit.GetService("ModeService")
+	end)
+	if ok then
+		self._modeService = service
+		return service
+	end
+	return nil
 end
 
 function RoundService:_OpenVote()
@@ -115,7 +134,13 @@ end
 
 function RoundService:_AssignRoles()
 	local players = Players:GetPlayers()
-	if GameConfig.SoloModeEnabled and #players == 1 then
+	local modeService = self:_GetModeService()
+	local mode = if modeService ~= nil then modeService:GetMode() else "Waiting"
+	if mode == "Waiting" then
+		warn("[Round] mode gate was not satisfied at role reveal")
+		return
+	end
+	if mode == "Solo" and #players == 1 and GameConfig.SoloModeEnabled then
 		Knit.GetService("RoleService"):AssignSolo(players[1])
 		Knit.GetService("SoloModeService"):Start(players[1])
 		return

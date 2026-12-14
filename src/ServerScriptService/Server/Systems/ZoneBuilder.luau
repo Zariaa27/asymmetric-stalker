@@ -18,8 +18,9 @@ local function createZone(parent: Instance, name: string, radius: number, accent
 		barricade.Color = accent
 		barricade.Material = Enum.Material.Concrete
 		barricade.Anchored = true
-		barricade.CanCollide = false
-		barricade.Transparency = 0.35
+		barricade.CanCollide = true
+		barricade.CanQuery = true
+		barricade.Transparency = 0.18
 		barricade.Parent = zone
 	end
 	return zone

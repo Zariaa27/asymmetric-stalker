@@ -2,7 +2,6 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local TweenService = game:GetService("TweenService")
 
 local NetClient = require(ReplicatedStorage.Shared.Net.NetClient)
 local UiKit = require(script.Parent.UiKit)
@@ -31,11 +30,12 @@ function SettingsController.new(playerGuiOverride: Instance?)
 		"≡",
 		UDim2.fromScale(0.985, 0.205),
 		UDim2.fromOffset(56, 56),
-		Palette.PanelRaised
+		Palette.PanelRaised,
+		Palette.Text,
+		30
 	)
 	gear.AnchorPoint = Vector2.new(1, 0.5)
 	UiKit.setCorner(gear, UDim.new(1, 0))
-	gear.TextSize = 24
 
 	local panel = UiKit.panel(
 		gui,
@@ -45,6 +45,7 @@ function SettingsController.new(playerGuiOverride: Instance?)
 		Vector2.new(0.5, 0.5)
 	)
 	panel.Visible = false
+	UiKit.responsive(panel, nil, nil, UDim2.fromScale(0.92, 0.84))
 
 	local header = Instance.new("Frame")
 	header.Name = "Header"
@@ -61,7 +62,9 @@ function SettingsController.new(playerGuiOverride: Instance?)
 		"SETTINGS",
 		UDim2.fromScale(0.05, 0.1),
 		UDim2.fromScale(0.9, 0.8),
-		Palette.Background
+		Palette.Background,
+		nil,
+		22
 	)
 
 	UiKit.label(
@@ -71,7 +74,8 @@ function SettingsController.new(playerGuiOverride: Instance?)
 		UDim2.fromScale(0.08, 0.2),
 		UDim2.fromScale(0.84, 0.05),
 		Palette.Muted,
-		Enum.Font.Gotham
+		Enum.Font.Gotham,
+		12
 	)
 
 	local reduced = UiKit.button(
@@ -114,7 +118,8 @@ function SettingsController.new(playerGuiOverride: Instance?)
 		UDim2.fromScale(0.08, 0.62),
 		UDim2.fromScale(0.84, 0.07),
 		Palette.Muted,
-		Enum.Font.Gotham
+		Enum.Font.Gotham,
+		12
 	)
 
 	local close = UiKit.button(
@@ -130,15 +135,7 @@ function SettingsController.new(playerGuiOverride: Instance?)
 	end)
 
 	local function setOpen(open: boolean)
-		if open then
-			panel.Visible = true
-			panel.Size = UDim2.fromScale(0.4, 0.4)
-			TweenService:Create(panel, TweenInfo.new(0.18, Enum.EasingStyle.Quad), {
-				Size = UDim2.fromScale(0.54, 0.52),
-			}):Play()
-		else
-			panel.Visible = false
-		end
+		panel.Visible = open
 	end
 
 	gear.Activated:Connect(function()

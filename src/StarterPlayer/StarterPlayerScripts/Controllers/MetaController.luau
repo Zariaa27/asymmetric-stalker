@@ -83,9 +83,19 @@ local function input(parent: Instance, name: string, position: UDim2, placeholde
 	result.Font = Enum.Font.Gotham
 	result.BorderSizePixel = 0
 	result.Parent = parent
+	UiKit.maxText(result, 18)
 	UiKit.corner(result, UDim.new(0, 10))
 	UiKit.stroke(result, Color3.fromRGB(92, 78, 108), 1, 0.4)
 	return result
+end
+
+local function closeButton(frame: Frame, name: string, position: UDim2?): TextButton
+	local close =
+		button(frame, name, position or UDim2.fromScale(0.08, 0.82), "Close", Palette.Danger)
+	close.Activated:Connect(function()
+		frame.Visible = false
+	end)
+	return close
 end
 
 function MetaController.new(playerGuiOverride: Instance?)
@@ -118,7 +128,7 @@ function MetaController.new(playerGuiOverride: Instance?)
 	local shopStatus =
 		button(shop.Frame, "ShopStatus", UDim2.fromScale(0.08, 0.48), "Cosmetic items only")
 	shopStatus.Active = false
-	button(shop.Frame, "CloseShop", UDim2.fromScale(0.08, 0.82), "Close", Palette.Danger)
+	closeButton(shop.Frame, "CloseShop")
 
 	local quests = panel(gui, "Quests", "Daily / Weekly Quests", Palette.Teal)
 	local surviveClaim = button(
@@ -149,7 +159,7 @@ function MetaController.new(playerGuiOverride: Instance?)
 		"↻  Reroll one daily quest",
 		Palette.Violet
 	)
-	button(quests.Frame, "CloseQuests", UDim2.fromScale(0.08, 0.82), "Close", Palette.Danger)
+	closeButton(quests.Frame, "CloseQuests")
 
 	local battlePass = panel(gui, "BattlePass", "Battle Pass — 50 Tiers", Palette.Violet)
 	local battlePassStatus = button(
@@ -160,13 +170,7 @@ function MetaController.new(playerGuiOverride: Instance?)
 		Palette.PanelRaised
 	)
 	battlePassStatus.Active = false
-	button(
-		battlePass.Frame,
-		"CloseBattlePass",
-		UDim2.fromScale(0.08, 0.82),
-		"Close",
-		Palette.Danger
-	)
+	closeButton(battlePass.Frame, "CloseBattlePass")
 
 	local onboarding = panel(gui, "Onboarding", "Welcome to AsymmetricStalker", Palette.Gold)
 	button(
@@ -199,6 +203,20 @@ function MetaController.new(playerGuiOverride: Instance?)
 	)
 
 	local leaderboard = panel(gui, "Leaderboard", "Weekly Leaderboard", Palette.Blue)
+	local closeLeaderboard = UiKit.button(
+		leaderboard.Frame,
+		"CloseLeaderboard",
+		"×",
+		UDim2.fromScale(0.95, 0.045),
+		UDim2.fromOffset(56, 56),
+		Palette.Danger,
+		Palette.Text,
+		16
+	)
+	closeLeaderboard.AnchorPoint = Vector2.new(1, 0)
+	closeLeaderboard.Activated:Connect(function()
+		leaderboard.Frame.Visible = false
+	end)
 	local leaderboardRows = Instance.new("TextLabel")
 	leaderboardRows.Name = "Rows"
 	leaderboardRows.Position = UDim2.fromScale(0.08, 0.20)
@@ -211,6 +229,7 @@ function MetaController.new(playerGuiOverride: Instance?)
 	leaderboardRows.TextColor3 = Palette.Text
 	leaderboardRows.Font = Enum.Font.Gotham
 	leaderboardRows.Parent = leaderboard.Frame
+	UiKit.maxText(leaderboardRows, 16)
 	UiKit.corner(leaderboardRows, UDim.new(0, 10))
 	UiKit.padding(leaderboardRows, 10)
 	local requestLeaderboard = button(
@@ -232,7 +251,7 @@ function MetaController.new(playerGuiOverride: Instance?)
 		"!  Submit report",
 		Palette.Danger
 	)
-	button(report.Frame, "CloseReport", UDim2.fromScale(0.08, 0.82), "Close")
+	closeButton(report.Frame, "CloseReport")
 
 	local panels = {
 		shop.Frame,
@@ -242,6 +261,9 @@ function MetaController.new(playerGuiOverride: Instance?)
 		leaderboard.Frame,
 		report.Frame,
 	}
+	for _, frame in panels do
+		UiKit.responsive(frame, nil, nil, UDim2.fromScale(0.9, 0.86))
+	end
 	local nav = Instance.new("Frame")
 	nav.Name = "MetaNav"
 	nav.AnchorPoint = Vector2.new(0, 0.5)
@@ -249,6 +271,7 @@ function MetaController.new(playerGuiOverride: Instance?)
 	nav.Size = UDim2.fromScale(0.095, 0.68)
 	nav.BackgroundTransparency = 1
 	nav.Parent = gui
+	UiKit.responsive(nav, nil, nil, UDim2.fromScale(0.15, 0.68))
 
 	local navEntries = {
 		{ Name = "Shop", Glyph = "◆", Color = Palette.Accent, Frame = shop.Frame },

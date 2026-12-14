@@ -253,3 +253,21 @@ All M1 slices through M1-08 are complete. The milestone is ready for tag `m1-don
 - [x] Place `95468650652970` published via Open Cloud: revision `7`, `isPublished: true` (presentation pass from commits `f843913`, `ad619ea`, `4cfd07d` and the UI clearance fix)
 - [x] `scripts/publish-staging.mjs` retargeted to `95468650652970`; rebuild `build/staging.rbxlx` before each publish (the publisher uploads the existing file)
 - [ ] Production build, real-device multiplayer soak, compliance approval, and 72-hour metrics remain external/manual gates
+
+## 2026-12-14 — Mode choice, responsive UI, and physical hiding props
+
+- [x] Server-owned Solo/Multiplayer selection with nonce-validated `Round/ChooseMode`; the round director stays in `WaitingForPlayers` until the roster qualifies and every player has chosen
+- [x] Solo requires one human explicitly selecting Solo; multiplayer requires four or more and every connected player selecting Multiplayer; a new arrival invalidates solo and cannot enter an active round
+- [x] Added four themed, physical, openable hiding containers to each map (wardrobes, lockers, reliquaries, supply crates, equipment cases, prop trunks, confessionals, booths, blinds, closets, freezers, and ore bins)
+- [x] Server-owned ProximityPrompt interactions open/close doors, hide/leave living Hiders, restore movement on exit/death/map unload, and block hunter attacks on hidden targets
+- [x] Map decor now has collision-aware solid set dressing and solid zone barricades; hiding props and maps remain within the 700-part audit
+- [x] Shared `UiKit` caps text sizes and resizes against the viewport; mode, settings, vote, meta, HUD, and hide panels now scale responsively
+- [x] Wired panel close/cancel controls, mode-choice feedback, hide/leave touch control, and server notification toasts
+- [x] Added ModeRules/HideSpotRules unit specs and Studio checks for mode-gated startup, prompts, physical doors, and responsive selection UI
+- [x] Verification passed: Rojo build, StyLua, Selene, 166 Lune tests, and headless Studio smoke
+
+### Next
+
+- [ ] Rebuild and publish the verified source to staging after Creator Hub settings are made joinable; production publication still needs production Universe/Place IDs and authorization
+- [ ] Playtest Solo with a human, multiplayer with 4+ clients, mode-switch/join-in-progress edge cases, and all hide spot interactions on desktop and a real mobile device
+- [ ] Recheck collision/pathfinding quality and 60 FPS on real devices; automated Studio smoke does not replace a multiplayer/device soak

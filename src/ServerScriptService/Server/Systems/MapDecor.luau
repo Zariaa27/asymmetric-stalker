@@ -265,6 +265,312 @@ local function bench(parent: Instance, name: string, cframe: CFrame, wood: Color
 	)
 end
 
+-- Objects that are too thin, glow, or unreachable overhead stay non-solid so
+-- players never snag on bulbs, wires, books, or canopy decorations.
+local NON_SOLID_TOKENS = {
+	"Fire",
+	"Embers",
+	"Bulb",
+	"Wire",
+	"Sign",
+	"Glass",
+	"Window",
+	"Screen",
+	"Book",
+	"Candle",
+	"Frost",
+	"Snow",
+	"Puddle",
+	"Moss",
+	"Vine",
+	"Ivy",
+	"Rope",
+	"Curtain",
+	"Banner",
+	"Flag",
+	"Leaf",
+	"Crown",
+	"Canopy",
+	"Spark",
+	"Smoke",
+	"Haze",
+	"Fog",
+	"Beam",
+	"Picture",
+	"Poster",
+	"Painting",
+	"Photo",
+	"Lantern",
+}
+
+local function isDecorative(instance: BasePart): boolean
+	if instance.Transparency >= 0.9 then
+		return true
+	end
+	for _, token in NON_SOLID_TOKENS do
+		if string.find(instance.Name, token, 1, true) ~= nil then
+			return true
+		end
+	end
+	local minimum = math.min(instance.Size.X, instance.Size.Y, instance.Size.Z)
+	if minimum < 0.4 then
+		return true
+	end
+	-- Anything whose base floats above head height is set dressing, not cover.
+	if instance.Position.Y - instance.Size.Y * 0.5 > 9 then
+		return true
+	end
+	return false
+end
+
+function MapDecor.MakePhysical(folder: Instance)
+	for _, descendant in folder:GetDescendants() do
+		if descendant:IsA("BasePart") then
+			if descendant:GetAttribute("Physical") == true or not isDecorative(descendant) then
+				descendant.CanCollide = true
+				descendant.CanQuery = true
+				descendant.CanTouch = true
+			end
+		end
+	end
+end
+
+local hideThemes: { [string]: any }? = nil
+
+local function getHideThemes(): { [string]: any }
+	local cached = hideThemes
+	if cached ~= nil then
+		return cached
+	end
+
+	local themes: { [string]: any } = {
+		BlackwoodManor = {
+			Kind = "Wardrobe",
+			Body = Color3.fromRGB(74, 50, 38),
+			Door = Color3.fromRGB(96, 66, 48),
+			Accent = Color3.fromRGB(214, 146, 92),
+		},
+		AbandonedAsylum = {
+			Kind = "Locker",
+			Body = Color3.fromRGB(108, 126, 120),
+			Door = Color3.fromRGB(136, 152, 144),
+			Accent = Color3.fromRGB(158, 214, 190),
+		},
+		FloodedCatacombs = {
+			Kind = "Reliquary",
+			Body = Color3.fromRGB(54, 70, 72),
+			Door = Color3.fromRGB(72, 92, 94),
+			Accent = Color3.fromRGB(96, 208, 210),
+		},
+		FogwoodCamp = {
+			Kind = "Supply Crate",
+			Body = Color3.fromRGB(84, 60, 38),
+			Door = Color3.fromRGB(108, 78, 46),
+			Accent = Color3.fromRGB(255, 190, 108),
+		},
+		SilentObservatory = {
+			Kind = "Equipment Case",
+			Body = Color3.fromRGB(68, 74, 104),
+			Door = Color3.fromRGB(92, 96, 128),
+			Accent = Color3.fromRGB(164, 146, 255),
+		},
+		DrownedCarnival = {
+			Kind = "Prop Trunk",
+			Body = Color3.fromRGB(96, 46, 70),
+			Door = Color3.fromRGB(128, 58, 92),
+			Accent = Color3.fromRGB(255, 112, 168),
+		},
+		AshenChapel = {
+			Kind = "Confessional",
+			Body = Color3.fromRGB(72, 52, 34),
+			Door = Color3.fromRGB(96, 70, 44),
+			Accent = Color3.fromRGB(255, 196, 112),
+		},
+		UndergroundStation = {
+			Kind = "Ticket Booth",
+			Body = Color3.fromRGB(76, 70, 38),
+			Door = Color3.fromRGB(104, 94, 48),
+			Accent = Color3.fromRGB(255, 214, 112),
+		},
+		RedForest = {
+			Kind = "Hunter Blind",
+			Body = Color3.fromRGB(72, 40, 36),
+			Door = Color3.fromRGB(96, 54, 46),
+			Accent = Color3.fromRGB(255, 112, 112),
+		},
+		DeadMotel = {
+			Kind = "Motel Closet",
+			Body = Color3.fromRGB(94, 70, 64),
+			Door = Color3.fromRGB(120, 88, 82),
+			Accent = Color3.fromRGB(255, 128, 170),
+		},
+		SnowboundLaboratory = {
+			Kind = "Freezer",
+			Body = Color3.fromRGB(188, 212, 220),
+			Door = Color3.fromRGB(216, 238, 244),
+			Accent = Color3.fromRGB(94, 206, 232),
+		},
+		HollowMines = {
+			Kind = "Ore Bin",
+			Body = Color3.fromRGB(78, 54, 34),
+			Door = Color3.fromRGB(102, 72, 42),
+			Accent = Color3.fromRGB(255, 176, 96),
+		},
+	}
+	hideThemes = themes
+	return themes
+end
+
+local function hideSpot(
+	parent: Instance,
+	cframe: CFrame,
+	index: number,
+	themeId: string,
+	palette: Palette,
+	config: any
+): Model
+	local theme = getHideThemes()[themeId]
+	local body = if theme ~= nil then theme.Body else palette.Wall
+	local doorColor = if theme ~= nil then theme.Door else body:Lerp(Color3.new(1, 1, 1), 0.12)
+	local accent = if theme ~= nil then theme.Accent else palette.Accent
+	local kind = if theme ~= nil then theme.Kind else "Hiding spot"
+
+	local model = Instance.new("Model")
+	model.Name = `HideSpot_{index}`
+	model:SetAttribute("HideSpot", true)
+	model:SetAttribute("SpotId", `{themeId}_{index}`)
+	model:SetAttribute("Kind", kind)
+	model.Parent = parent
+
+	local width = config.Width
+	local height = config.Height
+	local depth = config.Depth
+	local thickness = config.WallThickness
+	local material = if themeId == "SnowboundLaboratory"
+		then Enum.Material.Metal
+		else Enum.Material.WoodPlanks
+
+	local function physical(instance: BasePart): BasePart
+		instance:SetAttribute("Physical", true)
+		instance.CanCollide = true
+		instance.CanQuery = true
+		instance.CanTouch = true
+		return instance
+	end
+
+	physical(
+		part(
+			model,
+			"Back",
+			Vector3.new(width, height, thickness),
+			cframe * CFrame.new(0, height * 0.5, depth * 0.5 - thickness * 0.5),
+			body,
+			material
+		)
+	)
+	physical(
+		part(
+			model,
+			"SideL",
+			Vector3.new(thickness, height, depth),
+			cframe * CFrame.new(-width * 0.5 + thickness * 0.5, height * 0.5, 0),
+			body,
+			material
+		)
+	)
+	physical(
+		part(
+			model,
+			"SideR",
+			Vector3.new(thickness, height, depth),
+			cframe * CFrame.new(width * 0.5 - thickness * 0.5, height * 0.5, 0),
+			body,
+			material
+		)
+	)
+	physical(
+		part(
+			model,
+			"Top",
+			Vector3.new(width, thickness, depth),
+			cframe * CFrame.new(0, height - thickness * 0.5, 0),
+			body,
+			material
+		)
+	)
+	physical(
+		part(
+			model,
+			"Floor",
+			Vector3.new(width, thickness, depth),
+			cframe * CFrame.new(0, thickness * 0.5, 0),
+			body,
+			Enum.Material.Slate
+		)
+	)
+
+	local doorWidth = width - 0.4
+	local doorHeight = height - thickness - 0.5
+	local hinge = cframe * CFrame.new(-width * 0.5 + 0.2, thickness, -depth * 0.5)
+	local closed = hinge * CFrame.new(doorWidth * 0.5, doorHeight * 0.5, 0)
+	local open = hinge
+		* CFrame.Angles(0, math.rad(config.DoorOpenDegrees), 0)
+		* CFrame.new(doorWidth * 0.5, doorHeight * 0.5, 0)
+	local door =
+		part(model, "Door", Vector3.new(doorWidth, doorHeight, 0.22), closed, doorColor, material)
+	door:SetAttribute("ClosedCFrame", closed)
+	door:SetAttribute("OpenCFrame", open)
+	door:SetAttribute("Physical", true)
+
+	local surface = Instance.new("SurfaceGui")
+	surface.Name = "DoorSurface"
+	surface.Face = Enum.NormalId.Front
+	surface.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	surface.PixelsPerStud = 40
+	surface.Parent = door
+	local caption = Instance.new("TextLabel")
+	caption.Name = "Label"
+	caption.Size = UDim2.fromScale(0.84, 0.24)
+	caption.Position = UDim2.fromScale(0.08, 0.14)
+	caption.BackgroundTransparency = 1
+	caption.Text = string.upper(kind)
+	caption.TextColor3 = accent
+	caption.TextScaled = true
+	caption.Font = Enum.Font.GothamBold
+	caption.Parent = surface
+
+	part(
+		model,
+		"Trim",
+		Vector3.new(width + 0.2, 0.28, depth + 0.2),
+		cframe * CFrame.new(0, height, 0),
+		accent,
+		Enum.Material.Neon
+	)
+
+	local hidePoint = part(
+		model,
+		"HidePoint",
+		Vector3.new(2, 2, 2),
+		cframe * CFrame.new(config.HideOffset),
+		accent,
+		Enum.Material.SmoothPlastic
+	)
+	hidePoint.Transparency = 1
+
+	local exitPoint = part(
+		model,
+		"ExitPoint",
+		Vector3.new(2, 2, 2),
+		cframe * CFrame.new(config.ExitOffset),
+		accent,
+		Enum.Material.SmoothPlastic
+	)
+	exitPoint.Transparency = 1
+
+	return model
+end
+
 builders.BlackwoodManor = function(folder: Folder, palette: Palette)
 	local wood = Color3.fromRGB(86, 58, 44)
 	local stone = palette.Wall
@@ -1213,7 +1519,7 @@ function MapDecor.HasBuilder(id: string): boolean
 	return builders[id] ~= nil
 end
 
-function MapDecor.Build(model: Model, definition: any, palette: Palette)
+function MapDecor.Build(model: Model, definition: any, palette: Palette, config: any)
 	local decorations = Instance.new("Folder")
 	decorations.Name = "Decor"
 	decorations.Parent = model
@@ -1228,8 +1534,24 @@ function MapDecor.Build(model: Model, definition: any, palette: Palette)
 		builder(decorations, palette)
 	end
 
+	-- Four corner hiding containers give every map real, openable cover instead of
+	-- walk-through set dressing. They sit inside the alcove pockets, clear of the
+	-- 14-stud spawn ring and the zone barricades.
+	local corner = config.CornerOffset
+	local spotIndex = 0
+	for _, x in { -corner, corner } do
+		for _, z in { -corner, corner } do
+			spotIndex += 1
+			local spotCFrame = CFrame.lookAt(Vector3.new(x, 0, z), Vector3.new(0, 0, 0))
+			hideSpot(decorations, spotCFrame, spotIndex, definition.Id, palette, config)
+		end
+	end
+
+	MapDecor.MakePhysical(decorations)
+
 	decorations:SetAttribute("Theme", definition.Id)
 	decorations:SetAttribute("LightCount", #decorations:GetDescendants())
+	decorations:SetAttribute("HideSpotCount", 4)
 end
 
 return MapDecor

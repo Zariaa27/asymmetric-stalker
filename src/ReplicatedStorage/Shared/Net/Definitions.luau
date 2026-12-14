@@ -42,6 +42,7 @@ local SETTINGS_SPEC: { [string]: (any) -> boolean } = {
 local Definitions: { [string]: RemoteDefinition } = {
 	-- Server -> client
 	["Round/State"] = { Direction = "ServerToClient" },
+	["Round/ModeState"] = { Direction = "ServerToClient" },
 	["Round/VoteUpdate"] = { Direction = "ServerToClient" },
 	["Round/Results"] = { Direction = "ServerToClient" },
 	["Role/Assigned"] = { Direction = "ServerToClient" },
@@ -57,9 +58,30 @@ local Definitions: { [string]: RemoteDefinition } = {
 	["BattlePass/State"] = { Direction = "ServerToClient" },
 	["Shop/Result"] = { Direction = "ServerToClient" },
 	["Notify"] = { Direction = "ServerToClient" },
+	["Hide/State"] = { Direction = "ServerToClient" },
 	["AntiCheat/Correction"] = { Direction = "ServerToClient" },
 
 	-- Client -> server (intents only)
+	["Hide/Leave"] = {
+		Direction = "ClientToServer",
+		RateLimit = { Rate = 2, Burst = 3 },
+		RequiresNonce = true,
+		Validate = function(payload: any): boolean
+			return Validators.IsTableShape(payload, {})
+		end,
+	},
+	["Round/ChooseMode"] = {
+		Direction = "ClientToServer",
+		RateLimit = { Rate = 2, Burst = 4 },
+		RequiresNonce = true,
+		Validate = function(payload: any): boolean
+			return Validators.IsTableShape(payload, {
+				mode = function(value: any): boolean
+					return value == "Solo" or value == "Multiplayer"
+				end,
+			})
+		end,
+	},
 	["Round/Vote"] = {
 		Direction = "ClientToServer",
 		RateLimit = { Rate = 2, Burst = 4 },

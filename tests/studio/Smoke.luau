@@ -10,6 +10,8 @@ local ServerStorage = game:GetService("ServerStorage")
 local Lighting = game:GetService("Lighting")
 
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
+local ModeConfig = require(ReplicatedStorage.Shared.Config.ModeConfig)
+local HideSpotConfig = require(ReplicatedStorage.Shared.Config.HideSpotConfig)
 local ProfileConfig = require(ReplicatedStorage.Shared.Config.ProfileConfig)
 local CosmeticCatalog = require(ReplicatedStorage.Shared.Config.CosmeticCatalog)
 local RoundConfig = require(ReplicatedStorage.Shared.Config.RoundConfig)
@@ -24,6 +26,8 @@ local PlaceholderMap = require(ServerStorage.Maps.Map_Placeholder.MapDef)
 local MapCatalog = require(ServerStorage.Maps.MapCatalog)
 local MapGeometry = require(ServerScriptService.Server.Systems.MapGeometry)
 local MapReadiness = require(ServerScriptService.Server.Systems.MapReadiness)
+local ModeRules = require(ServerScriptService.Server.Systems.ModeRules)
+local HideSpotRules = require(ServerScriptService.Server.Systems.HideSpotRules)
 local NpcRigBuilder = require(ServerScriptService.Server.Systems.NpcRigBuilder)
 local SoloConfig = require(ReplicatedStorage.Shared.Config.SoloConfig)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
@@ -77,6 +81,26 @@ local function run()
 	end
 	check(catalogCount == 12, "Studio catalog should contain exactly 12 maps")
 	check(SoloConfig.Enabled, "solo mode should be enabled")
+	check(
+		ModeConfig.MinMultiplayerPlayers == GameConfig.MinPlayersToStart,
+		"mode roster must match round minimum"
+	)
+	check(HideSpotConfig.MaxActivationDistance <= 12, "hide prompt reach should stay local")
+	local modeChoices: { ModeRules.Choice } = { { Id = 1, Choice = "Solo" } }
+	check(
+		ModeRules.Resolve(modeChoices, 1, ModeConfig.MinMultiplayerPlayers, true) == "Solo",
+		"solo choice should resolve"
+	)
+	check(
+		HideSpotRules.CanEnter({
+			HasCharacter = true,
+			Alive = true,
+			Hidden = false,
+			Role = "Hider",
+			Distance = 3,
+		}, HideSpotConfig.MaxActivationDistance).Allowed,
+		"eligible hider should enter a nearby hiding spot"
+	)
 	local npc = NpcRigBuilder.Build(workspace, CFrame.new(0, 3, 0))
 	check(npc:FindFirstChildOfClass("Humanoid") ~= nil, "solo stalker NPC should have a Humanoid")
 	check(npc.PrimaryPart ~= nil, "solo stalker NPC should have a root part")
@@ -98,7 +122,7 @@ local function run()
 	-- M1-06 player-ready pass: instantiate every map and audit its full gameplay blockout.
 	local geometry = MapGeometry.new()
 	for _, definition in MapCatalog do
-		local model = geometry:Build(definition)
+		local model = geometry:Build(definition, HideSpotConfig)
 		model.Parent = workspace
 		local audit = MapReadiness.Audit(model, definition)
 		check(audit.Passed, `map readiness audit failed: {definition.Id}`)
@@ -112,6 +136,20 @@ local function run()
 		)
 		check(countLights(model) >= 4, `map {definition.Id} needs practical lights`)
 		check(model:FindFirstChild("Ceiling_N", true) ~= nil, `map {definition.Id} needs a ceiling`)
+		local firstSpot = model:FindFirstChild("HideSpot_1", true)
+		check(
+			firstSpot ~= nil and firstSpot:IsA("Model"),
+			`map {definition.Id} needs physical hide spots`
+		)
+		local spotDoor = firstSpot and firstSpot:FindFirstChild("Door", true)
+		check(
+			spotDoor ~= nil and spotDoor:IsA("BasePart"),
+			`map {definition.Id} hide spot needs a door`
+		)
+		check(
+			spotDoor ~= nil and spotDoor.CanCollide and spotDoor:GetAttribute("Physical") == true,
+			`map {definition.Id} hiding door must collide`
+		)
 		model:Destroy()
 	end
 
@@ -268,6 +306,8 @@ local function run()
 	local requiredServices = {
 		"PlayerDataService",
 		"RoundService",
+		"ModeService",
+		"HideSpotService",
 		"MapService",
 		"RoleService",
 		"VoteService",
@@ -307,17 +347,34 @@ local function run()
 		netFolderInstance:FindFirstChild("Combat/Attack") ~= nil,
 		"Combat/Attack remote should exist after NetServer.Start"
 	)
+	check(
+		netFolderInstance:FindFirstChild("Round/ChooseMode") ~= nil,
+		"round mode intent remote should be present"
+	)
+	check(
+		netFolderInstance:FindFirstChild("Hide/Leave") ~= nil,
+		"hide leave intent remote should be present"
+	)
 
 	local roundService = Knit.GetService("RoundService")
 	check(
 		roundService:GetState() == "WaitingForPlayers",
 		"server should start in WaitingForPlayers without players"
 	)
+	local modeService = Knit.GetService("ModeService")
+	check(modeService:GetMode() == "Waiting", "server must wait for an explicit mode choice")
 
 	-- Exercise the same map path solo rounds use: load, read spawns, then unload.
 	local mapService = Knit.GetService("MapService")
 	local mapModel = mapService:LoadMap("BlackwoodManor")
 	check(mapModel:IsDescendantOf(workspace), "loaded map should be parented to workspace")
+	local promptCount = 0
+	for _, descendant in mapModel:GetDescendants() do
+		if descendant:IsA("ProximityPrompt") then
+			promptCount += 1
+		end
+	end
+	check(promptCount >= 8, "loaded map should register open/hide prompts for all four spots")
 	check(
 		lobbyModel:FindFirstChild("Lounge") == nil,
 		"lobby lounge should be parked while a map is loaded"
@@ -437,6 +494,39 @@ local function run()
 	check(settingsPanel ~= nil and settingsPanel:IsA("Frame"), "settings panel should exist")
 	local settingsPanelFrame = settingsPanel :: Frame
 	check(settingsPanelFrame:FindFirstChildOfClass("UICorner") ~= nil, "settings should be rounded")
+	local closeSettings = settingsPanelFrame:FindFirstChild("Close")
+	check(closeSettings ~= nil and closeSettings:IsA("TextButton"), "settings needs a close button")
+	local closeSettingsButton = closeSettings :: TextButton
+	check(
+		closeSettingsButton.Active and closeSettingsButton.Visible,
+		"settings close button should be usable"
+	)
+
+	local ModeSelectController = require(Controllers.ModeSelectController)
+	local modeGui = ModeSelectController.new(fakePlayerGui)
+	local modePanel = modeGui:FindFirstChild("ModePanel")
+	check(modePanel ~= nil and modePanel:IsA("Frame"), "mode selection panel should exist")
+	local modePanelFrame = modePanel :: Frame
+	check(modePanelFrame.Visible, "mode selection should be shown before a round begins")
+	check(modePanelFrame:FindFirstChild("Solo") ~= nil, "mode selection should offer solo")
+	check(
+		modePanelFrame:FindFirstChild("Multiplayer") ~= nil,
+		"mode selection should offer multiplayer"
+	)
+	check(
+		modePanelFrame:FindFirstChildOfClass("UIScale") ~= nil,
+		"mode selection should resize with the viewport"
+	)
+
+	local HideSpotController = require(Controllers.HideSpotController)
+	local hideGui = HideSpotController.new(fakePlayerGui)
+	local hiddenCard = hideGui:FindFirstChild("HiddenCard")
+	check(hiddenCard ~= nil and hiddenCard:IsA("Frame"), "hiding UI should include a leave card")
+	check(not (hiddenCard :: Frame).Visible, "leave card should be hidden outside a hiding spot")
+
+	local NotifyController = require(Controllers.NotifyController)
+	local notifyGui = NotifyController.new(fakePlayerGui)
+	check(notifyGui:FindFirstChild("Toast") ~= nil, "server feedback should have a toast surface")
 
 	local TensionController = require(Controllers.TensionController)
 	TensionController.Start(fakePlayerGui)
