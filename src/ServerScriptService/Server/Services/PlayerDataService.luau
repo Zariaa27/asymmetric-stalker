@@ -449,6 +449,75 @@ function PlayerDataService:RerollDailyQuest(
 	return true
 end
 
+function PlayerDataService:HasGrantedProductReceipt(player: Player, purchaseId: string): boolean
+	local profile = profiles[player]
+	if profile == nil or type(profile.Data) ~= "table" or type(purchaseId) ~= "string" then
+		return false
+	end
+	local monetization = profile.Data.Monetization
+	return type(monetization) == "table"
+		and type(monetization.GrantedProductIds) == "table"
+		and monetization.GrantedProductIds[purchaseId] == true
+end
+
+function PlayerDataService:SetOwnedPass(player: Player, passId: string, owned: boolean): boolean
+	local profile = profiles[player]
+	if
+		profile == nil
+		or type(profile.Data) ~= "table"
+		or type(profile.Data.Monetization) ~= "table"
+	then
+		return false
+	end
+	local passes: any = CosmeticCatalog.Passes
+	if passes[passId] ~= true then
+		return false
+	end
+	if owned then
+		profile.Data.Monetization.OwnedPasses[passId] = true
+	else
+		profile.Data.Monetization.OwnedPasses[passId] = nil
+	end
+	NetServer.Fire(player, "Profile/Sync", { data = profile.Data })
+	return true
+end
+
+function PlayerDataService:GrantProductReceipt(
+	player: Player,
+	purchaseId: string,
+	productKey: string
+): (boolean, string)
+	local profile = profiles[player]
+	if profile == nil or type(profile.Data) ~= "table" then
+		return false, "ProfileUnavailable"
+	end
+	local data = profile.Data
+	local monetization = data.Monetization
+	if type(monetization) ~= "table" or type(monetization.GrantedProductIds) ~= "table" then
+		return false, "MonetizationDataUnavailable"
+	end
+	if monetization.GrantedProductIds[purchaseId] == true then
+		return true, "Duplicate"
+	end
+
+	if productKey == "Keys3" then
+		data.Inventory.Keys.Standard = (data.Inventory.Keys.Standard or 0) + 3
+	elseif productKey == "Keys10" then
+		data.Inventory.Keys.Standard = (data.Inventory.Keys.Standard or 0) + 10
+	elseif productKey == "BeNextHunter" then
+		data.Pity.VolunteerBoostActive = true
+	elseif productKey == "ServerTwoX" then
+		monetization.LastServerWideEvent = os.time()
+	else
+		return false, "UnknownProduct"
+	end
+
+	monetization.GrantedProductIds[purchaseId] = true
+	profile:Save()
+	NetServer.Fire(player, "Profile/Sync", { data = data })
+	return true, "Granted"
+end
+
 function PlayerDataService:UpdateSettings(player: Player, partial: any): boolean
 	local profile = profiles[player]
 	if

@@ -56,6 +56,21 @@ return function(h: any)
 		assert(RoleAllocator.Weight(volunteered, RoleConfig, 1) == 5.7, "volunteer should add 2.5")
 	end)
 
+	h:Test("Hunter Bias adds 0.35 per miss and caps at 1.5", function()
+		local candidate = {
+			Id = 9,
+			MissedHunterRounds = 6,
+			VolunteerBoostActive = false,
+			VolunteerDeclinedRounds = 0,
+			HunterWeight = 2.5,
+			LastHunterRoundIndex = 0,
+		}
+		assert(
+			math.abs(RoleAllocator.Weight(candidate, RoleConfig, 1) - 5.8) < 0.000001,
+			"base pity plus capped 1.5 pass boost"
+		)
+	end)
+
 	h:Test("the previous pair is excluded for two rounds", function()
 		local recent = { [7] = 10, [8] = 10 }
 		local result = RoleAllocator.Assign(candidates(12), RoleConfig, 12, recent, function()

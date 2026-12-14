@@ -1,5 +1,6 @@
 --!strict
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
@@ -52,11 +53,25 @@ function RoleService:Assign(candidates: { any }, roundIndex: number?): { HunterI
 	local index: number = if roundIndex ~= nil then roundIndex else self._roundIndex + 1
 	self._roundIndex = index
 
+	local monetizationService: any = nil
+	pcall(function()
+		monetizationService = Knit.GetService("MonetizationService")
+	end)
 	local allocatorCandidates: { RoleAllocator.Candidate } = {}
 	for _, candidate in candidates do
 		local pity = candidate.Pity
 		local missedValue = if type(pity) == "table" then pity.MissedHunterRounds else 0
 		local missed = if type(missedValue) == "number" then missedValue else 0
+		local hunterWeight = 1
+		local player = Players:GetPlayerByUserId(candidate.Id)
+		if
+			player ~= nil
+			and monetizationService ~= nil
+			and monetizationService:HasPass(player, "HunterBias")
+		then
+			local bias = math.min(RoleConfig.HunterBiasCap, missed * RoleConfig.HunterBiasPerMiss)
+			hunterWeight += bias
+		end
 		table.insert(allocatorCandidates, {
 			Id = candidate.Id,
 			MissedHunterRounds = missed,
@@ -64,10 +79,7 @@ function RoleService:Assign(candidates: { any }, roundIndex: number?): { HunterI
 				then pity.VolunteerBoostActive == true
 				else false,
 			VolunteerDeclinedRounds = self._declinedRounds[candidate.Id] or 0,
-			HunterWeight = if type(pity) == "table"
-					and type(pity.HunterWeight) == "number"
-				then pity.HunterWeight
-				else 1,
+			HunterWeight = hunterWeight,
 			LastHunterRoundIndex = if type(pity) == "table"
 					and type(pity.LastHunterRoundIndex) == "number"
 				then pity.LastHunterRoundIndex
@@ -93,7 +105,6 @@ function RoleService:Assign(candidates: { any }, roundIndex: number?): { HunterI
 		end
 	end
 
-	local Players = game:GetService("Players")
 	for id, role in self._assignments do
 		local player = Players:GetPlayerByUserId(id)
 		if player ~= nil then

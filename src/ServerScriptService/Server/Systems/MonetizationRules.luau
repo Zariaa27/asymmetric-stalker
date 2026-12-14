@@ -10,6 +10,10 @@ function MonetizationRules.IsReceiptGranted(grantedIds: any, purchaseId: string)
 	return type(grantedIds) == "table" and grantedIds[purchaseId] == true
 end
 
+function MonetizationRules.ShouldDeferReceipt(isGranted: boolean, cooldownActive: boolean): boolean
+	return not isGranted and cooldownActive
+end
+
 function MonetizationRules.MarkReceipt(grantedIds: any, purchaseId: string): boolean
 	if type(grantedIds) ~= "table" or type(purchaseId) ~= "string" or purchaseId == "" then
 		return false

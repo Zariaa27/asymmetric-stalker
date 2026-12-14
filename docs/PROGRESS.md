@@ -204,9 +204,16 @@ All M1 slices through M1-08 are complete. The milestone is ready for tag `m1-don
 - [x] Mobile Shop, Quest, Battle Pass, and Onboarding panels
 - [x] Report and leaderboard remotes/runtime handlers
 - [x] 149 unit tests passing; strict analysis, verification, and Studio smoke pass
+- [x] Shop buys now use atomic server-price/profile mutations
+- [x] Quest claims check completion and save rewards atomically; reroll limited to one daily
+- [x] Crates consume inventory and award catalog items or duplicate Shards atomically
+- [x] Receipt idempotency is persisted before PurchaseGranted; pass ownership rechecked on join
+- [x] Duplicate receipts are acknowledged before server-wide cooldown checks; 2× receipt application is serialized
+- [x] 157 unit tests, strict Luau analysis, verification, and Studio smoke pass
 
 ## Staging publication
 
-- [x] Current Rojo build uploaded to the staging place in universe `10787337555`
-- [x] Place `98377939933229` published; Open Cloud operation confirmed revision `4`, `isPublished: true`
+- [x] Staging place in universe `10787337555` was successfully updated before the latest receipt-retry fix
+- [x] Place `98377939933229` published; latest successful Open Cloud operation confirmed revision `5`, `isPublished: true`
+- [ ] Follow-up receipt-retry fix is verified locally but not yet uploaded; Open Cloud returned `PlaceOngoingTeamCreateSession` twice
 - [ ] Production build, real-device multiplayer soak, compliance approval, and 72-hour metrics remain external/manual gates

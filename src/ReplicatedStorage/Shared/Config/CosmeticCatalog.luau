@@ -25,7 +25,12 @@ local CosmeticCatalog = table.freeze({
 		PlayHunter = true,
 		WeeklyRounds = true,
 	}),
-	Passes = table.freeze({}),
+	Passes = table.freeze({
+		VIP = true,
+		HunterBias = true,
+		ExtraGadgetSlot = true,
+		Supporter = true,
+	}),
 	RadioStations = table.freeze({}),
 	HiderClasses = table.freeze({ Mimic = true, Sprinter = true, Tinkerer = true }),
 	StalkerClasses = table.freeze({ Warden = true, Stalker = true, Puppeteer = true }),

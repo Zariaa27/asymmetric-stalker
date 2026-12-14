@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local NetServer = require(ReplicatedStorage.Shared.Net.NetServer)
+local EconomyConfig = require(ReplicatedStorage.Shared.Config.EconomyConfig)
 local PayoutCalculator = require(script.Parent.Parent.Systems.PayoutCalculator)
 local CrateRules = require(script.Parent.Parent.Systems.CrateRules)
 
@@ -12,6 +13,29 @@ local EconomyService = Knit.CreateService({
 })
 
 EconomyService.Payout = Knit.CreateSignal()
+
+function EconomyService:KnitInit()
+	self._serverTwoXUntil = 0
+	self._nextServerTwoXAt = 0
+end
+
+function EconomyService:CanActivateServerTwoX(): boolean
+	return os.time() >= self._nextServerTwoXAt
+end
+
+function EconomyService:ActivateServerTwoX(): boolean
+	local now = os.time()
+	if now < self._nextServerTwoXAt then
+		return false
+	end
+	self._serverTwoXUntil = now + EconomyConfig.ServerTwoXDurationSeconds
+	self._nextServerTwoXAt = now + EconomyConfig.ServerTwoXCooldownSeconds
+	return true
+end
+
+function EconomyService:IsServerTwoXActive(): boolean
+	return os.time() < self._serverTwoXUntil
+end
 
 function EconomyService:KnitStart()
 	NetServer.On("Crate/Open", function(player: Player, payload: any)
@@ -97,8 +121,11 @@ function EconomyService:AwardRound(player: Player, context: any): number
 			else data.Equipped.HiderClass
 		Knit.GetService("MasteryService"):AddXP(player, masteryClass, 100)
 	end
-	local payout =
-		PayoutCalculator.Calculate(context, require(ReplicatedStorage.Shared.Config.EconomyConfig))
+	local payoutContext: any = table.clone(context)
+	local monetization = Knit.GetService("MonetizationService")
+	payoutContext.VIP = monetization:HasPass(player, "VIP")
+	payoutContext.ServerTwoX = self:IsServerTwoXActive()
+	local payout = PayoutCalculator.Calculate(payoutContext, EconomyConfig)
 	if payout > 0 then
 		self:GrantCoins(player, payout)
 	end

@@ -4,6 +4,21 @@ return function(h: any)
 	local MonetizationRules =
 		require("../../src/ServerScriptService/Server/Systems/MonetizationRules")
 
+	h:Test("granted receipts are acknowledged even during cooldown", function()
+		assert(
+			not MonetizationRules.ShouldDeferReceipt(true, true),
+			"duplicates must be acknowledged"
+		)
+		assert(
+			MonetizationRules.ShouldDeferReceipt(false, true),
+			"new receipt defers during cooldown"
+		)
+		assert(
+			not MonetizationRules.ShouldDeferReceipt(false, false),
+			"new receipt can proceed without cooldown"
+		)
+	end)
+
 	h:Test("receipt purchase id is granted exactly once", function()
 		local granted = {}
 		assert(MonetizationRules.MarkReceipt(granted, "purchase-1"), "first receipt should grant")
