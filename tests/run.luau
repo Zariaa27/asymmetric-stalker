@@ -20,6 +20,12 @@ require("./unit/HitValidator.spec")(h)
 require("./unit/CombatSpectator.spec")(h)
 require("./unit/PayoutCalculator.spec")(h)
 require("./unit/MobileHud.spec")(h)
+require("./unit/HiderClassRules.spec")(h)
+require("./unit/StalkerClassRules.spec")(h)
+require("./unit/M2Rules.spec")(h)
+require("./unit/VoteRules.spec")(h)
+require("./unit/PityMeter.spec")(h)
+require("./unit/AbilityRules.spec")(h)
 
 local failures = h:Run()
 if failures > 0 then

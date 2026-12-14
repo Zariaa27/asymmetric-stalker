@@ -103,3 +103,14 @@ with additional authored maps landing after M2-07 rather than reducing the launc
 ## M1 complete
 
 All M1 slices through M1-08 are complete. The milestone is ready for tag `m1-done`; M2 begins with hider/stalker class depth.
+
+## 2026-12-13 — Slice 2A runtime and UI
+
+- [x] Server-authoritative map vote service and tie/least-played fallback
+- [x] Lobby vote UI with 12 map buttons and vote tally updates
+- [x] Server-computed hunter pity meter and lobby/UI sync
+- [x] Validated ability intent remote
+- [x] Server ability cooldown and class/role gate service
+- [x] Hider/stalker runtime hooks for burst, morph, decoy, sweep, bloodscent, lunge, hound, and echo
+- [x] Unit coverage for vote, pity, abilities, hider/stalker classes, gadgets, morph, and private lobbies
+- [x] 110 unit tests passing; strict analysis, lint, build, verification, and Studio smoke pass

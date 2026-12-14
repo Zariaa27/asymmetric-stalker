@@ -206,6 +206,40 @@ function PlayerDataService:IsLoaded(player: Player): boolean
 	return profiles[player] ~= nil
 end
 
+function PlayerDataService:SetHiderClass(player: Player, classId: string): boolean
+	local profile = profiles[player]
+	if
+		profile == nil
+		or type(profile.Data) ~= "table"
+		or type(profile.Data.Equipped) ~= "table"
+	then
+		return false
+	end
+	if classId ~= "Mimic" and classId ~= "Sprinter" and classId ~= "Tinkerer" then
+		return false
+	end
+	profile.Data.Equipped.HiderClass = classId
+	NetServer.Fire(player, "Profile/Sync", { data = profile.Data })
+	return true
+end
+
+function PlayerDataService:SetStalkerClass(player: Player, classId: string): boolean
+	local profile = profiles[player]
+	if
+		profile == nil
+		or type(profile.Data) ~= "table"
+		or type(profile.Data.Equipped) ~= "table"
+	then
+		return false
+	end
+	if classId ~= "Warden" and classId ~= "Stalker" and classId ~= "Puppeteer" then
+		return false
+	end
+	profile.Data.Equipped.StalkerClass = classId
+	NetServer.Fire(player, "Profile/Sync", { data = profile.Data })
+	return true
+end
+
 function PlayerDataService:SetVolunteerBoost(player: Player, enabled: boolean): boolean
 	local profile = profiles[player]
 	if profile == nil or type(profile.Data) ~= "table" or type(profile.Data.Pity) ~= "table" then

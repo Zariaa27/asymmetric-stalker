@@ -39,7 +39,9 @@ function RoundService:KnitInit()
 		Clock = serverNow,
 		OnStateChanged = function(snapshot: any)
 			self:_Broadcast(snapshot)
-			if snapshot.State == "LoadingMap" then
+			if snapshot.State == "Intermission" then
+				self:_OpenVote()
+			elseif snapshot.State == "LoadingMap" then
 				self:_LoadMap()
 			elseif snapshot.State == "RoleReveal" then
 				self:_AssignRoles()
@@ -61,6 +63,21 @@ function RoundService:_Broadcast(snapshot: any)
 	NetServer.FireAll("Round/State", snapshot)
 end
 
+function RoundService:_OpenVote()
+	pcall(function()
+		local voteService = Knit.GetService("VoteService")
+		voteService:Open()
+	end)
+end
+
+function RoundService:_CloseVote(): string
+	local selected = ""
+	pcall(function()
+		selected = Knit.GetService("VoteService"):Close()
+	end)
+	return selected
+end
+
 function RoundService:_LoadMap()
 	local ok, mapService = pcall(function()
 		return Knit.GetService("MapService")
@@ -69,7 +86,11 @@ function RoundService:_LoadMap()
 		warn("[Round] MapService unavailable")
 		return
 	end
-	mapService:LoadMap("BlackwoodManor")
+	local mapId = self:_CloseVote()
+	if mapId == "" then
+		mapId = "BlackwoodManor"
+	end
+	mapService:LoadMap(mapId)
 	for _, player in Players:GetPlayers() do
 		mapService:TeleportPlayerToSafeSpawn(player)
 	end

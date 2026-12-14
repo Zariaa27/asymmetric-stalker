@@ -185,6 +185,68 @@ local Definitions: { [string]: RemoteDefinition } = {
 			})
 		end,
 	},
+	["Class/SelectHider"] = {
+		Direction = "ClientToServer",
+		RateLimit = { Rate = 1, Burst = 2 },
+		RequiresNonce = true,
+		Validate = function(payload: any): boolean
+			return Validators.IsTableShape(payload, {
+				classId = function(value: any): boolean
+					return value == "Mimic" or value == "Sprinter" or value == "Tinkerer"
+				end,
+			})
+		end,
+	},
+	["Class/SelectStalker"] = {
+		Direction = "ClientToServer",
+		RateLimit = { Rate = 1, Burst = 2 },
+		RequiresNonce = true,
+		Validate = function(payload: any): boolean
+			return Validators.IsTableShape(payload, {
+				classId = function(value: any): boolean
+					return value == "Warden" or value == "Stalker" or value == "Puppeteer"
+				end,
+			})
+		end,
+	},
+	["Ability/Use"] = {
+		Direction = "ClientToServer",
+		RateLimit = { Rate = 2, Burst = 4 },
+		RequiresNonce = true,
+		Validate = function(payload: any): boolean
+			return Validators.IsTableShape(payload, {
+				abilityId = function(value: any): boolean
+					return value == "SprintBurst"
+						or value == "MimicMorph"
+						or value == "InstantDecoy"
+						or value == "WardenSweep"
+						or value == "WardenSnare"
+						or value == "Bloodscent"
+						or value == "StalkerLunge"
+						or value == "PuppeteerHound"
+						or value == "PuppeteerEcho"
+				end,
+			})
+		end,
+	},
+	["Lobby/CreatePrivate"] = {
+		Direction = "ClientToServer",
+		RateLimit = { Rate = 1, Burst = 2 },
+		RequiresNonce = true,
+		Validate = function(payload: any): boolean
+			return Validators.IsTableShape(payload, {
+				duration = function(value: any): boolean
+					return value == "Fast" or value == "Standard" or value == "Long"
+				end,
+				hunterMode = function(value: any): boolean
+					return value == "One" or value == "Two"
+				end,
+				mapId = function(value: any): boolean
+					return Validators.IsString(value, 32)
+				end,
+			})
+		end,
+	},
 }
 
 return Definitions

@@ -25,6 +25,16 @@ end
 
 function RoleService:KnitStart()
 	local playerData = Knit.GetService("PlayerDataService")
+	NetServer.On("Class/SelectHider", function(player: Player, payload: any)
+		if type(payload) == "table" and type(payload.classId) == "string" then
+			playerData:SetHiderClass(player, payload.classId)
+		end
+	end)
+	NetServer.On("Class/SelectStalker", function(player: Player, payload: any)
+		if type(payload) == "table" and type(payload.classId) == "string" then
+			playerData:SetStalkerClass(player, payload.classId)
+		end
+	end)
 
 	self._trove:Add(NetServer.On("Round/VolunteerHunter", function(player: Player, payload: any)
 		if type(payload) ~= "table" or type(payload.enabled) ~= "boolean" then
