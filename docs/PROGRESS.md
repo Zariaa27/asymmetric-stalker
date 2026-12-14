@@ -244,12 +244,12 @@ All M1 slices through M1-08 are complete. The milestone is ready for tag `m1-don
 - [x] Unit tests cover lighting profile ranges, roster variety, and decor-builder coverage for all 12 maps (160 tests)
 - [x] Studio smoke covers lobby build/lighting, map decor/ceiling/lights, lobby parking during a round, lighting restore on unload, and every new UI panel plus the flashlight rig
 - [x] Strict Luau analysis, verification, and Studio smoke pass
-- [x] Rebuilt `build/staging.rbxlx` and published the presentation pass: revision `6`, `isPublished: true`
+- [x] Rebuilt `build/staging.rbxlx` and published the presentation pass: revision `7`, `isPublished: true`
 
 ## Staging publication
 
 - [x] Previous universe `10787337555` / place `98377939933229` was retired after repeated `PlaceOngoingTeamCreateSession` upload failures
 - [x] Staging recreated as universe `10787420710` "AsymetricStalker" / place `95468650652970`
-- [x] Place `95468650652970` published via Open Cloud: revision `6`, `isPublished: true` (presentation pass from commits `f843913`, `ad619ea`, `4cfd07d`)
+- [x] Place `95468650652970` published via Open Cloud: revision `7`, `isPublished: true` (presentation pass from commits `f843913`, `ad619ea`, `4cfd07d` and the UI clearance fix)
 - [x] `scripts/publish-staging.mjs` retargeted to `95468650652970`; rebuild `build/staging.rbxlx` before each publish (the publisher uploads the existing file)
 - [ ] Production build, real-device multiplayer soak, compliance approval, and 72-hour metrics remain external/manual gates
