@@ -225,6 +225,25 @@ All M1 slices through M1-08 are complete. The milestone is ready for tag `m1-don
 - [x] 157 unit tests, strict Luau analysis, verification, and the expanded Studio smoke pass
 - [x] Staging recreated on universe `10787420710` / place `95468650652970` and published at revision `3`
 
+## 2026-12-14 — Presentation pass: lighting, horror maps, cozy lobby, rounded HUD
+
+- [x] Added a per-map `Lighting` profile to every `MapCatalog` entry (clock time, brightness, ambient, fog, density, bloom)
+- [x] New `MapEnvironment` applies the active map profile, atmosphere, colour grade, and bloom, then clears only map-tagged effects
+- [x] New `MapDecor` gives each of the 12 maps a themed prop set (fireplaces, pews, cryo pods, carnival tents, mine carts, etc.) plus lanterns, bulbs, signs, trees, and one theme light per map
+- [x] `MapGeometry` now builds ceilings with a central skylight, corner alcoves, and calls `MapDecor.Build`; every map still passes the ≤700-part audit
+- [x] New `LobbyBuilder` rebuilds the lobby as a cozy lodge: timber floor, fireplace with particle flames, couches, rug, bookshelves, plants, string lights, sconces, and a sign
+- [x] New `LobbyEnvironment` restores warm dusk lighting on server start and after every map unload
+- [x] Global `Lighting` defaults and lobby floor materials updated in `default.project.json` (Future lighting, warm practical baseline)
+- [x] New `UiKit` shared style: rounded cards, UI strokes, gradients, pills, icon badges, and a colour palette
+- [x] Reworked round HUD with rounded status cards, a right-side action rail (claw + flashlight), and a styled results card
+- [x] Map voting moved to a rounded right-side panel with colour-coded map cards and icons
+- [x] Meta nav moved to a left icon rail; settings gained a right-side gear button and styled panel
+- [x] New `TensionController` start-up with red edge vignette driven by `Hunt/Proximity`
+- [x] New local `FlashlightController`: camera-following spotlight, **F** / LIGHT button, hunt-phase only, no new remotes or authority
+- [x] Unit tests cover lighting profile ranges, roster variety, and decor-builder coverage for all 12 maps (160 tests)
+- [x] Studio smoke covers lobby build/lighting, map decor/ceiling/lights, lighting restore on unload, and every new UI panel plus the flashlight rig
+- [x] Strict Luau analysis, verification, and Studio smoke pass
+
 ## Staging publication
 
 - [x] Previous universe `10787337555` / place `98377939933229` was retired after repeated `PlaceOngoingTeamCreateSession` upload failures

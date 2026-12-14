@@ -8,6 +8,16 @@ export type Bounds = {
 	Max: Point3,
 	SafeSamples: { Point3 }?,
 }
+export type Rgb = { R: number, G: number, B: number }
+export type LightingProfile = {
+	ClockTime: number,
+	Brightness: number,
+	Ambient: Rgb,
+	Fog: Rgb,
+	FogEnd: number,
+	Density: number,
+	Bloom: number,
+}
 export type MapDef = {
 	Id: string,
 	DisplayName: string,
@@ -17,7 +27,8 @@ export type MapDef = {
 	Bounds: Bounds,
 	SpawnPoints: { Point3 },
 	HunterSpawn: Point3,
-	Palette: { [string]: { R: number, G: number, B: number } },
+	Palette: { [string]: Rgb },
+	Lighting: LightingProfile,
 }
 
 local commonBounds: Bounds = {
@@ -45,15 +56,36 @@ local function spawnRing(): { Point3 }
 	return table.freeze(points) :: { Point3 }
 end
 
-local function color(r: number, g: number, b: number): { R: number, G: number, B: number }
-	return table.freeze({ R = r, G = g, B = b }) :: { R: number, G: number, B: number }
+local function color(r: number, g: number, b: number): Rgb
+	return table.freeze({ R = r, G = g, B = b }) :: Rgb
+end
+
+local function lighting(
+	clockTime: number,
+	brightness: number,
+	ambient: Rgb,
+	fog: Rgb,
+	fogEnd: number,
+	density: number,
+	bloom: number
+): LightingProfile
+	return table.freeze({
+		ClockTime = clockTime,
+		Brightness = brightness,
+		Ambient = ambient,
+		Fog = fog,
+		FogEnd = fogEnd,
+		Density = density,
+		Bloom = bloom,
+	}) :: LightingProfile
 end
 
 local function definition(
 	id: string,
 	displayName: string,
 	theme: string,
-	palette: { [string]: { R: number, G: number, B: number } }
+	palette: { [string]: Rgb },
+	profile: LightingProfile
 ): MapDef
 	return table.freeze({
 		Id = id,
@@ -69,6 +101,7 @@ local function definition(
 			MapConfig.HunterSpawnOffset.Z
 		),
 		Palette = table.freeze(palette),
+		Lighting = profile,
 	}) :: MapDef
 end
 
@@ -76,38 +109,38 @@ local catalog: { [string]: MapDef } = {
 	BlackwoodManor = definition("BlackwoodManor", "Blackwood Manor", "Victorian manor", {
 		Floor = color(43, 38, 36),
 		Wall = color(78, 68, 62),
-		Accent = color(120, 38, 38),
-	}),
+		Accent = color(196, 92, 58),
+	}, lighting(0.35, 1.5, color(44, 33, 35), color(18, 13, 15), 140, 0.34, 0.55)),
 	AbandonedAsylum = definition("AbandonedAsylum", "Abandoned Asylum", "Medical horror", {
 		Floor = color(72, 76, 70),
 		Wall = color(142, 145, 136),
-		Accent = color(102, 28, 28),
-	}),
+		Accent = color(120, 178, 150),
+	}, lighting(1.0, 1.9, color(54, 60, 56), color(24, 30, 28), 130, 0.3, 0.45)),
 	FloodedCatacombs = definition("FloodedCatacombs", "Flooded Catacombs", "Underground tomb", {
 		Floor = color(38, 48, 46),
 		Wall = color(70, 82, 78),
-		Accent = color(42, 92, 98),
-	}),
+		Accent = color(64, 150, 158),
+	}, lighting(0.2, 1.2, color(32, 44, 42), color(12, 20, 20), 100, 0.44, 0.4)),
 	FogwoodCamp = definition("FogwoodCamp", "Fogwood Camp", "Cursed woodland", {
 		Floor = color(42, 55, 37),
 		Wall = color(61, 72, 52),
-		Accent = color(95, 65, 35),
-	}),
+		Accent = color(224, 152, 72),
+	}, lighting(0.25, 1.3, color(38, 46, 30), color(18, 24, 16), 120, 0.38, 0.4)),
 	SilentObservatory = definition("SilentObservatory", "Silent Observatory", "Cosmic isolation", {
 		Floor = color(36, 41, 52),
 		Wall = color(69, 76, 92),
-		Accent = color(94, 72, 150),
-	}),
+		Accent = color(128, 104, 214),
+	}, lighting(0.1, 1.4, color(34, 38, 58), color(14, 16, 30), 130, 0.3, 0.6)),
 	DrownedCarnival = definition("DrownedCarnival", "Drowned Carnival", "Flooded fairground", {
 		Floor = color(58, 52, 48),
 		Wall = color(116, 83, 70),
-		Accent = color(155, 62, 58),
-	}),
+		Accent = color(232, 96, 126),
+	}, lighting(0.3, 1.4, color(48, 36, 30), color(26, 18, 20), 115, 0.4, 0.55)),
 	AshenChapel = definition("AshenChapel", "Ashen Chapel", "Ruined sanctuary", {
 		Floor = color(61, 58, 55),
 		Wall = color(92, 88, 82),
-		Accent = color(126, 74, 43),
-	}),
+		Accent = color(238, 178, 92),
+	}, lighting(0.4, 1.5, color(44, 38, 32), color(22, 18, 16), 135, 0.32, 0.5)),
 	UndergroundStation = definition(
 		"UndergroundStation",
 		"The Underground Station",
@@ -115,19 +148,20 @@ local catalog: { [string]: MapDef } = {
 		{
 			Floor = color(42, 44, 43),
 			Wall = color(73, 78, 75),
-			Accent = color(162, 122, 44),
-		}
+			Accent = color(244, 196, 72),
+		},
+		lighting(0.8, 1.8, color(44, 48, 44), color(20, 22, 22), 105, 0.36, 0.45)
 	),
 	RedForest = definition("RedForest", "Red Forest", "Crimson woodland", {
 		Floor = color(55, 36, 36),
 		Wall = color(82, 48, 44),
-		Accent = color(142, 42, 42),
-	}),
+		Accent = color(226, 70, 70),
+	}, lighting(0.3, 1.3, color(52, 30, 30), color(30, 14, 14), 125, 0.42, 0.5)),
 	DeadMotel = definition("DeadMotel", "Dead Motel", "Desert roadside", {
 		Floor = color(92, 82, 66),
 		Wall = color(128, 116, 96),
-		Accent = color(151, 52, 47),
-	}),
+		Accent = color(255, 92, 156),
+	}, lighting(0.25, 1.5, color(55, 44, 32), color(28, 22, 18), 145, 0.3, 0.5)),
 	SnowboundLaboratory = definition(
 		"SnowboundLaboratory",
 		"Snowbound Laboratory",
@@ -135,14 +169,15 @@ local catalog: { [string]: MapDef } = {
 		{
 			Floor = color(150, 158, 160),
 			Wall = color(196, 202, 204),
-			Accent = color(78, 116, 140),
-		}
+			Accent = color(96, 206, 244),
+		},
+		lighting(0.6, 1.9, color(66, 78, 86), color(36, 44, 50), 110, 0.34, 0.5)
 	),
 	HollowMines = definition("HollowMines", "The Hollow Mines", "Dark excavation", {
 		Floor = color(55, 48, 42),
 		Wall = color(82, 72, 62),
-		Accent = color(133, 91, 42),
-	}),
+		Accent = color(240, 168, 64),
+	}, lighting(0.15, 1.2, color(38, 30, 22), color(18, 14, 10), 95, 0.46, 0.4)),
 }
 
 return table.freeze(catalog)

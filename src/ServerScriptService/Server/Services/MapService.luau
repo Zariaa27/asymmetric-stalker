@@ -11,6 +11,8 @@ local Signal = require(ReplicatedStorage.Packages.Signal)
 
 local MapCatalog = require(ServerStorage.Maps.MapCatalog)
 local MapConfig = require(ReplicatedStorage.Shared.Config.MapConfig)
+local LobbyBuilder = require(script.Parent.Parent.Systems.LobbyBuilder)
+local LobbyEnvironment = require(script.Parent.Parent.Systems.LobbyEnvironment)
 local MapGeometry = require(script.Parent.Parent.Systems.MapGeometry)
 local MapEnvironment = require(script.Parent.Parent.Systems.MapEnvironment)
 local MapReadiness = require(script.Parent.Parent.Systems.MapReadiness)
@@ -46,6 +48,11 @@ function MapService:KnitStart()
 		self:_SweepOutOfBounds()
 	end, 20)
 	scheduler:Start()
+
+	LobbyBuilder.Build()
+	if self._activeMap == nil then
+		LobbyEnvironment.Apply()
+	end
 
 	self._trove:Add(Players.PlayerRemoving:Connect(function(player: Player)
 		self._recovery.GracedAt[player] = nil
@@ -149,6 +156,7 @@ function MapService:UnloadMap()
 	end
 	self._activeMap = nil
 	self._activeDef = nil
+	LobbyEnvironment.Apply()
 end
 
 function MapService:_SweepOutOfBounds()

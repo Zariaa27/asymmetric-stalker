@@ -7,6 +7,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 local ServerStorage = game:GetService("ServerStorage")
+local Lighting = game:GetService("Lighting")
 
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local ProfileConfig = require(ReplicatedStorage.Shared.Config.ProfileConfig)
@@ -32,6 +33,16 @@ local function check(condition: boolean, message: string)
 	if not condition then
 		error(`STUDIO_SMOKE_FAIL {message}`, 0)
 	end
+end
+
+local function countLights(root: Instance): number
+	local count = 0
+	for _, descendant in root:GetDescendants() do
+		if descendant:IsA("PointLight") or descendant:IsA("SpotLight") then
+			count += 1
+		end
+	end
+	return count
 end
 
 local function newTemplate(): any
@@ -92,6 +103,15 @@ local function run()
 		local audit = MapReadiness.Audit(model, definition)
 		check(audit.Passed, `map readiness audit failed: {definition.Id}`)
 		check(audit.PartCount <= 700, `map {definition.Id} exceeds 700-part budget`)
+		local decor = model:FindFirstChild("Decor")
+		check(decor ~= nil and decor:IsA("Folder"), `map {definition.Id} is missing themed decor`)
+		local decorFolder = decor :: Folder
+		check(
+			decorFolder:GetAttribute("Theme") == definition.Id,
+			`map {definition.Id} decor theme mismatch`
+		)
+		check(countLights(model) >= 4, `map {definition.Id} needs practical lights`)
+		check(model:FindFirstChild("Ceiling_N", true) ~= nil, `map {definition.Id} needs a ceiling`)
 		model:Destroy()
 	end
 
@@ -230,6 +250,21 @@ local function run()
 	check(startOk, `Knit.Start failed: {tostring(startErr)}`)
 	check(#bootErrors == 0, `runtime boot errors: {table.concat(bootErrors, " | ")}`)
 
+	-- Ambient presentation: the lobby is rebuilt as a cozy lodge and map loads swap
+	-- lighting profiles instead of leaving the world at default brightness.
+	local lounge = lobbyModel:FindFirstChild("Lounge")
+	check(lounge ~= nil and lounge:IsA("Folder"), "lobby lounge should be built on server start")
+	local loungeFolder = lounge :: Folder
+	check(loungeFolder:FindFirstChild("FireplaceBody") ~= nil, "lobby fireplace should exist")
+	check(loungeFolder:FindFirstChild("Couch_Seat") ~= nil, "lobby couch should exist")
+	check(loungeFolder:FindFirstChild("LobbySign") ~= nil, "lobby sign should exist")
+	check(countLights(lobbyModel) >= 4, "lobby should have warm practical lights")
+	check(
+		Lighting:FindFirstChild("AsymmetricStalkerLobbyAtmosphere") ~= nil,
+		"lobby atmosphere should be applied on boot"
+	)
+	check(math.abs(Lighting.ClockTime - 18.2) < 0.05, "lobby should boot at cozy dusk")
+
 	local requiredServices = {
 		"PlayerDataService",
 		"RoundService",
@@ -283,12 +318,116 @@ local function run()
 	local mapService = Knit.GetService("MapService")
 	local mapModel = mapService:LoadMap("BlackwoodManor")
 	check(mapModel:IsDescendantOf(workspace), "loaded map should be parented to workspace")
+	local decor = mapModel:FindFirstChild("Decor")
+	check(decor ~= nil and decor:IsA("Folder"), "loaded map should contain themed decor")
+	local decorFolder = decor :: Folder
+	check(
+		decorFolder:FindFirstChild("ManorFireplace") ~= nil,
+		"manor should include its fireplace set piece"
+	)
+	check(
+		mapModel:FindFirstChild("Ceiling_N", true) ~= nil,
+		"maps should have a ceiling for lighting"
+	)
+	check(countLights(mapModel) >= 4, "loaded map should contain practical lights")
+	check(
+		Lighting:FindFirstChild("AsymmetricStalkerMapAtmosphere") ~= nil,
+		"map atmosphere should be applied on load"
+	)
+	check(math.abs(Lighting.ClockTime - 0.35) < 0.05, "manor should use its night lighting profile")
 	local hunterSpawn = mapService:GetHunterSpawn()
 	local safeSpawn = mapService:GetSafeSpawn(nil)
 	check((hunterSpawn - safeSpawn).Magnitude > 0, "hunter and safe spawns should be distinct")
 	mapService:UnloadMap()
 	check(mapModel.Parent == nil, "unloaded map should be removed from workspace")
 	check(mapService:GetActiveMap() == nil, "unloaded map should clear active map state")
+	check(
+		Lighting:FindFirstChild("AsymmetricStalkerMapAtmosphere") == nil,
+		"map lighting should clear on unload"
+	)
+	check(
+		Lighting:FindFirstChild("AsymmetricStalkerLobbyAtmosphere") ~= nil,
+		"lobby lighting should return after unload"
+	)
+	check(math.abs(Lighting.ClockTime - 18.2) < 0.05, "lobby dusk should return after unload")
+
+	-- Client presentation: instantiate the HUD, vote, meta, settings, and tension GUIs
+	-- against a throwaway PlayerGui to verify the rounded side-mounted layout exists.
+	local StarterPlayer = game:GetService("StarterPlayer")
+	local Controllers = StarterPlayer.StarterPlayerScripts.Controllers
+	local fakePlayerGui = Instance.new("Folder")
+	fakePlayerGui.Name = "StudioSmokePlayerGui"
+
+	local RoundHudController = require(Controllers.RoundHudController)
+	local hud = RoundHudController.new(fakePlayerGui)
+	local stateCard = hud.Gui:FindFirstChild("StateCard")
+	check(stateCard ~= nil and stateCard:IsA("Frame"), "HUD should have a rounded state card")
+	local stateCardFrame = stateCard :: Frame
+	check(
+		stateCardFrame:FindFirstChildOfClass("UICorner") ~= nil,
+		"HUD state card should be rounded"
+	)
+	local actionRail = hud.Gui:FindFirstChild("ActionRail")
+	check(actionRail ~= nil and actionRail:IsA("Frame"), "HUD should have a side action rail")
+	local actionRailFrame = actionRail :: Frame
+	check(actionRailFrame.AnchorPoint.X == 1, "action rail should anchor to the right edge")
+	check(hud.Flashlight.Parent == actionRailFrame, "flashlight should live on the side rail")
+	check(hud.Attack.Parent == actionRailFrame, "claw should live on the side rail")
+
+	local FlashlightController = require(Controllers.FlashlightController)
+	FlashlightController.SetAvailable(true)
+	FlashlightController.SetEnabled(true)
+	check(FlashlightController.IsEnabled(), "flashlight should enable during a hunt")
+	local rig = workspace:FindFirstChild("AsymmetricStalkerFlashlightRig")
+	check(rig ~= nil and rig:IsA("Part"), "flashlight should create a camera rig")
+	local rigPart = rig :: Part
+	check(rigPart:FindFirstChildOfClass("SpotLight") ~= nil, "flashlight should emit a spotlight")
+	FlashlightController.SetAvailable(false)
+	check(not FlashlightController.IsEnabled(), "flashlight should disable outside a hunt")
+	rigPart:Destroy()
+
+	local LobbyVoteController = require(Controllers.LobbyVoteController)
+	local voteGui = LobbyVoteController.new(fakePlayerGui)
+	local votePanel = voteGui:FindFirstChild("VotePanel")
+	check(votePanel ~= nil and votePanel:IsA("Frame"), "vote panel should exist")
+	local votePanelFrame = votePanel :: Frame
+	check(votePanelFrame.AnchorPoint.X == 1, "vote panel should anchor to the right side")
+	check(votePanelFrame:FindFirstChildOfClass("UICorner") ~= nil, "vote panel should be rounded")
+	local voteList = votePanelFrame:FindFirstChild("MapList")
+	check(voteList ~= nil, "vote panel should list maps")
+	local voteListFrame = voteList :: Frame
+	check(#voteListFrame:GetChildren() >= 12, "vote panel should list all 12 maps")
+
+	local MetaController = require(Controllers.MetaController)
+	local metaGui = MetaController.new(fakePlayerGui)
+	local metaNav = metaGui:FindFirstChild("MetaNav")
+	check(metaNav ~= nil and metaNav:IsA("Frame"), "meta nav should exist")
+	local metaNavFrame = metaNav :: Frame
+	check(metaNavFrame.AnchorPoint.X == 0, "meta nav should anchor to the left edge")
+	check(metaNavFrame:FindFirstChild("Shop") ~= nil, "meta nav should expose the shop entry")
+
+	local SettingsController = require(Controllers.SettingsController)
+	local settingsGui = SettingsController.new(fakePlayerGui)
+	local gear = settingsGui:FindFirstChild("SettingsButton")
+	check(gear ~= nil and gear:IsA("TextButton"), "settings should expose a side gear button")
+	local gearButton = gear :: TextButton
+	check(gearButton.AnchorPoint.X == 1, "settings gear should anchor to the right edge")
+	local settingsPanel = settingsGui:FindFirstChild("SettingsPanel")
+	check(settingsPanel ~= nil and settingsPanel:IsA("Frame"), "settings panel should exist")
+	local settingsPanelFrame = settingsPanel :: Frame
+	check(settingsPanelFrame:FindFirstChildOfClass("UICorner") ~= nil, "settings should be rounded")
+
+	local TensionController = require(Controllers.TensionController)
+	TensionController.Start(fakePlayerGui)
+	local tensionGui = fakePlayerGui:FindFirstChild("AsymmetricStalkerTension")
+	check(tensionGui ~= nil and tensionGui:IsA("ScreenGui"), "tension vignette should exist")
+	local tensionScreen = tensionGui :: ScreenGui
+	check(
+		tensionScreen:FindFirstChild("TensionTop") ~= nil,
+		"tension vignette should have edge gradients"
+	)
+
+	fakePlayerGui:Destroy()
 
 	print("STUDIO_SMOKE_OK")
 end

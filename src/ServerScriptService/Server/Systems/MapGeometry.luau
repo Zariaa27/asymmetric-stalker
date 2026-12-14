@@ -15,6 +15,7 @@ export type MapGeometry = {
 	) -> Part,
 }
 
+local MapDecor = require(script.Parent.MapDecor)
 local ZoneBuilder = require(script.Parent.ZoneBuilder)
 
 local MapGeometry = {}
@@ -74,35 +75,111 @@ local function addRoom(model: Model, palette: Palette, cx: number, cz: number, t
 	createPart(
 		model,
 		"Wall_N",
-		Vector3.new(96, 12, 1),
-		CFrame.new(cx, 6, cz - 48),
+		Vector3.new(96, 18, 1),
+		CFrame.new(cx, 9, cz - 48),
 		wallColor,
 		Enum.Material.Brick
 	)
 	createPart(
 		model,
 		"Wall_S",
-		Vector3.new(96, 12, 1),
-		CFrame.new(cx, 6, cz + 48),
+		Vector3.new(96, 18, 1),
+		CFrame.new(cx, 9, cz + 48),
 		wallColor,
 		Enum.Material.Brick
 	)
 	createPart(
 		model,
 		"Wall_W",
-		Vector3.new(1, 12, 96),
-		CFrame.new(cx - 48, 6, cz),
+		Vector3.new(1, 18, 96),
+		CFrame.new(cx - 48, 9, cz),
 		wallColor,
 		Enum.Material.Brick
 	)
 	createPart(
 		model,
 		"Wall_E",
-		Vector3.new(1, 12, 96),
-		CFrame.new(cx + 48, 6, cz),
+		Vector3.new(1, 18, 96),
+		CFrame.new(cx + 48, 9, cz),
 		wallColor,
 		Enum.Material.Brick
 	)
+
+	-- Corner alcoves give each map readable side rooms and a place for themed props.
+	for _, sx in { -1, 1 } do
+		for _, sz in { -1, 1 } do
+			createPart(
+				model,
+				"AlcoveWallX",
+				Vector3.new(1, 18, 14),
+				CFrame.new(cx + sx * 24, 9, cz + sz * 37),
+				wallColor,
+				Enum.Material.Brick
+			)
+			createPart(
+				model,
+				"AlcoveWallZ",
+				Vector3.new(14, 18, 1),
+				CFrame.new(cx + sx * 37, 9, cz + sz * 24),
+				wallColor,
+				Enum.Material.Brick
+			)
+		end
+	end
+
+	-- A ceiling with a central skylight keeps the interiors dark enough for lamps and
+	-- flashlights while preserving a moonlit landmark at the centre of the arena.
+	local ceilingColor = wallColor:Lerp(Color3.fromRGB(12, 11, 13), 0.45)
+	createPart(
+		model,
+		"Ceiling_N",
+		Vector3.new(96, 1, 38),
+		CFrame.new(cx, 18.5, cz - 29),
+		ceilingColor,
+		Enum.Material.Slate
+	)
+	createPart(
+		model,
+		"Ceiling_S",
+		Vector3.new(96, 1, 38),
+		CFrame.new(cx, 18.5, cz + 29),
+		ceilingColor,
+		Enum.Material.Slate
+	)
+	createPart(
+		model,
+		"Ceiling_W",
+		Vector3.new(38, 1, 20),
+		CFrame.new(cx - 29, 18.5, cz),
+		ceilingColor,
+		Enum.Material.Slate
+	)
+	createPart(
+		model,
+		"Ceiling_E",
+		Vector3.new(38, 1, 20),
+		CFrame.new(cx + 29, 18.5, cz),
+		ceilingColor,
+		Enum.Material.Slate
+	)
+	for _, offset in { -10, 10 } do
+		createPart(
+			model,
+			"SkylightTrimX",
+			Vector3.new(24, 0.2, 0.5),
+			CFrame.new(cx, 17.95, cz + offset),
+			palette.Accent or Color3.fromRGB(130, 40, 40),
+			Enum.Material.Neon
+		)
+		createPart(
+			model,
+			"SkylightTrimZ",
+			Vector3.new(0.5, 0.2, 24),
+			CFrame.new(cx + offset, 17.95, cz),
+			palette.Accent or Color3.fromRGB(130, 40, 40),
+			Enum.Material.Neon
+		)
+	end
 
 	local accent = palette.Accent or Color3.fromRGB(130, 40, 40)
 	local layoutVariant = themeSeed % 4
@@ -161,6 +238,7 @@ function MapGeometry.Build(_self: MapGeometry, definition: any): Model
 
 	addRoom(model, palette, 0, 0, string.len(definition.Id))
 	ZoneBuilder.Build(model, palette.Accent or Color3.fromRGB(130, 40, 40))
+	MapDecor.Build(model, definition, palette)
 
 	-- A compact theme-specific silhouette. It is decorative and cannot block or damage movement.
 	local landmark = model:FindFirstChild("Landmark", true)

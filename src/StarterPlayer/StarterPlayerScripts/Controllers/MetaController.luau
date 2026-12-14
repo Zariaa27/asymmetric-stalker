@@ -4,70 +4,92 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local NetClient = require(ReplicatedStorage.Shared.Net.NetClient)
+local UiKit = require(script.Parent.UiKit)
 
 local MetaController = {}
+
+local Palette = UiKit.Palette
 
 local function panel(
 	parent: Instance,
 	name: string,
-	title: string
+	title: string,
+	accent: Color3
 ): { Frame: Frame, Title: TextLabel }
-	local frame = Instance.new("Frame")
-	frame.Name = name
-	frame.AnchorPoint = Vector2.new(0.5, 0.5)
-	frame.Position = UDim2.fromScale(0.5, 0.52)
-	frame.Size = UDim2.fromScale(0.78, 0.72)
-	frame.BackgroundColor3 = Color3.fromRGB(12, 12, 18)
-	frame.BackgroundTransparency = 0.05
-	frame.BorderSizePixel = 0
+	local frame = UiKit.panel(
+		parent,
+		name,
+		UDim2.fromScale(0.54, 0.5),
+		UDim2.fromScale(0.70, 0.74),
+		Vector2.new(0.5, 0.5)
+	)
 	frame.Visible = false
-	frame.Parent = parent
 
-	local heading = Instance.new("TextLabel")
-	heading.Name = "Title"
-	heading.Position = UDim2.fromScale(0.05, 0.04)
-	heading.Size = UDim2.fromScale(0.90, 0.10)
-	heading.BackgroundTransparency = 1
-	heading.Text = title
-	heading.TextColor3 = Color3.new(1, 1, 1)
-	heading.TextScaled = true
-	heading.Font = Enum.Font.GothamBold
-	heading.Parent = frame
+	local header = Instance.new("Frame")
+	header.Name = "Header"
+	header.Position = UDim2.fromScale(0.04, 0.035)
+	header.Size = UDim2.fromScale(0.92, 0.105)
+	header.BackgroundColor3 = accent
+	header.BorderSizePixel = 0
+	header.Parent = frame
+	UiKit.corner(header, UDim.new(0, 10))
+	UiKit.gradient(
+		header,
+		accent:Lerp(Color3.new(1, 1, 1), 0.12),
+		accent:Lerp(Palette.Panel, 0.35),
+		0
+	)
+
+	local heading = UiKit.label(
+		header,
+		"Title",
+		title,
+		UDim2.fromScale(0.04, 0.08),
+		UDim2.fromScale(0.92, 0.84),
+		Palette.Background
+	)
 	return { Frame = frame, Title = heading }
 end
 
-local function button(parent: Instance, name: string, position: UDim2, text: string): TextButton
-	local result = Instance.new("TextButton")
-	result.Name = name
-	result.Position = position
-	result.Size = UDim2.fromScale(0.84, 0.12)
-	result.BackgroundColor3 = Color3.fromRGB(52, 52, 62)
-	result.Text = text
-	result.TextScaled = true
-	result.Font = Enum.Font.GothamBold
-	result.TextColor3 = Color3.new(1, 1, 1)
-	result.Parent = parent
-	return result
+local function button(
+	parent: Instance,
+	name: string,
+	position: UDim2,
+	text: string,
+	color: Color3?
+): TextButton
+	return UiKit.button(
+		parent,
+		name,
+		text,
+		position,
+		UDim2.fromScale(0.84, 0.105),
+		color or Palette.PanelRaised
+	)
 end
 
 local function input(parent: Instance, name: string, position: UDim2, placeholder: string): TextBox
 	local result = Instance.new("TextBox")
 	result.Name = name
 	result.Position = position
-	result.Size = UDim2.fromScale(0.84, 0.12)
-	result.BackgroundColor3 = Color3.fromRGB(38, 38, 46)
-	result.TextColor3 = Color3.new(1, 1, 1)
+	result.Size = UDim2.fromScale(0.84, 0.105)
+	result.BackgroundColor3 = Color3.fromRGB(30, 26, 38)
+	result.TextColor3 = Palette.Text
 	result.PlaceholderText = placeholder
+	result.PlaceholderColor3 = Palette.Muted
 	result.Text = ""
 	result.TextScaled = true
 	result.ClearTextOnFocus = false
 	result.Font = Enum.Font.Gotham
+	result.BorderSizePixel = 0
 	result.Parent = parent
+	UiKit.corner(result, UDim.new(0, 10))
+	UiKit.stroke(result, Color3.fromRGB(92, 78, 108), 1, 0.4)
 	return result
 end
 
-function MetaController.new()
-	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+function MetaController.new(playerGuiOverride: Instance?)
+	local playerGui = playerGuiOverride or Players.LocalPlayer:WaitForChild("PlayerGui")
 	local old = playerGui:FindFirstChild("AsymmetricStalkerMeta")
 	if old ~= nil then
 		old:Destroy()
@@ -78,80 +100,139 @@ function MetaController.new()
 	gui.ResetOnSpawn = false
 	gui.Parent = playerGui
 
-	local shop = panel(gui, "Shop", "Shop / Catalog")
-	local crateButton =
-		button(shop.Frame, "Crate300", UDim2.fromScale(0.08, 0.20), "Standard Crate - 300 Coins")
-	local trailButton =
-		button(shop.Frame, "BasicTrail", UDim2.fromScale(0.08, 0.36), "Basic Trail - 150 Coins")
+	local shop = panel(gui, "Shop", "Shop / Catalog", Palette.Accent)
+	local crateButton = button(
+		shop.Frame,
+		"Crate300",
+		UDim2.fromScale(0.08, 0.20),
+		"◆  Standard Crate — 300 Coins",
+		Palette.Accent
+	)
+	local trailButton = button(
+		shop.Frame,
+		"BasicTrail",
+		UDim2.fromScale(0.08, 0.34),
+		"✦  Basic Trail — 150 Coins",
+		Palette.Violet
+	)
 	local shopStatus =
-		button(shop.Frame, "ShopStatus", UDim2.fromScale(0.08, 0.52), "Cosmetic items only")
+		button(shop.Frame, "ShopStatus", UDim2.fromScale(0.08, 0.48), "Cosmetic items only")
 	shopStatus.Active = false
-	button(shop.Frame, "CloseShop", UDim2.fromScale(0.08, 0.78), "Close")
+	button(shop.Frame, "CloseShop", UDim2.fromScale(0.08, 0.82), "Close", Palette.Danger)
 
-	local quests = panel(gui, "Quests", "Daily / Weekly Quests")
-	local surviveClaim =
-		button(quests.Frame, "ClaimSurvive", UDim2.fromScale(0.08, 0.20), "Claim: Survive 2 Rounds")
-	local stunClaim =
-		button(quests.Frame, "ClaimStun", UDim2.fromScale(0.08, 0.36), "Claim: Stun Hunter Twice")
-	local hunterClaim =
-		button(quests.Frame, "ClaimHunter", UDim2.fromScale(0.08, 0.52), "Claim: Win as Hunter")
-	local rerollButton =
-		button(quests.Frame, "Reroll", UDim2.fromScale(0.08, 0.66), "Reroll one daily quest")
-	button(quests.Frame, "CloseQuests", UDim2.fromScale(0.08, 0.82), "Close")
+	local quests = panel(gui, "Quests", "Daily / Weekly Quests", Palette.Teal)
+	local surviveClaim = button(
+		quests.Frame,
+		"ClaimSurvive",
+		UDim2.fromScale(0.08, 0.20),
+		"✓  Claim: Survive 2 Rounds",
+		Palette.Teal
+	)
+	local stunClaim = button(
+		quests.Frame,
+		"ClaimStun",
+		UDim2.fromScale(0.08, 0.34),
+		"✓  Claim: Stun Hunter Twice",
+		Palette.Teal
+	)
+	local hunterClaim = button(
+		quests.Frame,
+		"ClaimHunter",
+		UDim2.fromScale(0.08, 0.48),
+		"✓  Claim: Win as Hunter",
+		Palette.Teal
+	)
+	local rerollButton = button(
+		quests.Frame,
+		"Reroll",
+		UDim2.fromScale(0.08, 0.62),
+		"↻  Reroll one daily quest",
+		Palette.Violet
+	)
+	button(quests.Frame, "CloseQuests", UDim2.fromScale(0.08, 0.82), "Close", Palette.Danger)
 
-	local battlePass = panel(gui, "BattlePass", "Battle Pass - 50 Tiers")
+	local battlePass = panel(gui, "BattlePass", "Battle Pass — 50 Tiers", Palette.Violet)
 	local battlePassStatus = button(
 		battlePass.Frame,
 		"TierView",
 		UDim2.fromScale(0.08, 0.20),
-		"Free Track / Premium Track"
+		"★  Free Track / Premium Track",
+		Palette.PanelRaised
 	)
 	battlePassStatus.Active = false
-	button(battlePass.Frame, "CloseBattlePass", UDim2.fromScale(0.08, 0.78), "Close")
+	button(
+		battlePass.Frame,
+		"CloseBattlePass",
+		UDim2.fromScale(0.08, 0.82),
+		"Close",
+		Palette.Danger
+	)
 
-	local onboarding = panel(gui, "Onboarding", "Welcome to AsymmetricStalker")
+	local onboarding = panel(gui, "Onboarding", "Welcome to AsymmetricStalker", Palette.Gold)
 	button(
 		onboarding.Frame,
 		"StepRole",
 		UDim2.fromScale(0.08, 0.20),
-		"1. Hiders survive; Hunters eliminate"
+		"1.  Hiders survive; Hunters eliminate",
+		Palette.PanelRaised
 	)
 	button(
 		onboarding.Frame,
 		"StepMap",
-		UDim2.fromScale(0.08, 0.36),
-		"2. Explore and vote for a map"
+		UDim2.fromScale(0.08, 0.34),
+		"2.  Explore and vote for a map",
+		Palette.PanelRaised
 	)
 	button(
 		onboarding.Frame,
 		"StepMobile",
-		UDim2.fromScale(0.08, 0.52),
-		"3. Move, sprint, and use large touch buttons"
+		UDim2.fromScale(0.08, 0.48),
+		"3.  Move, sprint, and use large touch buttons",
+		Palette.PanelRaised
 	)
-	local completeTutorial =
-		button(onboarding.Frame, "CloseOnboarding", UDim2.fromScale(0.08, 0.78), "Start Playing")
+	local completeTutorial = button(
+		onboarding.Frame,
+		"CloseOnboarding",
+		UDim2.fromScale(0.08, 0.82),
+		"Start Playing",
+		Palette.Teal
+	)
 
-	local leaderboard = panel(gui, "Leaderboard", "Weekly Leaderboard")
+	local leaderboard = panel(gui, "Leaderboard", "Weekly Leaderboard", Palette.Blue)
 	local leaderboardRows = Instance.new("TextLabel")
 	leaderboardRows.Name = "Rows"
 	leaderboardRows.Position = UDim2.fromScale(0.08, 0.20)
-	leaderboardRows.Size = UDim2.fromScale(0.84, 0.55)
-	leaderboardRows.BackgroundTransparency = 1
+	leaderboardRows.Size = UDim2.fromScale(0.84, 0.52)
+	leaderboardRows.BackgroundColor3 = Color3.fromRGB(24, 22, 32)
+	leaderboardRows.BackgroundTransparency = 0.2
 	leaderboardRows.Text = "Request leaderboard to load"
 	leaderboardRows.TextWrapped = true
 	leaderboardRows.TextScaled = true
-	leaderboardRows.TextColor3 = Color3.new(1, 1, 1)
+	leaderboardRows.TextColor3 = Palette.Text
+	leaderboardRows.Font = Enum.Font.Gotham
 	leaderboardRows.Parent = leaderboard.Frame
-	local requestLeaderboard =
-		button(leaderboard.Frame, "RequestLeaderboard", UDim2.fromScale(0.08, 0.78), "Refresh")
+	UiKit.corner(leaderboardRows, UDim.new(0, 10))
+	UiKit.padding(leaderboardRows, 10)
+	local requestLeaderboard = button(
+		leaderboard.Frame,
+		"RequestLeaderboard",
+		UDim2.fromScale(0.08, 0.80),
+		"↻  Refresh",
+		Palette.Blue
+	)
 
-	local report = panel(gui, "Report", "Report a Player")
+	local report = panel(gui, "Report", "Report a Player", Palette.Danger)
 	local targetId =
 		input(report.Frame, "TargetUserId", UDim2.fromScale(0.08, 0.20), "Target user id")
-	local reason = input(report.Frame, "Reason", UDim2.fromScale(0.08, 0.36), "Reason (3-32 chars)")
-	local submitReport =
-		button(report.Frame, "SubmitReport", UDim2.fromScale(0.08, 0.54), "Submit report")
-	button(report.Frame, "CloseReport", UDim2.fromScale(0.08, 0.78), "Close")
+	local reason = input(report.Frame, "Reason", UDim2.fromScale(0.08, 0.34), "Reason (3-32 chars)")
+	local submitReport = button(
+		report.Frame,
+		"SubmitReport",
+		UDim2.fromScale(0.08, 0.52),
+		"!  Submit report",
+		Palette.Danger
+	)
+	button(report.Frame, "CloseReport", UDim2.fromScale(0.08, 0.82), "Close")
 
 	local panels = {
 		shop.Frame,
@@ -163,30 +244,29 @@ function MetaController.new()
 	}
 	local nav = Instance.new("Frame")
 	nav.Name = "MetaNav"
-	nav.AnchorPoint = Vector2.new(0, 1)
-	nav.Position = UDim2.fromScale(0.02, 0.99)
-	nav.Size = UDim2.fromScale(0.94, 0.10)
+	nav.AnchorPoint = Vector2.new(0, 0.5)
+	nav.Position = UDim2.fromScale(0.018, 0.52)
+	nav.Size = UDim2.fromScale(0.095, 0.68)
 	nav.BackgroundTransparency = 1
 	nav.Parent = gui
 
 	local navEntries = {
-		{ Name = "Shop", Frame = shop.Frame },
-		{ Name = "Quests", Frame = quests.Frame },
-		{ Name = "Pass", Frame = battlePass.Frame },
-		{ Name = "Board", Frame = leaderboard.Frame },
-		{ Name = "Report", Frame = report.Frame },
+		{ Name = "Shop", Glyph = "◆", Color = Palette.Accent, Frame = shop.Frame },
+		{ Name = "Quests", Glyph = "✓", Color = Palette.Teal, Frame = quests.Frame },
+		{ Name = "Pass", Glyph = "★", Color = Palette.Violet, Frame = battlePass.Frame },
+		{ Name = "Board", Glyph = "▲", Color = Palette.Blue, Frame = leaderboard.Frame },
+		{ Name = "Report", Glyph = "!", Color = Palette.Danger, Frame = report.Frame },
 	}
 	for index, entry in navEntries do
-		local navButton = Instance.new("TextButton")
-		navButton.Name = entry.Name
-		navButton.Position = UDim2.fromScale((index - 1) * 0.195, 0)
-		navButton.Size = UDim2.fromScale(0.185, 1)
-		navButton.Text = entry.Name
-		navButton.TextScaled = true
-		navButton.Font = Enum.Font.GothamBold
-		navButton.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
-		navButton.TextColor3 = Color3.new(1, 1, 1)
-		navButton.Parent = nav
+		local navButton = UiKit.button(
+			nav,
+			entry.Name,
+			`{entry.Glyph}\n{entry.Name}`,
+			UDim2.fromScale(0, (index - 1) * 0.195),
+			UDim2.fromScale(1, 0.175),
+			entry.Color
+		)
+		UiKit.setCorner(navButton, UDim.new(0, 14))
 		navButton.Activated:Connect(function()
 			for _, frame in panels do
 				frame.Visible = false

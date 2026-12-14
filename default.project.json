@@ -54,8 +54,8 @@
             "Size": [256, 1, 256],
             "Position": [0, -0.5, 0],
             "Anchored": true,
-            "Material": "Slate",
-            "Color": [0.16, 0.16, 0.18]
+            "Material": "WoodPlanks",
+            "Color": [0.25, 0.18, 0.14]
           }
         },
         "Spawn": {
@@ -66,8 +66,8 @@
             "Anchored": true,
             "Neutral": true,
             "Enabled": true,
-            "Material": "Slate",
-            "Color": [0.2, 0.2, 0.24]
+            "Material": "WoodPlanks",
+            "Color": [0.34, 0.25, 0.19]
           }
         }
       }
@@ -75,7 +75,19 @@
     "Lighting": {
       "$className": "Lighting",
       "$properties": {
-        "Technology": "Future"
+        "Technology": "Future",
+        "Brightness": 2.4,
+        "ClockTime": 18,
+        "Ambient": [0.34, 0.27, 0.23],
+        "OutdoorAmbient": [0.48, 0.38, 0.33],
+        "EnvironmentDiffuseScale": 0.7,
+        "EnvironmentSpecularScale": 0.4,
+        "ExposureCompensation": 0.15,
+        "GlobalShadows": true,
+        "ShadowSoftness": 0.4,
+        "FogColor": [0.23, 0.16, 0.14],
+        "FogStart": 40,
+        "FogEnd": 420
       }
     }
   }
