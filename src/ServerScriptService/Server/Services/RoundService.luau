@@ -215,6 +215,16 @@ function RoundService:KnitStart()
 	end))
 	self._playerCount = #Players:GetPlayers()
 
+	local modeService = self:_GetModeService()
+	if modeService ~= nil then
+		self._trove:Add(modeService.Changed:Connect(function()
+			self._playerCount = #Players:GetPlayers()
+			if self._director:GetState() == "WaitingForPlayers" then
+				self._director:Update(serverNow())
+			end
+		end))
+	end
+
 	self:_Broadcast(self._director:GetSnapshot(serverNow()))
 
 	local scheduler = Scheduler.GetShared()
@@ -236,6 +246,13 @@ end
 
 function RoundService:EndHunt(reason: string): boolean
 	return self._director:EndHunt(reason, serverNow())
+end
+
+function RoundService:RequestModeStart(): boolean
+	if self._director:GetState() ~= "WaitingForPlayers" then
+		return false
+	end
+	return self._director:Update(serverNow())
 end
 
 function RoundService:GetState(): string

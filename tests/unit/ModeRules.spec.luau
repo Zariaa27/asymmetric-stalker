@@ -51,6 +51,24 @@ return function(h: any)
 		assert(ModeRules.Sanitize("Administrator") == nil, "unknown mode must be rejected")
 	end)
 
+	h:Test("solo choice and multiplayer readiness are immediate start decisions", function()
+		local soloChoice: { ModeRules.Choice } = { { Id = 1, Choice = "Solo" } }
+		assert(
+			ModeRules.CanStart(soloChoice, 1, 4, true),
+			"a lone explicit solo choice should request round start immediately"
+		)
+		local multiplayerChoice: { ModeRules.Choice } = {
+			{ Id = 1, Choice = "Multiplayer" },
+			{ Id = 2, Choice = "Multiplayer" },
+			{ Id = 3, Choice = "Multiplayer" },
+			{ Id = 4, Choice = "Multiplayer" },
+		}
+		assert(
+			ModeRules.CanStart(multiplayerChoice, 4, 4, true),
+			"four ready multiplayer players should request round start immediately"
+		)
+	end)
+
 	h:Test("mode config matches the server minimum roster", function()
 		assert(ModeConfig.MinMultiplayerPlayers == 4, "mode roster should use configured minimum")
 		assert(ModeConfig.SoloEnabled, "solo mode should be enabled")
