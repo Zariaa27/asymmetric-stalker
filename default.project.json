@@ -23,6 +23,12 @@
         "$path": "src/ServerScriptService/Server"
       }
     },
+    "Players": {
+      "$className": "Players",
+      "$properties": {
+        "MaxPlayers": 12
+      }
+    },
     "ServerStorage": {
       "$className": "ServerStorage",
       "Maps": {

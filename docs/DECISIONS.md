@@ -68,3 +68,18 @@ an item from the catalog removes it from saves on the next load.
 and survive leave/rejoin inside one playtest session.
 **Cost:** Studio data is not the live profile; integration checks that need persistence run in a
 published test place.
+
+## ADR-012 — Single scheduler and pure round director
+**Status:** accepted
+**Decision:** Gameplay systems register prioritized work with one shared `Scheduler`; round flow is
+a pure `RoundDirector` with an injected clock and `StateMachine`, while `RoundService` only adapts
+Knit lifecycle and networking.
+**Why:** A single Heartbeat loop keeps the 60 FPS target predictable, and a pure director makes
+phase timing and the 10-round/empty-server paths deterministic and testable.
+
+## ADR-013 — Twelve-map launch floor
+**Status:** accepted
+**Decision:** The released game will have at least 12 maps, and each `MapDef` must declare
+`MaxPlayers = 12` and pass 12-player reachability/OOB/teleport checks.
+**Why:** Twelve-player support is a server and gameplay invariant, not a placeholder capacity target.
+Maps can ship in milestone slices, but the launch roster must not fall below 12 maps.

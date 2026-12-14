@@ -11,6 +11,9 @@ require("./unit/Validators.spec")(h)
 require("./unit/Fuzz.spec")(h)
 require("./unit/ProfileSanitizer.spec")(h)
 require("./unit/ProfileMigration.spec")(h)
+require("./unit/StateMachine.spec")(h)
+require("./unit/Scheduler.spec")(h)
+require("./unit/RoundDirector.spec")(h)
 
 local failures = h:Run()
 if failures > 0 then

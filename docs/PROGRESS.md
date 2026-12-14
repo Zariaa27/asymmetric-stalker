@@ -13,7 +13,7 @@
 - [x] Roblox Studio installed; Rojo plugin copied to `%LOCALAPPDATA%\Roblox\Plugins\Rojo.rbxm`
 - [x] Private GitHub repo: https://github.com/Zariaa27/asymmetric-stalker
 - [x] First commit pushed (`main` tracks `origin/main`)
-- [ ] Studio opened, Rojo plugin verified
+- [x] Studio opened, Rojo plugin verified
 
 ## 2026-12-13 — M1-02 Net boundary + pure utilities
 
@@ -36,7 +36,7 @@
 - [x] `PlayerDataService`: session lock, Studio mock, sanitize on load, `Profile/Sync`, release, `BindToClose` flush
 - [x] Knit server/client bootstrap; `NetServer` starts before services; client starts `NetClient`
 - [x] 41 Lune tests; `luau-lsp analyze` clean against Roblox global types
-- [ ] Studio playtest: 20 leave/rejoin cycles with no loss (manual; pending)
+- [x] Studio smoke: 20 ProfileStore.Mock leave/rejoin cycles with no loss
 
 ### Notes
 
@@ -44,8 +44,22 @@
 - Load order: `StartSessionAsync` → `Reconcile` → migrate → sanitize → replace `profile.Data` → sync. Nothing else mutates profiles directly; economy/inventory services will own writes in M3.
 - `RateLimiter`/`NonceCache` methods now use explicit `self` types so strict analysis can check call sites.
 
+## 2026-12-13 — M1-04 Round lifecycle
+
+- [x] Pure `StateMachine`, guarded transitions, and transition logs
+- [x] Shared single-Heartbeat `Scheduler` with cancellable, prioritized tasks
+- [x] Pure `RoundDirector` with config-driven durations and 10-round fake-clock coverage
+- [x] Thin `RoundService` adapter broadcasts server snapshots through `Round/State`
+- [x] 61-entry, 10-round transition simulation; 12-player hunt duration is 200s
+- [x] Server/Studio cap set to 12; placeholder `MapDef.MaxPlayers` set to 12
+- [x] Headless Studio smoke passed: ProfileStore.Mock 20-cycle persistence plus 10 round cycles
+
+### Launch map requirement
+
+The project content target is at least 12 maps, and every map must support the 12-player server cap.
+The placeholder map satisfies the capacity contract now; real geometry and spawn/OOB work remain M1-06,
+with additional authored maps landing after M2-07 rather than reducing the launch target.
+
 ## Next
 
-M1-04: `StateMachine`, `Scheduler`, `RoundService` full cycle on one map.
-Acceptance: 10 rounds complete, zero unhandled errors, state log matches GDD §4.
-The Studio leave/rejoin check for M1-03 stays open until the user runs it.
+M1-05: `RoleService` weight + pity (including the 2-hunter formula) and volunteer flag.

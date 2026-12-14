@@ -19,7 +19,11 @@ Open `build/game.rbxlx` in Studio, or use the Rojo plugin with `rojo serve`.
 
 ```powershell
 node scripts/verify.mjs
+node scripts/studio-smoke.mjs  # fresh local place + logged-in Studio, 20 data cycles + 10 rounds
 ```
+
+The server cap is 12 players, and the launch map target is at least 12 maps. Every map must
+declare `MaxPlayers = 12` and pass 12-player reachability/spawn checks.
 
 Or run the steps individually:
 
