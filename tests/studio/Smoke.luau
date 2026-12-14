@@ -111,6 +111,11 @@ local function run()
 	check(soloDirector:Update(os.clock()), "solo request should start an intermission immediately")
 	check(soloDirector:GetState() == "Intermission", "solo request should leave WaitingForPlayers")
 	check(
+		ModeRules.ReadyLabel("Solo", ModeRules.Count(soloChoice), 4)
+			== "SOLO · AI stalker is coming",
+		"solo status should broadcast a valid ready label"
+	)
+	check(
 		ModeConfig.MinMultiplayerPlayers == GameConfig.MinPlayersToStart,
 		"mode roster must match round minimum"
 	)

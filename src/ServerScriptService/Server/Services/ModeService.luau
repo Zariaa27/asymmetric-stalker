@@ -27,6 +27,7 @@ function ModeService:KnitInit()
 end
 
 function ModeService:KnitStart()
+	print("[AsymmetricStalker] ModeService:KnitStart")
 	local trove: any = self._trove
 	trove:Add(NetServer.On("Round/ChooseMode", function(player: Player, payload: any)
 		if type(payload) ~= "table" then
