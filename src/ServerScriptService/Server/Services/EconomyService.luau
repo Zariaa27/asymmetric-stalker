@@ -4,7 +4,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local NetServer = require(ReplicatedStorage.Shared.Net.NetServer)
-local EconomyLedger = require(script.Parent.Parent.Systems.EconomyLedger)
 local PayoutCalculator = require(script.Parent.Parent.Systems.PayoutCalculator)
 local CrateRules = require(script.Parent.Parent.Systems.CrateRules)
 
@@ -20,89 +19,43 @@ function EconomyService:KnitStart()
 			self:OpenCrate(player, payload.crateId, payload.qty)
 		end
 	end)
-	NetServer.On("Quest/Claim", function(player: Player, payload: any)
-		if type(payload) == "table" then
-			self:ClaimQuest(player, payload.questId)
-		end
-	end)
 end
 
 function EconomyService:GrantCoins(player: Player, amount: number): boolean
-	local playerData = Knit.GetService("PlayerDataService")
-	local data = playerData:GetData(player)
-	if type(data) ~= "table" or type(data.Currencies) ~= "table" then
-		return false
+	local granted = Knit.GetService("PlayerDataService"):AdjustCoins(player, amount, true)
+	if granted then
+		NetServer.Fire(player, "Economy/Payout", {
+			coins = amount,
+			breakdown = { Grant = amount },
+		})
 	end
-	local result = EconomyLedger.AddCoins(data.Currencies.Coins, data.Currencies.Shards, amount)
-	data.Currencies.Coins = result.Coins
-	data.Currencies.Shards = result.Shards
-	NetServer.Fire(player, "Economy/Payout", {
-		coins = amount,
-		breakdown = { Grant = amount },
-	})
-	return true
+	return granted
 end
 
 function EconomyService:SpendCoins(player: Player, amount: number): boolean
-	local playerData = Knit.GetService("PlayerDataService")
-	local data = playerData:GetData(player)
-	if type(data) ~= "table" or type(data.Currencies) ~= "table" then
-		return false
-	end
-	local result = EconomyLedger.SpendCoins(data.Currencies.Coins, data.Currencies.Shards, amount)
-	if not result.Conserved then
-		return false
-	end
-	data.Currencies.Coins = result.Coins
-	data.Currencies.Shards = result.Shards
-	return true
+	return Knit.GetService("PlayerDataService"):AdjustCoins(player, -amount, true)
 end
 
 function EconomyService:OpenCrate(player: Player, crateId: any, qty: any): boolean
 	if type(crateId) ~= "string" or type(qty) ~= "number" or qty < 1 or qty > 10 then
 		return false
 	end
-	local playerData = Knit.GetService("PlayerDataService")
-	local data = playerData:GetData(player)
-	if type(data) ~= "table" or type(data.Inventory) ~= "table" then
-		return false
-	end
-	local owned = data.Inventory.Crates[crateId] or 0
 	qty = math.floor(qty)
-	if owned < qty then
-		return false
-	end
-	data.Inventory.Crates[crateId] = owned - qty
-
-	local rarityCounts: { [string]: number } = {}
+	local drops = {}
 	for _ = 1, qty do
 		local rarity = CrateRules.Roll(math.random())
-		rarityCounts[rarity] = (rarityCounts[rarity] or 0) + 1
+		table.insert(drops, CrateRules.SelectItem(rarity))
 	end
-	for rarity, count in rarityCounts do
-		data.Currencies.Shards = EconomyLedger.ClampShards(
-			data.Currencies.Shards + CrateRules.DuplicateShards(rarity) * count
-		)
+	local outcomes = Knit.GetService("PlayerDataService"):OpenCrates(player, crateId, drops)
+	if outcomes == nil then
+		return false
 	end
-	NetServer.Fire(player, "Shop/Result", { nonce = "", ok = true, itemId = crateId })
+	NetServer.Fire(
+		player,
+		"Shop/Result",
+		{ nonce = "", ok = true, itemId = crateId, outcomes = outcomes }
+	)
 	return true
-end
-
-function EconomyService:ClaimQuest(player: Player, questId: any): boolean
-	if type(questId) ~= "string" then
-		return false
-	end
-	local playerData = Knit.GetService("PlayerDataService")
-	local data = playerData:GetData(player)
-	if type(data) ~= "table" or type(data.Quests) ~= "table" then
-		return false
-	end
-	local quest = data.Quests.Daily[questId] or data.Quests.Weekly[questId]
-	if type(quest) ~= "table" or quest.Claimed then
-		return false
-	end
-	quest.Claimed = true
-	return self:GrantCoins(player, 60)
 end
 
 function EconomyService:AddMastery(player: Player, classId: string, xp: number): boolean
@@ -124,6 +77,25 @@ end
 function EconomyService:AwardRound(player: Player, context: any): number
 	if type(context) ~= "table" then
 		return 0
+	end
+	local questService = Knit.GetService("QuestService")
+	if context.Participation == true then
+		questService:RecordEvent(player, "SurviveRounds", 1)
+		questService:RecordEvent(player, "WeeklyRounds", 1)
+	end
+	if type(context.Stun) == "number" and context.Stun > 0 then
+		questService:RecordEvent(player, "StunHunter", context.Stun)
+	end
+	if context.Role == "Hunter" and context.Won == true then
+		questService:RecordEvent(player, "WinHunter", 1)
+	end
+	local playerData = Knit.GetService("PlayerDataService")
+	local data = playerData:GetData(player)
+	if type(data) == "table" and type(data.Equipped) == "table" then
+		local masteryClass = if context.Role == "Hunter"
+			then data.Equipped.StalkerClass
+			else data.Equipped.HiderClass
+		Knit.GetService("MasteryService"):AddXP(player, masteryClass, 100)
 	end
 	local payout =
 		PayoutCalculator.Calculate(context, require(ReplicatedStorage.Shared.Config.EconomyConfig))

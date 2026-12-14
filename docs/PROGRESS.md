@@ -168,6 +168,10 @@ All M1 slices through M1-08 are complete. The milestone is ready for tag `m1-don
 - [x] Server EconomyService, InventoryService, QuestService, MasteryService, and receipt-safe MonetizationService
 - [x] Product IDs remain zero until supplied from Roblox Creator Hub
 - [x] 139 unit tests passing; strict analysis, verification, and Studio smoke pass
+- [x] Atomic quest claim checks completion and prevents duplicate reward grants
+- [x] One UTC daily reroll, validated by PlayerDataService
+- [x] Crates award catalog items or duplicate Shards and save atomically
+- [x] Shop buys use server catalog prices and atomic profile purchase mutation
 
 ## 2026-12-13 — M4 Live ops foundations
 

@@ -6,6 +6,10 @@ function RetentionRules.UtcDate(timestamp: number): string
 	return os.date("!%Y-%m-%d", timestamp)
 end
 
+function RetentionRules.UtcWeek(timestamp: number): string
+	return os.date("!%Y-W%W", timestamp)
+end
+
 function RetentionRules.ClaimDaily(
 	progress: { [string]: number },
 	questTargets: { [string]: number }

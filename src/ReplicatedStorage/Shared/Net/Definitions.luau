@@ -53,6 +53,8 @@ local Definitions: { [string]: RemoteDefinition } = {
 	["Morph/Result"] = { Direction = "ServerToClient" },
 	["Profile/Sync"] = { Direction = "ServerToClient" },
 	["Economy/Payout"] = { Direction = "ServerToClient" },
+	["Leaderboard/Update"] = { Direction = "ServerToClient" },
+	["BattlePass/State"] = { Direction = "ServerToClient" },
 	["Shop/Result"] = { Direction = "ServerToClient" },
 	["Notify"] = { Direction = "ServerToClient" },
 	["AntiCheat/Correction"] = { Direction = "ServerToClient" },
@@ -61,6 +63,7 @@ local Definitions: { [string]: RemoteDefinition } = {
 	["Round/Vote"] = {
 		Direction = "ClientToServer",
 		RateLimit = { Rate = 2, Burst = 4 },
+		RequiresNonce = true,
 		Validate = function(payload: any): boolean
 			return Validators.IsTableShape(payload, {
 				mapId = function(value: any): boolean
@@ -72,6 +75,7 @@ local Definitions: { [string]: RemoteDefinition } = {
 	["Round/VolunteerHunter"] = {
 		Direction = "ClientToServer",
 		RateLimit = { Rate = 1, Burst = 2 },
+		RequiresNonce = true,
 		Validate = function(payload: any): boolean
 			return Validators.IsTableShape(payload, { enabled = Validators.IsBoolean })
 		end,
@@ -79,8 +83,9 @@ local Definitions: { [string]: RemoteDefinition } = {
 	["Combat/Attack"] = {
 		Direction = "ClientToServer",
 		RateLimit = { Rate = 3, Burst = 5 },
+		RequiresNonce = true,
 		Validate = function(payload: any): boolean
-			return payload == nil
+			return Validators.IsTableShape(payload, {})
 		end,
 	},
 	["Gadget/Use"] = {
@@ -109,8 +114,9 @@ local Definitions: { [string]: RemoteDefinition } = {
 	["Morph/Exit"] = {
 		Direction = "ClientToServer",
 		RateLimit = { Rate = 1, Burst = 2 },
+		RequiresNonce = true,
 		Validate = function(payload: any): boolean
-			return payload == nil
+			return Validators.IsTableShape(payload, {})
 		end,
 	},
 	["Emote/Play"] = {
@@ -167,11 +173,32 @@ local Definitions: { [string]: RemoteDefinition } = {
 			})
 		end,
 	},
+	["Quest/Reroll"] = {
+		Direction = "ClientToServer",
+		RateLimit = { Rate = 1, Burst = 2 },
+		RequiresNonce = true,
+		Validate = function(payload: any): boolean
+			return Validators.IsTableShape(payload, {
+				questId = function(value: any): boolean
+					return Validators.IsString(value, 32)
+				end,
+			})
+		end,
+	},
 	["Settings/Update"] = {
 		Direction = "ClientToServer",
 		RateLimit = { Rate = 2, Burst = 4 },
+		RequiresNonce = true,
 		Validate = function(payload: any): boolean
 			return Validators.IsPartialTable(payload, SETTINGS_SPEC)
+		end,
+	},
+	["Onboarding/Complete"] = {
+		Direction = "ClientToServer",
+		RateLimit = { Rate = 1, Burst = 2 },
+		RequiresNonce = true,
+		Validate = function(payload: any): boolean
+			return Validators.IsTableShape(payload, {})
 		end,
 	},
 	["Report/Submit"] = {
@@ -192,13 +219,15 @@ local Definitions: { [string]: RemoteDefinition } = {
 	["Leaderboard/Request"] = {
 		Direction = "ClientToServer",
 		RateLimit = { Rate = 1, Burst = 2 },
+		RequiresNonce = true,
 		Validate = function(payload: any): boolean
-			return payload == nil
+			return Validators.IsTableShape(payload, {})
 		end,
 	},
 	["Radio/Set"] = {
 		Direction = "ClientToServer",
 		RateLimit = { Rate = 1, Burst = 2 },
+		RequiresNonce = true,
 		Validate = function(payload: any): boolean
 			return Validators.IsTableShape(payload, {
 				stationId = function(value: any): boolean

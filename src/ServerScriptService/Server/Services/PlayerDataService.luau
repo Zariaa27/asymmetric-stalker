@@ -13,6 +13,9 @@ local ProfileConfig = require(ReplicatedStorage.Shared.Config.ProfileConfig)
 local NetServer = require(ReplicatedStorage.Shared.Net.NetServer)
 local PlayerData = require(ReplicatedStorage.Shared.Types.PlayerData)
 local ProfileSanitizer = require(script.Parent.Parent.Systems.ProfileSanitizer)
+local EconomyLedger = require(script.Parent.Parent.Systems.EconomyLedger)
+local CrateRules = require(script.Parent.Parent.Systems.CrateRules)
+local QuestRules = require(script.Parent.Parent.Systems.QuestRules)
 
 type Profile = any
 
@@ -204,6 +207,246 @@ end
 
 function PlayerDataService:IsLoaded(player: Player): boolean
 	return profiles[player] ~= nil
+end
+
+function PlayerDataService:AdjustCoins(player: Player, delta: number, saveNow: boolean?): boolean
+	local profile = profiles[player]
+	if
+		profile == nil
+		or type(delta) ~= "number"
+		or delta ~= delta
+		or delta == math.huge
+		or delta == -math.huge
+	then
+		return false
+	end
+	local data = profile.Data
+	if type(data) ~= "table" or type(data.Currencies) ~= "table" then
+		return false
+	end
+	local result
+	if delta >= 0 then
+		result = EconomyLedger.AddCoins(data.Currencies.Coins, data.Currencies.Shards, delta)
+	else
+		result = EconomyLedger.SpendCoins(data.Currencies.Coins, data.Currencies.Shards, -delta)
+	end
+	if not result.Conserved then
+		return false
+	end
+	data.Currencies.Coins = result.Coins
+	data.Currencies.Shards = result.Shards
+	if saveNow then
+		profile:Save()
+	end
+	NetServer.Fire(player, "Profile/Sync", { data = data })
+	return true
+end
+
+function PlayerDataService:ApplyPurchase(
+	player: Player,
+	category: string,
+	itemId: string,
+	quantity: number,
+	cost: number
+): boolean
+	local profile = profiles[player]
+	if profile == nil or type(profile.Data) ~= "table" then
+		return false
+	end
+	local data = profile.Data
+	local catalog: any = CosmeticCatalog
+	local catalogCategory = catalog[category]
+	if type(catalogCategory) ~= "table" or catalogCategory[itemId] ~= true then
+		return false
+	end
+	if
+		quantity < 1
+		or quantity > 10
+		or quantity ~= math.floor(quantity)
+		or cost < 0
+		or cost ~= math.floor(cost)
+	then
+		return false
+	end
+	if category ~= "Crates" and category ~= "Keys" and quantity ~= 1 then
+		return false
+	end
+	local spent = EconomyLedger.SpendCoins(data.Currencies.Coins, data.Currencies.Shards, cost)
+	if not spent.Conserved then
+		return false
+	end
+	data.Currencies.Coins = spent.Coins
+	if category == "Crates" or category == "Keys" then
+		data.Inventory[category][itemId] = (data.Inventory[category][itemId] or 0) + quantity
+	else
+		data.Inventory[category][itemId] = true
+	end
+	profile:Save()
+	NetServer.Fire(player, "Profile/Sync", { data = data })
+	return true
+end
+
+function PlayerDataService:OpenCrates(
+	player: Player,
+	crateId: string,
+	drops: { CrateRules.ItemDrop }
+): { any }?
+	local profile = profiles[player]
+	if profile == nil or type(profile.Data) ~= "table" then
+		return nil
+	end
+	local data = profile.Data
+	local count = data.Inventory.Crates[crateId] or 0
+	if count < #drops or #drops == 0 then
+		return nil
+	end
+	local cosmeticCatalog: any = CosmeticCatalog
+	for _, drop in drops do
+		local category = cosmeticCatalog[drop.Category]
+		if type(category) ~= "table" or category[drop.Id] ~= true then
+			return nil
+		end
+	end
+
+	data.Inventory.Crates[crateId] = count - #drops
+	local outcomes = {}
+	for _, drop in drops do
+		local inventory = data.Inventory[drop.Category]
+		if inventory[drop.Id] == true then
+			local shards = CrateRules.DuplicateShards(drop.Rarity)
+			data.Currencies.Shards = EconomyLedger.ClampShards(data.Currencies.Shards + shards)
+			table.insert(outcomes, { Id = drop.Id, Duplicate = true, Shards = shards })
+		else
+			inventory[drop.Id] = true
+			table.insert(outcomes, { Id = drop.Id, Duplicate = false, Shards = 0 })
+		end
+	end
+	profile:Save()
+	NetServer.Fire(player, "Profile/Sync", { data = data })
+	return outcomes
+end
+
+function PlayerDataService:RefreshQuests(
+	player: Player,
+	dailyDate: string,
+	weeklyDate: string,
+	dailyTemplate: { [string]: any },
+	weeklyTemplate: { [string]: any }
+): boolean
+	local profile = profiles[player]
+	if profile == nil or type(profile.Data) ~= "table" or type(profile.Data.Quests) ~= "table" then
+		return false
+	end
+	local quests = profile.Data.Quests
+	if quests.DailyDate ~= dailyDate then
+		quests.DailyDate = dailyDate
+		quests.Daily = table.clone(dailyTemplate)
+		for questId, quest in quests.Daily do
+			quests.Daily[questId] = table.clone(quest)
+		end
+	end
+	if quests.WeeklyDate ~= weeklyDate then
+		quests.WeeklyDate = weeklyDate
+		quests.Weekly = table.clone(weeklyTemplate)
+		for questId, quest in quests.Weekly do
+			quests.Weekly[questId] = table.clone(quest)
+		end
+	end
+	return true
+end
+
+function PlayerDataService:ProgressQuest(
+	player: Player,
+	period: string,
+	questId: string,
+	amount: number
+): boolean
+	local profile = profiles[player]
+	if profile == nil or type(profile.Data) ~= "table" or type(profile.Data.Quests) ~= "table" then
+		return false
+	end
+	local bucket = if period == "Weekly"
+		then profile.Data.Quests.Weekly
+		else profile.Data.Quests.Daily
+	if type(bucket) ~= "table" then
+		return false
+	end
+	local quest = bucket[questId]
+	if type(quest) ~= "table" or quest.Claimed == true then
+		return false
+	end
+	quest.Progress = math.max(0, (quest.Progress or 0) + math.max(0, math.floor(amount)))
+	NetServer.Fire(player, "Profile/Sync", { data = profile.Data })
+	return true
+end
+
+function PlayerDataService:ClaimQuestReward(
+	player: Player,
+	period: string,
+	questId: string,
+	target: number,
+	rewardCoins: number,
+	rewardCrates: number
+): boolean
+	local profile = profiles[player]
+	if profile == nil or type(profile.Data) ~= "table" then
+		return false
+	end
+	local data = profile.Data
+	local quests = data.Quests
+	local bucket = if period == "Weekly" then quests.Weekly else quests.Daily
+	local quest = if type(bucket) == "table" then bucket[questId] else nil
+	if
+		type(quest) ~= "table"
+		or not QuestRules.CanClaim(quest.Progress or 0, target, quest.Claimed == true)
+	then
+		return false
+	end
+	quest.Claimed = true
+	data.Currencies.Coins = math.clamp(
+		data.Currencies.Coins + math.max(0, math.floor(rewardCoins)),
+		0,
+		ProfileConfig.Bounds.Coins
+	)
+	if rewardCrates > 0 then
+		data.Inventory.Crates.Standard = (data.Inventory.Crates.Standard or 0) + rewardCrates
+	end
+	profile:Save()
+	NetServer.Fire(player, "Profile/Sync", { data = data })
+	NetServer.Fire(player, "Economy/Payout", {
+		coins = rewardCoins,
+		breakdown = { Quest = rewardCoins },
+	})
+	return true
+end
+
+function PlayerDataService:RerollDailyQuest(
+	player: Player,
+	questId: string,
+	replacementId: string,
+	replacementTarget: number
+): boolean
+	local profile = profiles[player]
+	if profile == nil or type(profile.Data) ~= "table" or type(profile.Data.Quests) ~= "table" then
+		return false
+	end
+	local daily = profile.Data.Quests.Daily
+	local oldQuest = daily[questId]
+	if not QuestRules.CanReroll(oldQuest, daily) then
+		return false
+	end
+	if daily[replacementId] ~= nil then
+		return false
+	end
+	daily[questId] = nil
+	daily[replacementId] = {
+		Progress = 0,
+		Claimed = false,
+		Rerolled = true,
+		Target = math.max(1, math.floor(replacementTarget)),
+	}
+	NetServer.Fire(player, "Profile/Sync", { data = profile.Data })
+	return true
 end
 
 function PlayerDataService:UpdateSettings(player: Player, partial: any): boolean
