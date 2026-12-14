@@ -11,6 +11,8 @@ local Trove = require(ReplicatedStorage.Packages.Trove)
 local MapCatalog = require(ServerStorage.Maps.MapCatalog)
 local MapConfig = require(ReplicatedStorage.Shared.Config.MapConfig)
 local MapGeometry = require(script.Parent.Parent.Systems.MapGeometry)
+local MapEnvironment = require(script.Parent.Parent.Systems.MapEnvironment)
+local MapReadiness = require(script.Parent.Parent.Systems.MapReadiness)
 local OutOfBoundsRecovery = require(script.Parent.Parent.Systems.OutOfBoundsRecovery)
 local Scheduler = require(ReplicatedStorage.Shared.Util.Scheduler)
 
@@ -108,6 +110,16 @@ function MapService:LoadMap(mapId: string): Model
 	model.Parent = Workspace
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	mapTrove:Add(model)
+
+	MapEnvironment.Apply(definition)
+	mapTrove:Add(function()
+		MapEnvironment.Clear()
+	end)
+
+	local audit = MapReadiness.Audit(model, definition)
+	if not audit.Passed then
+		warn(`[Map] readiness audit failed: {audit.MapId}, {audit.PartCount} parts`)
+	end
 
 	self._activeMap = model
 	for _, player in Players:GetPlayers() do

@@ -15,6 +15,8 @@ export type MapGeometry = {
 	) -> Part,
 }
 
+local ZoneBuilder = require(script.Parent.ZoneBuilder)
+
 local MapGeometry = {}
 MapGeometry.__index = MapGeometry
 
@@ -61,59 +63,76 @@ local function addRoom(model: Model, palette: Palette, cx: number, cz: number, t
 	local wallColor = palette.Wall or Color3.fromRGB(62, 58, 66)
 	createPart(
 		model,
-		`Floor`,
-		Vector3.new(48, 1, 48),
+		"Floor",
+		Vector3.new(96, 1, 96),
 		CFrame.new(cx, 0, cz),
 		floorColor,
 		Enum.Material.Slate
 	)
+
+	-- Four walls with wide gateway openings. The central floor remains connected for mobile camera and movement.
 	createPart(
 		model,
-		`Wall_N`,
-		Vector3.new(48, 12, 1),
-		CFrame.new(cx, 6, cz - 24),
+		"Wall_N",
+		Vector3.new(96, 12, 1),
+		CFrame.new(cx, 6, cz - 48),
 		wallColor,
 		Enum.Material.Brick
 	)
 	createPart(
 		model,
-		`Wall_S`,
-		Vector3.new(48, 12, 1),
-		CFrame.new(cx, 6, cz + 24),
+		"Wall_S",
+		Vector3.new(96, 12, 1),
+		CFrame.new(cx, 6, cz + 48),
 		wallColor,
 		Enum.Material.Brick
 	)
 	createPart(
 		model,
-		`Wall_W`,
-		Vector3.new(1, 12, 48),
-		CFrame.new(cx - 24, 6, cz),
+		"Wall_W",
+		Vector3.new(1, 12, 96),
+		CFrame.new(cx - 48, 6, cz),
 		wallColor,
 		Enum.Material.Brick
 	)
 	createPart(
 		model,
-		`Wall_E`,
-		Vector3.new(1, 12, 48),
-		CFrame.new(cx + 24, 6, cz),
+		"Wall_E",
+		Vector3.new(1, 12, 96),
+		CFrame.new(cx + 48, 6, cz),
 		wallColor,
 		Enum.Material.Brick
 	)
 
 	local accent = palette.Accent or Color3.fromRGB(130, 40, 40)
-	for index = 1, 3 do
-		local angle = ((index * 137 + themeSeed) % 360) * math.pi / 180
-		local x = cx + math.cos(angle) * (12 + index * 3)
-		local z = cz + math.sin(angle) * (12 + index * 3)
-		createPart(
+	local layoutVariant = themeSeed % 4
+	for index = 1, 8 do
+		local angle = ((index * 45 + layoutVariant * 19) % 360) * math.pi / 180
+		local radius = 18 + (index % 3) * 7
+		local x = cx + math.cos(angle) * radius
+		local z = cz + math.sin(angle) * radius
+		local cover = createPart(
 			model,
 			`Cover_{index}`,
-			Vector3.new(6, 5, 3),
-			CFrame.new(x, 2.5, z),
+			Vector3.new(7, 4, 3),
+			CFrame.new(x, 2.5, z) * CFrame.Angles(0, angle, 0),
 			accent,
 			Enum.Material.Concrete
 		)
+		cover:SetAttribute("Hideable", true)
+		cover:SetAttribute("MobileSafe", true)
+		cover.CanQuery = true
 	end
+
+	-- A tall shared landmark gives mobile players a readable navigation target.
+	createPart(
+		model,
+		"Landmark",
+		Vector3.new(5, 16, 5),
+		CFrame.new(cx, 8, cz),
+		accent,
+		Enum.Material.Concrete
+	)
 end
 
 function MapGeometry.Build(_self: MapGeometry, definition: any): Model
@@ -141,6 +160,19 @@ function MapGeometry.Build(_self: MapGeometry, definition: any): Model
 	}
 
 	addRoom(model, palette, 0, 0, string.len(definition.Id))
+	ZoneBuilder.Build(model, palette.Accent or Color3.fromRGB(130, 40, 40))
+
+	-- A compact theme-specific silhouette. It is decorative and cannot block or damage movement.
+	local landmark = model:FindFirstChild("Landmark", true)
+	if landmark ~= nil and landmark:IsA("BasePart") then
+		landmark.Name = `Landmark_{definition.Theme}`
+		landmark.CanCollide = false
+		landmark.CanQuery = false
+		landmark.CanTouch = false
+		landmark.CastShadow = false
+		landmark.Material = Enum.Material.Neon
+		landmark.Transparency = 0.62
+	end
 
 	local glow = palette.Accent or Color3.fromRGB(130, 40, 40)
 	local skyAnchor = createPart(

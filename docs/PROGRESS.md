@@ -80,6 +80,8 @@ with additional authored maps landing after M2-07 rather than reducing the launc
 - [x] Low-part generated geometry adapter and mobile/streaming budgets
 - [x] Map catalog unit coverage for spawns, bounds, themes, and 12-player invariants
 - [x] Studio smoke validates all 12 map definitions
+- [x] Player-ready pass: 96×96 connected blockouts, hideable covers, landmarks, 3 zone stages, and map atmosphere
+- [x] Readiness audit: floor, landmark, 12 spawns, 3 zones, 12-player cap, and 700-part budget
 
 ## Next
 

@@ -64,4 +64,23 @@ return function(h: any)
 		end
 		assert(not themes[""], "empty theme is invalid")
 	end)
+
+	h:Test("spawn and safe points stay within the shared arena", function()
+		for _, definition in catalog do
+			for _, spawn in definition.SpawnPoints do
+				assert(spawn.X >= -24 and spawn.X <= 24, `{definition.Id} x spawn is outside arena`)
+				assert(spawn.Z >= -24 and spawn.Z <= 24, `{definition.Id} z spawn is outside arena`)
+			end
+			for _, safe in definition.Bounds.SafeSamples or {} do
+				assert(
+					safe.X >= -50 and safe.X <= 50,
+					`{definition.Id} safe x point is outside bounds`
+				)
+				assert(
+					safe.Z >= -50 and safe.Z <= 50,
+					`{definition.Id} safe z point is outside bounds`
+				)
+			end
+		end
+	end)
 end

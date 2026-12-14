@@ -21,6 +21,8 @@ local RoundDirector = require(ServerScriptService.Server.Systems.RoundDirector)
 local ProfileStore = require(ServerScriptService.ServerPackages.ProfileStore)
 local PlaceholderMap = require(ServerStorage.Maps.Map_Placeholder.MapDef)
 local MapCatalog = require(ServerStorage.Maps.MapCatalog)
+local MapGeometry = require(ServerScriptService.Server.Systems.MapGeometry)
+local MapReadiness = require(ServerScriptService.Server.Systems.MapReadiness)
 
 local function check(condition: boolean, message: string)
 	if not condition then
@@ -48,6 +50,17 @@ local function run()
 		check(#definition.SpawnPoints == 12, `map {definition.Id} must have 12 spawns`)
 	end
 	check(catalogCount == 12, "Studio catalog should contain exactly 12 maps")
+
+	-- M1-06 player-ready pass: instantiate every map and audit its full gameplay blockout.
+	local geometry = MapGeometry.new()
+	for _, definition in MapCatalog do
+		local model = geometry:Build(definition)
+		model.Parent = workspace
+		local audit = MapReadiness.Audit(model, definition)
+		check(audit.Passed, `map readiness audit failed: {definition.Id}`)
+		check(audit.PartCount <= 700, `map {definition.Id} exceeds 700-part budget`)
+		model:Destroy()
+	end
 
 	local sanitizer = ProfileSanitizer.new({
 		DataVersion = ProfileConfig.DataVersion,
