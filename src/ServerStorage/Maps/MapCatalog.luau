@@ -344,16 +344,48 @@ local catalog: { [string]: MapDef } = {
 			BloomThreshold = 1.2,
 		})
 	),
-	RedForest = definition("RedForest", "Red Forest", "Crimson woodland", {
-		Floor = color(55, 36, 36),
-		Wall = color(82, 48, 44),
-		Accent = color(226, 70, 70),
-	}, lighting(0.3, 1.3, color(52, 30, 30), color(30, 14, 14), 125, 0.42, 0.5)),
-	DeadMotel = definition("DeadMotel", "Dead Motel", "Desert roadside", {
-		Floor = color(92, 82, 66),
-		Wall = color(128, 116, 96),
-		Accent = color(255, 92, 156),
-	}, lighting(0.25, 1.5, color(55, 44, 32), color(28, 22, 18), 145, 0.3, 0.5)),
+	RedForest = definition(
+		"RedForest",
+		"Red Forest",
+		"Crimson woodland",
+		{
+			Floor = color(55, 36, 36),
+			Wall = color(82, 48, 44),
+			Accent = color(226, 70, 70),
+		},
+		lighting(0.3, 1.3, color(52, 30, 30), color(30, 14, 14), 125, 0.42, 0.5, {
+			Offset = 0.38,
+			Haze = 1.8,
+			Glare = 0.04,
+			AtmosphereColor = color(72, 36, 38),
+			Decay = color(24, 10, 12),
+			GradeContrast = 0.22,
+			GradeSaturation = -0.08,
+			GradeTint = color(238, 188, 188),
+			BloomSize = 24,
+		})
+	),
+	DeadMotel = definition(
+		"DeadMotel",
+		"Dead Motel",
+		"Desert roadside",
+		{
+			Floor = color(92, 82, 66),
+			Wall = color(128, 116, 96),
+			Accent = color(255, 92, 156),
+		},
+		lighting(0.25, 1.5, color(55, 44, 32), color(28, 22, 18), 145, 0.3, 0.5, {
+			Offset = 0.3,
+			Haze = 1.15,
+			Glare = 0.03,
+			AtmosphereColor = color(92, 72, 58),
+			Decay = color(35, 24, 20),
+			GradeContrast = 0.14,
+			GradeSaturation = -0.04,
+			GradeTint = color(238, 214, 196),
+			BloomSize = 22,
+		})
+	),
 	SnowboundLaboratory = definition(
 		"SnowboundLaboratory",
 		"Snowbound Laboratory",
@@ -363,13 +395,41 @@ local catalog: { [string]: MapDef } = {
 			Wall = color(196, 202, 204),
 			Accent = color(96, 206, 244),
 		},
-		lighting(0.6, 1.9, color(66, 78, 86), color(36, 44, 50), 110, 0.34, 0.5)
+		lighting(0.6, 1.9, color(66, 78, 86), color(36, 44, 50), 110, 0.34, 0.5, {
+			Offset = 0.36,
+			Haze = 1.35,
+			Glare = 0.02,
+			AtmosphereColor = color(82, 104, 112),
+			Decay = color(28, 38, 44),
+			GradeContrast = 0.18,
+			GradeSaturation = -0.09,
+			GradeTint = color(204, 224, 226),
+			BloomSize = 22,
+			BloomThreshold = 1.15,
+		})
 	),
-	HollowMines = definition("HollowMines", "The Hollow Mines", "Dark excavation", {
-		Floor = color(55, 48, 42),
-		Wall = color(82, 72, 62),
-		Accent = color(240, 168, 64),
-	}, lighting(0.15, 1.2, color(38, 30, 22), color(18, 14, 10), 95, 0.46, 0.4)),
+	HollowMines = definition(
+		"HollowMines",
+		"The Hollow Mines",
+		"Dark excavation",
+		{
+			Floor = color(55, 48, 42),
+			Wall = color(82, 72, 62),
+			Accent = color(240, 168, 64),
+		},
+		lighting(0.15, 1.2, color(38, 30, 22), color(18, 14, 10), 95, 0.46, 0.4, {
+			Offset = 0.44,
+			Haze = 2.1,
+			Glare = 0.04,
+			AtmosphereColor = color(54, 42, 30),
+			Decay = color(20, 14, 10),
+			GradeContrast = 0.24,
+			GradeSaturation = -0.11,
+			GradeTint = color(226, 198, 158),
+			BloomSize = 20,
+			BloomThreshold = 1.25,
+		})
+	),
 }
 
 return table.freeze(catalog)

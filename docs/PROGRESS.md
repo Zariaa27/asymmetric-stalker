@@ -330,7 +330,20 @@ All M1 slices through M1-08 are complete. The milestone is ready for tag `m1-don
 
 ### Next
 
-- [ ] Batch 4: Red Forest, Dead Motel, Snowbound Laboratory, and The Hollow Mines receive their theme-specific environmental pass
+- [x] Batch 4 complete: Red Forest, Dead Motel, Snowbound Laboratory, and The Hollow Mines theme pass
+
+### Batch 4 generated part counts and fixes
+
+| Map | BaseParts | Theme-specific changes | Audit |
+|---|---:|---|---|
+| Red Forest | 156 | Forest gate lintel, rune markers, six-tree perimeter and shrine/crystal landmark | Pass |
+| Dead Motel | 124 | Reception awning, motel wall/doors, pool court, ice machine and vacancy bulbs | Pass |
+| Snowbound Laboratory | 126 | Cryo bays, laboratory service rail, sample shelves and warning aisle | Pass |
+| The Hollow Mines | 135 | Timber mine portal, ore pallets, cart, rails, rock field and lantern landmark | Pass |
+
+- [x] Batch 4 maps passed collision, scripts, shell, OOB, lighting, spawn, zone, hideable, cover and signature-landmark smoke checks
+- [x] Lobby/character reset slice passed: combat health/alive state and hiding state reset at round boundaries
+- [x] Solo stalker lifecycle slice passed: NPC is absent outside HuntPhase and created only for an active solo map
 
 ### Lobby and responsive UI correction pass
 

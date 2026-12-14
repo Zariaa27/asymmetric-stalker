@@ -1663,7 +1663,7 @@ builders.UndergroundStation = function(folder: Folder, palette: Palette)
 	)
 end
 
-builders.RedForest = function(folder: Folder, _palette: Palette)
+builders.RedForest = function(folder: Folder, palette: Palette)
 	local trunk = Color3.fromRGB(66, 34, 34)
 	local leaf = Color3.fromRGB(126, 40, 44)
 	tree(folder, "RedTreeA", Vector3.new(-38, 0, -36), 19, trunk, leaf)
@@ -1706,9 +1706,41 @@ builders.RedForest = function(folder: Folder, _palette: Palette)
 		8,
 		Color3.fromRGB(255, 120, 110)
 	)
+
+	-- A fallen crimson canopy beam creates a recognizable east/west crossing,
+	-- while the two clear sides keep the landmark readable from the spawn ring.
+	for side = -1, 1, 2 do
+		part(
+			folder,
+			`RedForestGatePost{side}`,
+			Vector3.new(1.8, 11, 1.8),
+			CFrame.new(side * 34, 5.5, 8),
+			trunk,
+			Enum.Material.Wood
+		)
+	end
+	part(
+		folder,
+		"RedForestGateLintel",
+		Vector3.new(69, 1.6, 1.8),
+		CFrame.new(0, 11.2, 8),
+		trunk,
+		Enum.Material.WoodPlanks
+	)
+	for index = 1, 5 do
+		local x = -30 + index * 15
+		part(
+			folder,
+			`RedRuneMarker{index}`,
+			Vector3.new(2.2, 0.25, 2.2),
+			CFrame.new(x, 0.55, 36),
+			palette.Accent,
+			Enum.Material.Neon
+		)
+	end
 end
 
-builders.DeadMotel = function(folder: Folder, _palette: Palette)
+builders.DeadMotel = function(folder: Folder, palette: Palette)
 	local wall = Color3.fromRGB(122, 98, 80)
 	local pink = Color3.fromRGB(255, 92, 156)
 	part(
@@ -1797,9 +1829,40 @@ builders.DeadMotel = function(folder: Folder, _palette: Palette)
 		)
 		cactus.CanCollide = false
 	end
+
+	-- A short office awning makes the motel reception legible without sealing
+	-- off the central pool court or spawn corridor.
+	part(
+		folder,
+		"MotelOfficeAwning",
+		Vector3.new(18, 0.6, 5),
+		CFrame.new(0, 8.8, 38),
+		palette.Accent:Lerp(Color3.fromRGB(44, 28, 30), 0.45),
+		Enum.Material.Metal
+	)
+	for side = -1, 1, 2 do
+		part(
+			folder,
+			`MotelAwningPost{side}`,
+			Vector3.new(0.7, 8, 0.7),
+			CFrame.new(side * 8, 4.2, 38),
+			wall,
+			Enum.Material.Wood
+		)
+	end
+	for index = 1, 4 do
+		part(
+			folder,
+			`MotelVacancyBulb{index}`,
+			Vector3.new(1.1, 1.1, 0.18),
+			CFrame.new(-5 + index * 3.2, 10.6, 43),
+			if index % 2 == 0 then pink else Color3.fromRGB(255, 220, 150),
+			Enum.Material.Neon
+		)
+	end
 end
 
-builders.SnowboundLaboratory = function(folder: Folder, _palette: Palette)
+builders.SnowboundLaboratory = function(folder: Folder, palette: Palette)
 	local metal = Color3.fromRGB(154, 166, 172)
 	local cyan = Color3.fromRGB(96, 206, 244)
 	for index = 1, 3 do
@@ -1866,6 +1929,37 @@ builders.SnowboundLaboratory = function(folder: Folder, _palette: Palette)
 		frost.Transparency = 0.3
 	end
 
+	-- A raised research rail and sample shelves add a consistent laboratory
+	-- landmark, leaving the central lane and cryo pods unobstructed.
+	part(
+		folder,
+		"LabServiceRail",
+		Vector3.new(0.8, 6.5, 42),
+		CFrame.new(-38, 3.6, 0),
+		palette.Wall,
+		Enum.Material.Metal
+	)
+	for index = 1, 4 do
+		part(
+			folder,
+			`LabSampleShelf{index}`,
+			Vector3.new(6.5, 0.32, 3.4),
+			CFrame.new(-34, 1.2 + index * 1.2, 18),
+			Color3.fromRGB(100, 144, 150),
+			Enum.Material.Metal
+		)
+	end
+	for side = -1, 1, 2 do
+		part(
+			folder,
+			`LabWarningStripe{side}`,
+			Vector3.new(18, 0.14, 0.8),
+			CFrame.new(side * 30, 0.62, -42),
+			cyan,
+			Enum.Material.Neon
+		)
+	end
+
 	sign(
 		folder,
 		"CRYO BAY",
@@ -1877,7 +1971,7 @@ builders.SnowboundLaboratory = function(folder: Folder, _palette: Palette)
 	)
 end
 
-builders.HollowMines = function(folder: Folder, _palette: Palette)
+builders.HollowMines = function(folder: Folder, palette: Palette)
 	local wood = Color3.fromRGB(92, 64, 40)
 	for index = 1, 3 do
 		local z = -30 + index * 24
@@ -1963,6 +2057,37 @@ builders.HollowMines = function(folder: Folder, _palette: Palette)
 	lanternA.Transparency = 0.15
 	light(lanternA, Color3.fromRGB(255, 168, 72), 3.4, 38, true)
 	fire(folder, CFrame.new(0, 8.7, -24), 0.35)
+
+	-- A timber mine portal marks the main deep-shaft landmark; the door height
+	-- leaves the 96-stud arena route passable and the lantern remains visible.
+	for side = -1, 1, 2 do
+		part(
+			folder,
+			`MinePortalPost{side}`,
+			Vector3.new(2.2, 13, 2.2),
+			CFrame.new(side * 38, 6.5, -36),
+			wood,
+			Enum.Material.Wood
+		)
+	end
+	part(
+		folder,
+		"MinePortalLintel",
+		Vector3.new(78, 1.8, 2.2),
+		CFrame.new(0, 12.7, -36),
+		palette.Accent:Lerp(wood, 0.35),
+		Enum.Material.WoodPlanks
+	)
+	for index = 1, 6 do
+		part(
+			folder,
+			`MineOrePallet{index}`,
+			Vector3.new(2.4, 1.4, 2.4),
+			CFrame.new(-18 + index * 7.2, 0.9, 36),
+			palette.Wall,
+			Enum.Material.Rock
+		)
+	end
 
 	sign(
 		folder,
