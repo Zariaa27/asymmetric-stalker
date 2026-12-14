@@ -444,6 +444,10 @@ function HideSpotService._Release(self: any, player: Player, skipMove: boolean)
 	NetServer.Fire(player, "Hide/State", { hidden = false, kind = spot.Kind })
 end
 
+function HideSpotService:ResetAll()
+	self:ReleaseAll()
+end
+
 function HideSpotService:ReleaseAll()
 	local players: { Player } = {}
 	for player in self._hidden do

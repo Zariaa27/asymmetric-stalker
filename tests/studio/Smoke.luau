@@ -119,6 +119,7 @@ local function run()
 	check(CombatConfig.ClawDamage == 55, "Studio claw damage should be 55")
 	check(CombatConfig.ClawConeDegrees == 100, "Studio claw cone should be 100 degrees")
 	check(CombatConfig.MorphedPadding == 1.6, "Studio morph padding should be 1.6")
+	check(CombatConfig.MaxHealth == 100, "Studio max health should be 100")
 	local hitContext: HitValidator.HitContext = {
 		Origin = Vector3.zero,
 		Forward = Vector3.new(0, 0, -1),
@@ -369,6 +370,23 @@ local function run()
 	check(
 		signSurface ~= nil and signSurface.Face == Enum.NormalId.Back,
 		"lobby title plaque must face into the lounge"
+	)
+	check(
+		lobbySign ~= nil
+			and lobbySign:IsA("BasePart")
+			and lobbySign.Position.Y > 11
+			and lobbySign.Size.Y >= 3.5,
+		"lobby title plaque must remain clear of the mantel and chimney"
+	)
+	local fireplaceChimney = loungeFolder:FindFirstChild("FireplaceChimney")
+	check(
+		lobbySign ~= nil
+			and fireplaceChimney ~= nil
+			and lobbySign:IsA("BasePart")
+			and fireplaceChimney:IsA("BasePart")
+			and math.abs(lobbySign.Position.Z - fireplaceChimney.Position.Z)
+				>= fireplaceChimney.Size.Z * 0.5,
+		"lobby title plaque must remain visibly separated from the chimney"
 	)
 	local loveseatBack = loungeFolder:FindFirstChild("Loveseat_Back")
 	local loveseatSeat = loungeFolder:FindFirstChild("Loveseat_Seat")

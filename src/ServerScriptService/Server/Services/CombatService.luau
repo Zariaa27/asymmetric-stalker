@@ -56,6 +56,20 @@ function CombatService:_ResetPlayer(player: Player)
 	SpectatorManager.Exit(self._spectators, player)
 end
 
+function CombatService:ResetForRound()
+	for _, player in Players:GetPlayers() do
+		self:_ResetPlayer(player)
+		local character = player.Character
+		if character ~= nil then
+			local humanoid = character:FindFirstChildOfClass("Humanoid")
+			if humanoid ~= nil then
+				humanoid.MaxHealth = CombatConfig.MaxHealth
+				humanoid.Health = CombatConfig.MaxHealth
+			end
+		end
+	end
+end
+
 function CombatService:IsAlive(player: Player): boolean
 	return self._alive[player] == true
 end

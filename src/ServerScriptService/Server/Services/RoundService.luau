@@ -51,6 +51,12 @@ function RoundService:KnitInit()
 			if snapshot.State == "Intermission" then
 				self:_OpenVote()
 			elseif snapshot.State == "LoadingMap" then
+				pcall(function()
+					Knit.GetService("CombatService"):ResetForRound()
+				end)
+				pcall(function()
+					Knit.GetService("HideSpotService"):ResetAll()
+				end)
 				self:_LoadMap()
 			elseif snapshot.State == "RoleReveal" then
 				self:_AssignRoles()
@@ -59,6 +65,9 @@ function RoundService:KnitInit()
 			elseif snapshot.State == "RoundOver" then
 				pcall(function()
 					Knit.GetService("SoloModeService"):Stop()
+				end)
+				pcall(function()
+					Knit.GetService("HideSpotService"):ResetAll()
 				end)
 				NetServer.FireAll("Round/Results", {
 					outcome = "Round Over",
