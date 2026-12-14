@@ -33,7 +33,25 @@ return function(h: any)
 		local allowed = { BlackwoodManor = true, AbandonedAsylum = true }
 		assert(rules:Cast(playerA, "BlackwoodManor", allowed, {}), "A should vote")
 		assert(rules:Cast(playerB, "BlackwoodManor", allowed, {}), "B should vote")
-		assert(rules:Choose() == "BlackwoodManor", "highest tally should win")
+		assert(rules:Choose({}, function(a: number, _b: number): number
+			return a
+		end) == "BlackwoodManor", "highest tally should win")
+	end)
+
+	h:Test("tie uses least-played map before random fallback", function()
+		local rules = VoteRules.new()
+		local playerA = {} :: any
+		local playerB = {} :: any
+		local allowed = { BlackwoodManor = true, AbandonedAsylum = true }
+		rules:Cast(playerA, "BlackwoodManor", allowed, {})
+		rules:Cast(playerB, "AbandonedAsylum", allowed, {})
+		local selected = rules:Choose(
+			{ BlackwoodManor = 3, AbandonedAsylum = 1 },
+			function(_a: number, _b: number): number
+				return 1
+			end
+		)
+		assert(selected == "AbandonedAsylum", "least-played tied map should win")
 	end)
 
 	h:Test("reset clears player votes and tally", function()

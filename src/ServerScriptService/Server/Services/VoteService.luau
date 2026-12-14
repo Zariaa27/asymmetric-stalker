@@ -52,7 +52,7 @@ end
 
 function VoteService:Close(): string
 	self._active = false
-	local selected = self._rules:Choose()
+	local selected = self._rules:Choose(self._leastPlayed, math.random)
 	if selected == "" then
 		local least = math.huge
 		for mapId, _ in MapCatalog do

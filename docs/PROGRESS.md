@@ -128,3 +128,10 @@ All M1 slices through M1-08 are complete. The milestone is ready for tag `m1-don
 - [x] Stage1/2/3 radii and hunt escalation flags
 - [x] Server ZoneService registered on the shared scheduler
 - [x] 117 unit tests passing; Studio smoke and verification pass
+
+## 2026-12-13 — M2-07 Map vote and 12-map roster
+
+- [x] Server vote tally integrated with round loading
+- [x] Least-played tie fallback and random tied fallback
+- [x] 12-map allowlist and player-ready Studio audit
+- [x] 118 unit tests passing; verification gate pass
