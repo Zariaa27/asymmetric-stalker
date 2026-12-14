@@ -2,11 +2,10 @@
 
 ## Current test candidate
 
-- Current source: local verified mode/UI/hiding pass (not yet published; see `docs/PROGRESS.md`).
-- Latest published staging revision: `7` (the previous presentation pass; it does not yet include this source slice).
+- Current source: mode/UI/hiding pass from commit `2272abe`, verified locally and published to staging revision `8`.
 - Generated local place: `build/verify.rbxlx` or `build/staging.rbxlx` (rebuild from source before testing).
-- Roblox staging place: [Place 95468650652970](https://www.roblox.com/games/95468650652970/), universe `10787420710`.
-- This source adds an explicit Solo/Multiplayer choice, responsive UI, server-owned hiding containers, and physical map props.
+- Roblox staging place: [Place 95468650652970](https://www.roblox.com/games/95468650652970/), universe `10787420710`, revision `8`.
+- Revision 8 contains an explicit Solo/Multiplayer choice, responsive UI, server-owned hiding containers, and physical map props; Creator Hub visibility still needs to be changed from Private before public access.
 
 ## Start a solo playtest in Studio
 
@@ -31,7 +30,7 @@ The local build is a playable horror blockout, not a finished content pass. Use 
 
 ## Staging playtest
 
-You can also try the published staging place at [place 95468650652970](https://www.roblox.com/games/95468650652970/) (universe `10787420710`). The latest published revision is `7` and predates this mode/UI/hiding pass; use the local build to test the new behavior until a staging revision is published. If Roblox does not allow access, or the place is not joinable for your account, use the local Studio file.
+You can also try the published staging place at [place 95468650652970](https://www.roblox.com/games/95468650652970/) (universe `10787420710`, revision `8`). This revision includes the mode/UI/hiding pass. The experience was previously confirmed Private/inactive; if it is not joinable, Creator Hub must set it Public and confirm the server cap is 12. Production publication still requires production Universe/Place IDs and authorization.
 
 ## Known testing limits
 

@@ -251,8 +251,9 @@ All M1 slices through M1-08 are complete. The milestone is ready for tag `m1-don
 - [x] Previous universe `10787337555` / place `98377939933229` was retired after repeated `PlaceOngoingTeamCreateSession` upload failures
 - [x] Staging recreated as universe `10787420710` "AsymetricStalker" / place `95468650652970`
 - [x] Place `95468650652970` published via Open Cloud: revision `7`, `isPublished: true` (presentation pass from commits `f843913`, `ad619ea`, `4cfd07d` and the UI clearance fix)
+- [x] Published the mode/UI/hiding pass as revision `8`, `isPublished: true` (commit `2272abe`)
 - [x] `scripts/publish-staging.mjs` retargeted to `95468650652970`; rebuild `build/staging.rbxlx` before each publish (the publisher uploads the existing file)
-- [ ] Production build, real-device multiplayer soak, compliance approval, and 72-hour metrics remain external/manual gates
+- [ ] Creator Hub visibility/server cap confirmation; production build, real-device multiplayer soak, compliance approval, and 72-hour metrics remain external/manual gates
 
 ## 2026-12-14 — Mode choice, responsive UI, and physical hiding props
 
@@ -268,6 +269,6 @@ All M1 slices through M1-08 are complete. The milestone is ready for tag `m1-don
 
 ### Next
 
-- [ ] Rebuild and publish the verified source to staging after Creator Hub settings are made joinable; production publication still needs production Universe/Place IDs and authorization
+- [x] Rebuilt and published this verified source to staging revision `8`; Creator Hub must still make the experience Public and confirm the server cap is 12
 - [ ] Playtest Solo with a human, multiplayer with 4+ clients, mode-switch/join-in-progress edge cases, and all hide spot interactions on desktop and a real mobile device
 - [ ] Recheck collision/pathfinding quality and 60 FPS on real devices; automated Studio smoke does not replace a multiplayer/device soak
