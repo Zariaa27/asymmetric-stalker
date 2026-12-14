@@ -353,3 +353,13 @@ All M1 slices through M1-08 are complete. The milestone is ready for tag `m1-don
 - [x] HUD status cards are grouped into a stable scaled stack; timer, mode, vote, settings, meta, notification, hide, and results panels use fixed production-sized bases with safe viewport scaling
 - [x] Meta rail changed to an explicit centered menu toggle and separated onboarding from automatic modal stacking
 - [x] Studio and unit smoke pass map and lobby wall/roof/collision checks, and the Rojo verification place opens and boots successfully
+
+### Live beta verification
+
+- [x] A nonce-aware live Solo request entered `Intermission`, progressed through the round timeline, reached `HuntPhase`, and spawned `Workspace.SoloStalker`
+- [x] The live mode UI changed to `MODE · AFTER ROUND` after Solo HuntPhase
+- [x] `ModeService:KnitStart` and `Round/ChooseMode` startup/remote registration were verified in Studio smoke and Play mode console output
+- [x] Strict Luau analysis passed; 172 unit/build tests passed; all 12 maps and Lobby smoke passed
+- [x] iPhone 17 Pro portrait viewport verified at `401×778`; Galaxy A06, iPad, and Xbox landscape viewports were verified
+- [ ] Real external multiplayer Roblox Player soak with 4–12 simultaneous users remains a manual beta step
+- [ ] 10 real-time multiplayer rounds on live servers remain a manual beta step
