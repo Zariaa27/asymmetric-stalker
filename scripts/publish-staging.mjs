@@ -3,7 +3,8 @@ import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import process from "node:process";
 
-const STAGING_PLACE_ID = "98377939933229";
+// Staging target: universe 10787420710 ("AsymetricStalker").
+const STAGING_PLACE_ID = "95468650652970";
 const placeFile = join(process.cwd(), "build", "staging.rbxlx");
 const envFile = join(process.cwd(), ".env");
 

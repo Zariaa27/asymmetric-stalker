@@ -2,10 +2,11 @@
 
 ## Staging Experience
 
-- Universe ID: `10787337555`
-- Staging place ID: `98377939933229`
+- Universe ID: `10787420710` ("AsymetricStalker", created 2026-12-14)
+- Staging place ID: `95468650652970`
+- Staging publish verified by Open Cloud: revision `3`, `isPublished: true` (commit `f0bef39` build)
+- Previous universe `10787337555` / place `98377939933229` is retired: its place stayed locked by `PlaceOngoingTeamCreateSession` and could not be updated.
 - This place is staging only; production place will be created separately.
-- Staging publish verified by Open Cloud: revision `4`, `isPublished: true`.
 
 ## External Roblox Creator Hub Inputs Required
 
@@ -22,7 +23,7 @@
 
 ## Creator Hub Steps
 
-1. Close Studio/Team Create editing sessions on the target staging place, then run `node scripts/publish-staging.mjs` (builds `build/staging.rbxlx`, publishes staging place `98377939933229`, and waits for the Open Cloud operation result).
+1. Close Studio/Team Create editing sessions on the target staging place, then run `node scripts/publish-staging.mjs` (builds `build/staging.rbxlx`, publishes staging place `95468650652970`, and waits for the Open Cloud operation result).
 2. Enable Studio API access and the required DataStores.
 3. Create all passes and developer products.
 4. Update `src/ReplicatedStorage/Shared/Config/MonetizationConfig.luau` ProductId fields.
@@ -50,7 +51,7 @@
 
 ## Staging Publish Attempt
 
-The Open Cloud key was accepted for the staging upload, but Roblox returned `PlaceOngoingTeamCreateSession` for place `98377939933229`. No version was published. Close/leave any active Studio Team Create session on that place, wait briefly, and rerun `node scripts/publish-staging.mjs`.
+The Open Cloud key was accepted for every upload attempt. Place `98377939933229` in universe `10787337555` returned `PlaceOngoingTeamCreateSession` repeatedly and was retired. Staging was recreated as universe `10787420710` / place `95468650652970`, which published cleanly at revision `3`. Run `node scripts/publish-staging.mjs` to update that place.
 
 ## Manual Gates Remaining
 

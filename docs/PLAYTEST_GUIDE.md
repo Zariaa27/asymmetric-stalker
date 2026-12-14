@@ -2,10 +2,10 @@
 
 ## Current test candidate
 
-- Current source commit: `d440a3b` (local verified build).
-- Generated local place: `build/staging.rbxlx` (rebuild from source before testing if it is missing).
-- Roblox staging place: [Place 98377939933229](https://www.roblox.com/games/98377939933229/), last confirmed published at revision `5`.
-- The current source commit has **not** reached staging yet: Roblox Open Cloud is repeatedly returning `PlaceOngoingTeamCreateSession` during upload. Use the local place for changes newer than staging revision 5. To unblock staging, close any Studio session/Team Create session on that place, then publish again (or use Studio's **File → Save to Roblox**).
+- Current source commit: `f0bef39` (local verified build).
+- Generated local place: `build/game.rbxlx` or `build/staging.rbxlx` (rebuild from source before testing if missing).
+- Roblox staging place: [Place 95468650652970](https://www.roblox.com/games/95468650652970/), universe `10787420710`, last published at revision `3`.
+- Staging revision `3` contains the real-signal/runtime fix, the lobby spawn, and the hardened receipt path. The previous place `98377939933229` is retired because Roblox kept it locked by `PlaceOngoingTeamCreateSession`.
 
 ## Start a solo playtest in Studio
 
@@ -26,7 +26,7 @@ The local playtest is a gameplay blockout, not a finished content pass. Use Robl
 
 ## Staging playtest
 
-You can also try the currently published staging place at [place 98377939933229](https://www.roblox.com/games/98377939933229/). It is at revision `5`; the latest local receipt-retry change is not present there. If Roblox does not allow access, or the place is not joinable for your account, use the local Studio file.
+You can also try the published staging place at [place 95468650652970](https://www.roblox.com/games/95468650652970/) (universe `10787420710`, revision `3`). It matches the local build. If Roblox does not allow access, or the place is not joinable for your account, use the local Studio file.
 
 ## Known testing limits
 

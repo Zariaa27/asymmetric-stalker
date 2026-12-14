@@ -223,10 +223,12 @@ All M1 slices through M1-08 are complete. The milestone is ready for tag `m1-don
 - [x] Studio smoke asserts the lobby model, floor, and spawn exist in the built place
 - [x] Negative control confirmed the boot gate fails on spawned errors, then was removed
 - [x] 157 unit tests, strict Luau analysis, verification, and the expanded Studio smoke pass
+- [x] Staging recreated on universe `10787420710` / place `95468650652970` and published at revision `3`
 
 ## Staging publication
 
-- [x] Staging place in universe `10787337555` was successfully updated before the latest receipt-retry fix
-- [x] Place `98377939933229` published; latest successful Open Cloud operation confirmed revision `5`, `isPublished: true`
-- [ ] Receipt-retry, real-signal/runtime, and lobby-spawn fixes are verified locally but not yet uploaded; Open Cloud returned `PlaceOngoingTeamCreateSession` on every attempt
+- [x] Previous universe `10787337555` / place `98377939933229` was retired after repeated `PlaceOngoingTeamCreateSession` upload failures
+- [x] Staging recreated as universe `10787420710` "AsymetricStalker" / place `95468650652970`
+- [x] Place `95468650652970` published via Open Cloud: revision `3`, `isPublished: true` (build from commit `f0bef39`)
+- [x] `scripts/publish-staging.mjs` retargeted to `95468650652970`
 - [ ] Production build, real-device multiplayer soak, compliance approval, and 72-hour metrics remain external/manual gates
